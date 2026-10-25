@@ -18,6 +18,7 @@
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
 #include <MusicLib/Utilities/minCentreMaxValue.hpp>
 #include <MusicLib/Utilities/musicUtilities.hpp>
