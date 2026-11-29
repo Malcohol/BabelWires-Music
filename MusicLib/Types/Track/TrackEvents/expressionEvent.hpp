@@ -38,7 +38,7 @@ namespace bw_music {
         std::size_t getHash() const override;
 
       protected:
-        bool doIsEqualTo(const TrackEvent& other) const override;
+        bool doIsPayloadEqual(const TrackEvent& other) const override;
 
       private:
         ControllerStorage m_expression;

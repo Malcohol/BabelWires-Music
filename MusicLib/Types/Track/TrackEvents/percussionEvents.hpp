@@ -46,7 +46,7 @@ namespace bw_music {
 
         PercussionEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument, VelocityStorage velocity);
 
-        bool doIsEqualTo(const TrackEvent& other) const override;
+        bool doIsPayloadEqual(const TrackEvent& other) const override;
 
       protected:
         babelwires::ShortId m_instrument;

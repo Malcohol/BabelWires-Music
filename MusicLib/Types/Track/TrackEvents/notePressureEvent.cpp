@@ -16,9 +16,9 @@ std::size_t bw_music::NotePressureEvent::getHash() const {
                                        m_pressure);
 }
 
-bool bw_music::NotePressureEvent::doIsEqualTo(const TrackEvent& other) const {
+bool bw_music::NotePressureEvent::doIsPayloadEqual(const TrackEvent& other) const {
     const auto& otherEvent = static_cast<const NotePressureEvent&>(other);
-    return NoteEvent::doIsEqualTo(other) && (m_pressure == otherEvent.m_pressure);
+    return NoteEvent::doIsPayloadEqual(other) && (m_pressure == otherEvent.m_pressure);
 }
 
 bw_music::TrackEvent::GroupingInfo bw_music::NotePressureEvent::getGroupingInfo() const {

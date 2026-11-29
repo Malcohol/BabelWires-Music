@@ -33,7 +33,7 @@ namespace bw_music {
       protected:
         NoteEvent(ModelDuration timeSinceLastEvent, Pitch pitch);
 
-        bool doIsEqualTo(const TrackEvent& other) const override;
+        bool doIsPayloadEqual(const TrackEvent& other) const override;
 
       protected:
         Pitch m_pitch;
@@ -66,7 +66,7 @@ namespace bw_music {
 
         NoteEventWithVelocity(ModelDuration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity);
 
-        bool doIsEqualTo(const TrackEvent& other) const override;
+        bool doIsPayloadEqual(const TrackEvent& other) const override;
 
       protected:
         VelocityStorage m_velocity;

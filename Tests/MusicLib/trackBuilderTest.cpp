@@ -29,9 +29,9 @@ namespace {
         bw_music::Pitch m_pitch;
 
       protected:
-        bool doIsEqualTo(const bw_music::TrackEvent& other) const override {
+        bool doIsPayloadEqual(const bw_music::TrackEvent& other) const override {
             auto& otherEvent = static_cast<const TestEnclosedEvent&>(other);
-            return bw_music::TrackEvent::doIsEqualTo(other) && (m_pitch == otherEvent.m_pitch);
+            return bw_music::TrackEvent::doIsPayloadEqual(other) && (m_pitch == otherEvent.m_pitch);
         }
     };
 } // namespace

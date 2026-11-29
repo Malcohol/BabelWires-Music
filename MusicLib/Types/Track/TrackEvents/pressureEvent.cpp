@@ -13,7 +13,7 @@ std::size_t bw_music::PressureEvent::getHash() const {
     return babelwires::hash::mixtureOf(static_cast<const char*>("ChannelPressure"), m_timeSinceLastEvent, m_pressure);
 }
 
-bool bw_music::PressureEvent::doIsEqualTo(const TrackEvent& other) const {
+bool bw_music::PressureEvent::doIsPayloadEqual(const TrackEvent& other) const {
     const auto& otherChannelPressure = static_cast<const PressureEvent&>(other);
-    return TrackEvent::doIsEqualTo(other) && (m_pressure == otherChannelPressure.m_pressure);
+    return TrackEvent::doIsPayloadEqual(other) && (m_pressure == otherChannelPressure.m_pressure);
 }

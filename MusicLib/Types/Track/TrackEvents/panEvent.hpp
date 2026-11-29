@@ -42,7 +42,7 @@ namespace bw_music {
         template <std::integral Integral> PanEvent(ModelDuration, Integral) = delete;
 
       protected:
-        bool doIsEqualTo(const TrackEvent& other) const override;
+        bool doIsPayloadEqual(const TrackEvent& other) const override;
 
       private:
         CentredControllerStorage m_pan;

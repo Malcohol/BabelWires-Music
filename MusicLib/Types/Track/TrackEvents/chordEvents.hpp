@@ -45,7 +45,7 @@ namespace bw_music {
         Chord m_chord;
 
       protected:
-        bool doIsEqualTo(const TrackEvent& other) const override;
+        bool doIsPayloadEqual(const TrackEvent& other) const override;
     };
 
     /// The end of a chord.

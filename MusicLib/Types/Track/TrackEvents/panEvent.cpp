@@ -13,7 +13,7 @@ std::size_t bw_music::PanEvent::getHash() const {
     return babelwires::hash::mixtureOf(static_cast<const char*>("Pan"), m_timeSinceLastEvent, m_pan);
 }
 
-bool bw_music::PanEvent::doIsEqualTo(const TrackEvent& other) const {
+bool bw_music::PanEvent::doIsPayloadEqual(const TrackEvent& other) const {
     const auto& otherPan = static_cast<const PanEvent&>(other);
-    return TrackEvent::doIsEqualTo(other) && (m_pan == otherPan.m_pan);
+    return TrackEvent::doIsPayloadEqual(other) && (m_pan == otherPan.m_pan);
 }

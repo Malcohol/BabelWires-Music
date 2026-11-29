@@ -13,7 +13,7 @@ std::size_t bw_music::TempoEvent::getHash() const {
     return babelwires::hash::mixtureOf(static_cast<const char*>("Tempo"), m_timeSinceLastEvent, m_tempo);
 }
 
-bool bw_music::TempoEvent::doIsEqualTo(const TrackEvent& other) const {
+bool bw_music::TempoEvent::doIsPayloadEqual(const TrackEvent& other) const {
     const auto& otherTempo = static_cast<const TempoEvent&>(other);
-    return TrackEvent::doIsEqualTo(other) && (m_tempo == otherTempo.m_tempo);
+    return TrackEvent::doIsPayloadEqual(other) && (m_tempo == otherTempo.m_tempo);
 }

@@ -46,7 +46,7 @@ bw_music::TrackEvent::GroupingInfo bw_music::ChordOffEvent::getGroupingInfo() co
     return {getChordEventCategory(), 0, GroupRole::EndOfGroup};
 }
 
-bool bw_music::ChordOnEvent::doIsEqualTo(const TrackEvent& other) const {
+bool bw_music::ChordOnEvent::doIsPayloadEqual(const TrackEvent& other) const {
     auto& otherChord = static_cast<const ChordOnEvent&>(other);
-    return TrackEvent::doIsEqualTo(other) && (m_chord == otherChord.m_chord);
+    return TrackEvent::doIsPayloadEqual(other) && (m_chord == otherChord.m_chord);
 }

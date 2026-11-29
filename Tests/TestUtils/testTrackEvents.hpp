@@ -12,9 +12,9 @@ namespace testUtils {
         int m_value;
 
       protected:
-        bool doIsEqualTo(const bw_music::TrackEvent& other) const override {
+        bool doIsPayloadEqual(const bw_music::TrackEvent& other) const override {
             auto& otherEvent = static_cast<const TestTrackEvent&>(other);
-            return bw_music::TrackEvent::doIsEqualTo(other) && (m_value == otherEvent.m_value);
+            return bw_music::TrackEvent::doIsPayloadEqual(other) && (m_value == otherEvent.m_value);
         }
     };
 
@@ -28,9 +28,9 @@ namespace testUtils {
         float m_value;
 
       protected:
-        bool doIsEqualTo(const bw_music::TrackEvent& other) const override {
+        bool doIsPayloadEqual(const bw_music::TrackEvent& other) const override {
             auto& otherEvent = static_cast<const TestTrackEvent2&>(other);
-            return bw_music::TrackEvent::doIsEqualTo(other) && (m_value == otherEvent.m_value);
+            return bw_music::TrackEvent::doIsPayloadEqual(other) && (m_value == otherEvent.m_value);
         }
     };
 
