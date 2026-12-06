@@ -36,6 +36,10 @@ struct babelwires::FileAudioSource::Impl {
     SNDFILE* m_sndFile;
 };
 
+babelwires::FileAudioSource::FileAudioSource(FileAudioSource&&) = default;
+
+babelwires::FileAudioSource& babelwires::FileAudioSource::operator=(FileAudioSource&&) = default;
+
 babelwires::ResultT<babelwires::FileAudioSource> babelwires::FileAudioSource::open(const char* fileName) {
     SF_INFO info;
     info.format = 0;

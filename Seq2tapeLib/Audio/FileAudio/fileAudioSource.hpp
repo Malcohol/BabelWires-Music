@@ -20,8 +20,9 @@ namespace babelwires {
 
     class SEQ2TAPELIB_API FileAudioSource : public AudioSource {
       public:
-        FileAudioSource(FileAudioSource&&) = default;
-        FileAudioSource& operator=(FileAudioSource&&) = default;
+        // Defined where Impl is complete, like the destructor.
+        FileAudioSource(FileAudioSource&&);
+        FileAudioSource& operator=(FileAudioSource&&);
 
         static ResultT<FileAudioSource> open(const char* fileName);
 

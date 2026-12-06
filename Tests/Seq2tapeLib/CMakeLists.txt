@@ -1,5 +1,6 @@
 SET( SEQ2TAPELIB_TESTS_SRCS
       audioInterfaceRegistryTest.cpp
+      fileAudioSourceTest.cpp
       seq2tapeLibTests.cpp
       waveReaderTest.cpp
    )
