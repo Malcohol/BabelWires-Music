@@ -20,11 +20,23 @@ std::size_t bw_music::TrackEvent::getHash() const {
 }
 
 bool bw_music::TrackEvent::operator==(const TrackEvent& other) const {
-    return (getHierarchyId() != other.getHierarchyId()) ? false : doIsEqualTo(other);
+    if (getHierarchyId() != other.getHierarchyId()) {
+        return false;
+    } else if (m_timeSinceLastEvent != other.m_timeSinceLastEvent) {
+        return false;
+    } else {
+        return doIsPayloadEqual(other);
+    }
 }
 
 bool bw_music::TrackEvent::operator!=(const TrackEvent& other) const {
     return !(*this == other);
+}
+
+bool bw_music::TrackEvent::isPayloadEqual(const TrackEvent& other) const {
+    // TODO: Maybe this should be a conditional instead of an assert.
+    assert(other.isA(getHierarchyId()));
+    return doIsPayloadEqual(other);
 }
 
 bw_music::TrackEvent::GroupingInfo bw_music::TrackEvent::getGroupingInfo() const {

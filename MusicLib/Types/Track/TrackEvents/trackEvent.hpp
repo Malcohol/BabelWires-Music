@@ -71,6 +71,8 @@ namespace bw_music {
         /// all of the same pitch.
         struct MUSICLIB_API GroupKey {
             /// A resolved identifier gives a stable category identity and lookupable display name.
+            /// For Grouped events, the category acts as a "Group Type Id". For events that are not
+            /// in groups, the category can be used to indicate a general type or classification.
             using Category = babelwires::MediumId;
 
             /// A category that can be used for events of no particular category.
@@ -107,11 +109,12 @@ namespace bw_music {
         /// The default implementation returns values suitable for generic, ungrouped events.
         virtual GroupingInfo getGroupingInfo() const;
 
+        /// Comparison, ignoring the time since the last event.
+        bool isPayloadEqual(const TrackEvent& other) const;
+
       protected:
         /// Subclasses should override this. They can assume that other is of their type.
-        virtual bool doIsEqualTo(const TrackEvent& other) const {
-            return m_timeSinceLastEvent == other.m_timeSinceLastEvent;
-        }
+        virtual bool doIsPayloadEqual(const TrackEvent& other) const { return true; };
 
       protected:
         /// The amount of time passed since the last event occurred.

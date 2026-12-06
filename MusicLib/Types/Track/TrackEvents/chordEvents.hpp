@@ -9,9 +9,9 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/Types/Track/TrackEvents/startEventInterface.hpp>
+#include <MusicLib/Types/Track/TrackEvents/Interfaces/startEventInterface.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
-#include <MusicLib/Types/Track/TrackEvents/transposable.hpp>
+#include <MusicLib/Types/Track/TrackEvents/Interfaces/transposable.hpp>
 #include <MusicLib/chord.hpp>
 
 namespace bw_music {
@@ -45,7 +45,7 @@ namespace bw_music {
         Chord m_chord;
 
       protected:
-        bool doIsEqualTo(const TrackEvent& other) const override;
+        bool doIsPayloadEqual(const TrackEvent& other) const override;
     };
 
     /// The end of a chord.

@@ -38,8 +38,8 @@ bw_music::TrackEvent::GroupingInfo bw_music::PercussionOffEvent::getGroupingInfo
     return {getPercussionEventCategory(), m_instrument.toCode(), GroupRole::EndOfGroup};
 }
 
-bool bw_music::PercussionEvent::doIsEqualTo(const TrackEvent& other) const {
+bool bw_music::PercussionEvent::doIsPayloadEqual(const TrackEvent& other) const {
     auto& otherPerc = static_cast<const PercussionEvent&>(other);
-    return TrackEvent::doIsEqualTo(other) && (m_instrument == otherPerc.m_instrument) &&
+    return TrackEvent::doIsPayloadEqual(other) && (m_instrument == otherPerc.m_instrument) &&
            (m_velocity == otherPerc.m_velocity);
 }
