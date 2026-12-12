@@ -8,7 +8,6 @@
 #pragma once
 
 #include <Smf/midiMetadata.hpp>
-#include <Smf/midiTrackAndChannelArray.hpp>
 #include <Smf/recordOfMidiTracks.hpp>
 
 #include <MusicLib/Types/Track/trackInstance.hpp>
@@ -36,7 +35,7 @@ namespace smf {
         DECLARE_INSTANCE_FIELD(Meta, MidiMetadata)
         DECLARE_INSTANCE_FIELD(Global, bw_music::TrackType)
         DECLARE_INSTANCE_FIELD(Trcks0, RecordOfMidiTracks);
-        DECLARE_INSTANCE_ARRAY_FIELD(Trcks1, MidiTrackAndChannel);
+        DECLARE_INSTANCE_ARRAY_FIELD(Trcks1, RecordOfMidiTracks);
         DECLARE_INSTANCE_END()
     };
 }

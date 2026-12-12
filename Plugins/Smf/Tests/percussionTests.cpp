@@ -2,7 +2,6 @@
 
 #include <Smf/gmSpec.hpp>
 #include <Smf/libRegistration.hpp>
-#include <Smf/midiTrackAndChannel.hpp>
 #include <Smf/smfParser.hpp>
 #include <Smf/smfWriter.hpp>
 

@@ -7,6 +7,8 @@
  **/
 #include <Smf/smfSequence.hpp>
 
+#include <BabelWiresLib/Types/Array/arrayTypeConstructor.hpp>
+
 #include <BaseLib/Identifiers/registeredIdentifier.hpp>
 
 namespace {
@@ -25,5 +27,5 @@ smf::SmfSequence::SmfSequence(const babelwires::TypeSystem& typeSystem)
             RecordOfMidiTracks::getThisIdentifier(),
             {"SMF0"}},
            {BW_SHORT_ID("Trcks1", "Tracks", "38ae4e20-1468-4dce-890b-981454e6dbe0"),
-            MidiTrackAndChannelArray::getThisIdentifier(),
+            babelwires::ArrayTypeConstructor::makeTypeExp(RecordOfMidiTracks::getThisIdentifier(), 1, 64),
             {"SMF1"}}}) {}
