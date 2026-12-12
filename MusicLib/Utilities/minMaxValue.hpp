@@ -29,7 +29,7 @@ namespace bw_music {
     /// The API is strict by design, to avoid situations where C++ type conversion would be ambiguous or
     /// incorrect.
     /// Four size-specific specializations are provided: MinMaxValue8, MinMaxValue16, MinMaxValue32, and MinMaxValue64.
-    template <MinMaxValueStorageType STORAGE_TYPE> class MUSICLIB_API MinMaxValueT {
+    template <MinMaxValueStorageType STORAGE_TYPE> class MinMaxValueT {
       public:
         using StorageType = STORAGE_TYPE;
 

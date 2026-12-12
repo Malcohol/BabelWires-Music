@@ -34,7 +34,7 @@ namespace bw_music {
     /// This representation is used by some MIDI data, such as Pan or Pitch Bend.
     /// Four size-specific specializations are provided: MinCentredMaxValue8, MinCentredMaxValue16,
     /// MinCentredMaxValue32, and MinCentredMaxValue64.
-    template <MinCentredMaxValueStorageType STORAGE_TYPE> class MUSICLIB_API MinCentredMaxValueT {
+    template <MinCentredMaxValueStorageType STORAGE_TYPE> class MinCentredMaxValueT {
       public:
         using StorageType = STORAGE_TYPE;
 
