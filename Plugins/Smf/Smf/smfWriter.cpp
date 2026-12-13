@@ -531,13 +531,14 @@ void smf::SmfWriter::write() {
         const auto& tracks = smfType.getTrcks1();
         const int numTracks = tracks.getSize();
 
-        // 1 for the track of Global events.
-        writeHeaderChunk(numTracks + 1);
+        writeHeaderChunk(numTracks);
 
-        writeTrack({ChannelAndTrack{-1, &globalTrack}}, true);
+        channelAndTrackValues.clear();
+
+        // Global events are added to the first track.
+        channelAndTrackValues.emplace_back(ChannelAndTrack{-1, &globalTrack});
 
         for (int i = 0; i < numTracks; ++i) {
-            channelAndTrackValues.clear();
             auto channelTracks = tracks.getEntry(i);
             for (unsigned int c = 0; c < 16; ++c) {
                 if (auto track = channelTracks.tryGetTrack(c)) {
@@ -547,6 +548,7 @@ void smf::SmfWriter::write() {
                 }
             }
             writeTrack(channelAndTrackValues, false);
+            channelAndTrackValues.clear();
         }
     }
 }

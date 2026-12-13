@@ -4,7 +4,6 @@
 #include <Smf/smfParser.hpp>
 #include <Smf/smfWriter.hpp>
 
-#include <MusicLib/Percussion/builtInPercussionInstruments.hpp>
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
@@ -469,10 +468,9 @@ TEST(SmfSaveLoadTest, format1MultichannelTracksRoundTrip) {
 
     smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
     const auto parsedTracks = sequence.getTrcks1();
-    // TODO Stop eliding tracks
-    ASSERT_EQ(parsedTracks.getSize(), 2);
+    ASSERT_EQ(parsedTracks.getSize(), 3);
     const auto track0 = parsedTracks.getEntry(0);
-    const auto track2 = parsedTracks.getEntry(1);
+    const auto track2 = parsedTracks.getEntry(2);
     EXPECT_EQ(track0->getNumChildren(), 2);
     EXPECT_EQ(track2->getNumChildren(), 1);
     const auto track0_0 = track0.tryGetTrack(0);

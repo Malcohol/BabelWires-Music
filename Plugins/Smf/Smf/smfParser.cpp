@@ -574,10 +574,7 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
         }
     }
 
-    // TODO stop eliding tracks
-    if (hasEvents) {
-        m_owner.m_normalizedTracks.emplace(m_trackIndex, std::move(tracks));
-    }
+    m_owner.m_normalizedTracks.emplace(m_trackIndex, std::move(tracks));
 }
 
 smf::SmfConsumer::TrackConsumer::~TrackConsumer() {
