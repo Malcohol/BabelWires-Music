@@ -148,16 +148,16 @@ TEST(SmfTestSuiteTest, multichannelChords1) {
     auto tracks = smfSequence.getTrcks1();
     ASSERT_EQ(tracks.getSize(), 3);
 
-    auto track0 = tracks.getEntry(0);
-    EXPECT_EQ(track0.getChan().get(), 0);
-    auto track1 = tracks.getEntry(1);
-    EXPECT_EQ(track1.getChan().get(), 1);
-    auto track2 = tracks.getEntry(2);
-    EXPECT_EQ(track2.getChan().get(), 2);
+    const auto track0 = tracks.getEntry(0).tryGetTrack(0);
+    const auto track1 = tracks.getEntry(1).tryGetTrack(1);
+    const auto track2 = tracks.getEntry(2).tryGetTrack(2);
+    ASSERT_TRUE(track0);
+    ASSERT_TRUE(track1);
+    ASSERT_TRUE(track2);
 
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, track0.getTrack().get());
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{64, 65, 67, 69, 71, 72, 74, 76}, track1.getTrack().get());
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{67, 69, 71, 72, 74, 76, 77, 79}, track2.getTrack().get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, track0->get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{64, 65, 67, 69, 71, 72, 74, 76}, track1->get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{67, 69, 71, 72, 74, 76, 77, 79}, track2->get());
 }
 
 TEST(SmfTestSuiteTest, multichannelChords2) {
@@ -185,17 +185,19 @@ TEST(SmfTestSuiteTest, multichannelChords2) {
     ASSERT_EQ(tracks.getSize(), 2);
 
     const auto& track0 = tracks.getEntry(0);
-    EXPECT_EQ(track0.getChan().get(), 0);
-
-    const auto& exCh1 = track0.tryGetTrack(1);
-    ASSERT_TRUE(exCh1);
-
+    const auto channel0 = track0.tryGetTrack(0);
+    const auto channel1 = track0.tryGetTrack(1);
     const auto& track1 = tracks.getEntry(1);
-    EXPECT_EQ(track1.getChan().get(), 2);
+    const auto channel2 = track1.tryGetTrack(2);
+    ASSERT_TRUE(channel0);
+    ASSERT_TRUE(channel1);
+    ASSERT_TRUE(channel2);
+    EXPECT_EQ(track0->getNumChildren(), 2);
+    EXPECT_EQ(track1->getNumChildren(), 1);
 
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, track0.getTrack().get());
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{64, 65, 67, 69, 71, 72, 74, 76}, exCh1->get());
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{67, 69, 71, 72, 74, 76, 77, 79}, track1.getTrack().get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, channel0->get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{64, 65, 67, 69, 71, 72, 74, 76}, channel1->get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{67, 69, 71, 72, 74, 76, 77, 79}, channel2->get());
 }
 
 TEST(SmfTestSuiteTest, multichannelChords3) {
@@ -222,20 +224,16 @@ TEST(SmfTestSuiteTest, multichannelChords3) {
     ASSERT_TRUE(metadata.tryGetName().has_value());
     EXPECT_EQ(metadata.tryGetName()->get(), u8"Multi-channel chords Test 3");
 
-    const int expectedChannelMapping[] = {0, 1, 0};
+    const auto track0 = tracks.getEntry(0).tryGetTrack(0);
+    const auto track1 = tracks.getEntry(1).tryGetTrack(1);
+    const auto track2 = tracks.getEntry(2).tryGetTrack(0);
+    ASSERT_TRUE(track0);
+    ASSERT_TRUE(track1);
+    ASSERT_TRUE(track2);
 
-    const auto& track0 = tracks.getEntry(0);
-    EXPECT_EQ(track0.getChan().get(), 0);
-
-    const auto& track1 = tracks.getEntry(1);
-    EXPECT_EQ(track1.getChan().get(), 1);
-
-    const auto& track2 = tracks.getEntry(2);
-    EXPECT_EQ(track2.getChan().get(), 0);
-
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, track0.getTrack().get());
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{64, 65, 67, 69, 71, 72, 74, 76}, track1.getTrack().get());
-    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{67, 69, 71, 72, 74, 76, 77, 79}, track2.getTrack().get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, track0->get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{64, 65, 67, 69, 71, 72, 74, 76}, track1->get());
+    testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{67, 69, 71, 72, 74, 76, 77, 79}, track2->get());
 }
 
 TEST(SmfTestSuiteTest, trackLength) {

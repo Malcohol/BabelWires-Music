@@ -4,10 +4,7 @@ SET( SMFLIB_SRCS
 	Parsing/smfByteParser.cpp
 	Parsing/smfByteReader.cpp
 	Parsing/smfTrackByteParser.cpp
-	midiChannel.cpp
 	midiMetadata.cpp
-	midiTrackAndChannel.cpp
-	midiTrackAndChannelArray.cpp
 	Percussion/gmPercussionSet.cpp
 	Percussion/gm2AnalogPercussionSet.cpp
 	Percussion/gm2BrushPercussionSet.cpp

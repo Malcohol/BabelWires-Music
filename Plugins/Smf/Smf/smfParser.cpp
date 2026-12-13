@@ -254,32 +254,23 @@ babelwires::Result smf::SmfConsumer::buildOutputTracks() {
     if (m_format == 0) {
         // Format 0: a single multi-channel track, split per channel.
         auto tracks = getSmfSequence().getTrcks0();
-        // m_normalizedTracks holds at most one entry for format 0 (track index 0), with
-        // m_track being the privileged channel and m_extraTracks the rest. We need to
-        // reassemble all channels keyed by channel number instead.
         if (m_normalizedTracks.empty()) {
             return {};
         }
-        Format1TrackData& data = m_normalizedTracks.begin()->second;
-        tracks.activateAndGetTrack(data.m_channelNumber).set(std::move(data.m_track));
-        for (auto& [channelNumber, extraTrack] : data.m_extraTracks) {
-            tracks.activateAndGetTrack(channelNumber).set(std::move(extraTrack));
+        for (auto& [channelNumber, track] : m_normalizedTracks.begin()->second) {
+            tracks.activateAndGetTrack(channelNumber).set(std::move(track));
         }
         return {};
     } else {
         // Format 1.
         auto tracks = getSmfSequence().getTrcks1();
-        tracks.setSize(std::max(1, static_cast<int>(m_normalizedTracks.size())));
+        DO_OR_ERROR(tracks.setSize(std::max(1u, static_cast<unsigned int>(m_normalizedTracks.size()))));
         int i = 0;
         for (auto& entry : m_normalizedTracks) {
-            Format1TrackData& data = entry.second;
-            auto track = tracks.getEntry(i);
-            track.getChan().set(data.m_channelNumber);
-            track.getTrack().set(std::move(data.m_track));
-            for (auto& [channelNumber, extraTrack] : data.m_extraTracks) {
-                track.activateAndGetTrack(channelNumber).set(std::move(extraTrack));
+            auto track = tracks.getEntry(i++);
+            for (auto& [channelNumber, channelTrack] : entry.second) {
+                track.activateAndGetTrack(channelNumber).set(std::move(channelTrack));
             }
-            ++i;
         }
         return {};
     }
@@ -564,44 +555,26 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
     }
     m_finalized = true;
 
-    // Convert the per-channel builders into actual tracks.
-    std::array<bw_music::Track, 16> tracks;
-
-    // If this is a format 1 track with multiple channels (rare but possible), privilege the
-    // channel with the most events. For format 0, the same logic applies but all channels
-    // are written to the output (see buildOutputTracks).
-    int privilegedTrack = -1;
-    int maxNumEvents = 0;
-    for (int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
+    ChannelTracks tracks;
+    bool hasEvents = false;
+    for (unsigned int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
         if (m_channels[channelNumber] != nullptr) {
             PerChannelInfo& info = *m_channels[channelNumber];
+            bw_music::Track track;
             if (m_owner.m_format == 0 && info.m_trackDuration > 0) {
                 // Format 0: all channels share the MIDI track's duration. m_trackDuration is only
                 // set if an end-of-track event was reached; a track which ended early (or which the
                 // consumer finished early) leaves it 0, in which case we use the event duration.
-                tracks[channelNumber] = info.m_track.finishAndGetTrack(info.m_trackDuration);
+                track = info.m_track.finishAndGetTrack(info.m_trackDuration);
             } else {
-                tracks[channelNumber] = info.m_track.finishAndGetTrack();
+                track = info.m_track.finishAndGetTrack();
             }
-            if (tracks[channelNumber].getNumEvents() > maxNumEvents) {
-                privilegedTrack = channelNumber;
-                maxNumEvents = tracks[channelNumber].getNumEvents();
-            }
+            hasEvents = hasEvents || (track.getNumEvents() > 0);
+            tracks.emplace_back(channelNumber, std::move(track));
         }
     }
 
-    if (privilegedTrack < 0) {
-        // No channels had any events (after global events such as tempo were removed).
-        return;
-    }
-
-    Format1TrackData result{static_cast<unsigned int>(privilegedTrack), std::move(tracks[privilegedTrack]), {}};
-    for (int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
-        if ((channelNumber != privilegedTrack) && (m_channels[channelNumber] != nullptr)) {
-            result.m_extraTracks.emplace_back(channelNumber, std::move(tracks[channelNumber]));
-        }
-    }
-    m_owner.m_normalizedTracks.emplace(m_trackIndex, std::move(result));
+    m_owner.m_normalizedTracks.emplace(m_trackIndex, std::move(tracks));
 }
 
 smf::SmfConsumer::TrackConsumer::~TrackConsumer() {

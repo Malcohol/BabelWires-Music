@@ -10,7 +10,6 @@
 #include <Smf/Percussion/gm2StandardPercussionSet.hpp>
 #include <Smf/Percussion/gmPercussionSet.hpp>
 #include <Smf/gmSpec.hpp>
-#include <Smf/midiTrackAndChannel.hpp>
 #include <Smf/smfCommon.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
@@ -492,19 +491,20 @@ void smf::SmfWriter::setUpPercussionSets() {
 
 void smf::SmfWriter::applyToAllTracks(std::function<void(unsigned int, const bw_music::Track&)> func) {
     const auto& smfType = getSmfSequenceConst();
-    if (smfType.getInstanceType().getIndexOfTag(smfType.getSelectedTag()) == 0) {
-        const auto& tracks = smfType.getTrcks0();
+    const auto applyToRecord = [&func](const RecordOfMidiTracks::ConstInstance& tracks) {
         for (unsigned int c = 0; c < 16; ++c) {
             if (auto track = tracks.tryGetTrack(c)) {
                 func(c, track->get());
             }
         }
+    };
+    if (smfType.getInstanceType().getIndexOfTag(smfType.getSelectedTag()) == 0) {
+        applyToRecord(smfType.getTrcks0());
     } else {
         const auto& tracks = smfType.getTrcks1();
         const int numTracks = tracks.getSize();
         for (int i = 0; i < numTracks; ++i) {
-            auto entry = tracks.getEntry(i);
-            func(entry.getChan().get(), entry.getTrack().get());
+            applyToRecord(tracks.getEntry(i));
         }
     }
 }
@@ -531,26 +531,24 @@ void smf::SmfWriter::write() {
         const auto& tracks = smfType.getTrcks1();
         const int numTracks = tracks.getSize();
 
-        // 1 for the track of Global events.
-        writeHeaderChunk(numTracks + 1);
+        writeHeaderChunk(numTracks);
 
-        writeTrack({ChannelAndTrack{-1, &globalTrack}}, true);
+        channelAndTrackValues.clear();
+
+        // Global events are added to the first track.
+        channelAndTrackValues.emplace_back(ChannelAndTrack{-1, &globalTrack});
 
         for (int i = 0; i < numTracks; ++i) {
-            channelAndTrackValues.clear();
-            auto trackAndChannel = tracks.getEntry(i);
-            if (trackAndChannel.getTrack().get().getNumEvents() > 0) {
-                channelAndTrackValues.emplace_back(
-                    ChannelAndTrack{trackAndChannel.getChan().get(), &trackAndChannel.getTrack().get()});
-            }
+            auto channelTracks = tracks.getEntry(i);
             for (unsigned int c = 0; c < 16; ++c) {
-                if (auto extraTrack = trackAndChannel.tryGetTrack(c)) {
-                    if (extraTrack->get().getNumEvents() > 0) {
-                        channelAndTrackValues.emplace_back(ChannelAndTrack{c, &extraTrack->get()});
+                if (auto track = channelTracks.tryGetTrack(c)) {
+                    if (track->get().getNumEvents() > 0) {
+                        channelAndTrackValues.emplace_back(ChannelAndTrack{c, &track->get()});
                     }
                 }
             }
             writeTrack(channelAndTrackValues, false);
+            channelAndTrackValues.clear();
         }
     }
 }

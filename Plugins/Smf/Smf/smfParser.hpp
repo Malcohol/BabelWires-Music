@@ -27,6 +27,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace bw_music {
@@ -206,16 +207,12 @@ namespace smf {
         };
         std::array<ChannelState, 16> m_channelState;
 
-        /// The normalized per-track output accumulated as each track finishes, keyed by track
-        /// index. Since the tracks are parsed in global time order, their end-of-track events can
-        /// be reached in any order: keying by index ensures the output preserves the file's
-        /// track order.
-        struct Format1TrackData {
-            unsigned int m_channelNumber;
-            bw_music::Track m_track;
-            std::vector<std::pair<unsigned int, bw_music::Track>> m_extraTracks;
-        };
-        std::map<std::uint16_t, Format1TrackData> m_normalizedTracks;
+        /// An array of MIDI channel number and track.
+        using ChannelTracks = std::vector<std::pair<unsigned int, bw_music::Track>>;
+
+        /// For each MIDI track, the associated ChannelTracks.
+        /// Normalized because empty tracks are removed.
+        std::map<std::uint16_t, ChannelTracks> m_normalizedTracks;
     };
 
     babelwires::ResultT<std::unique_ptr<babelwires::ValueTreeRoot>>

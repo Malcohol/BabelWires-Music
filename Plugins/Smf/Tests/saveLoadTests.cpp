@@ -1,15 +1,14 @@
 #include <gtest/gtest.h>
 
 #include <Smf/libRegistration.hpp>
-#include <Smf/midiTrackAndChannel.hpp>
-#include <Smf/midiTrackAndChannelArray.hpp>
 #include <Smf/smfParser.hpp>
 #include <Smf/smfWriter.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
-#include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
+#include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
@@ -20,8 +19,8 @@
 
 #include <BabelWiresLib/Instance/arrayTypeInstance.hpp>
 #include <BabelWiresLib/Types/File/fileTypeT.hpp>
-#include <BabelWiresLib/libRegistration.hpp>
 
+#include <BaseLib/IO/bufferDataSource.hpp>
 #include <BaseLib/IO/fileDataSource.hpp>
 
 #include <Tests/TestUtils/seqTestUtils.hpp>
@@ -29,6 +28,9 @@
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 
 #include <Tests/TestUtils/tempFilePath.hpp>
+
+#include <array>
+#include <sstream>
 
 using bw_music::operator""_mmv16;
 
@@ -130,7 +132,8 @@ namespace {
     bw_music::Track makeChannelVoiceCoverageTrack() {
         bw_music::TrackBuilder track;
         track.addEvent(bw_music::NoteOnEvent(0, 60, bw_music::MinMaxValue16::assertFromUnsigned<7>(100u)));
-        track.addEvent(bw_music::NotePressureEvent(babelwires::Rational(1, 16), 60, bw_music::ControllerStorage::assertFromUnsigned<7>(96u)));
+        track.addEvent(bw_music::NotePressureEvent(babelwires::Rational(1, 16), 60,
+                                                   bw_music::ControllerStorage::assertFromUnsigned<7>(96u)));
         track.addEvent(bw_music::PanEvent(babelwires::Rational(1, 16),
                                           bw_music::CentredControllerStorage::assertFromUnsigned<14>(0x2a55u)));
         track.addEvent(bw_music::VolumeEvent(babelwires::Rational(1, 16),
@@ -138,7 +141,7 @@ namespace {
         track.addEvent(bw_music::ExpressionEvent(babelwires::Rational(1, 16),
                                                  bw_music::ControllerStorage::assertFromUnsigned<7>(0u)));
         track.addEvent(bw_music::ExpressionEvent(babelwires::Rational(1, 16),
-                                                bw_music::ControllerStorage::assertFromUnsigned<14>(0x2000u)));
+                                                 bw_music::ControllerStorage::assertFromUnsigned<14>(0x2000u)));
         track.addEvent(bw_music::ExpressionEvent(babelwires::Rational(1, 16),
                                                  bw_music::ControllerStorage::assertFromUnsigned<14>(0x1f7au)));
         track.addEvent(bw_music::SustainEvent(babelwires::Rational(1, 16),
@@ -222,8 +225,6 @@ TEST(SmfSaveLoadTest, format0Chords) {
     ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
     testUtils::TempFilePath tempFile("format0Chords.mid");
 
-    const char* trackName[3] = {"ch0", "ch1", "ch2"};
-
     {
         babelwires::ValueTreeRoot smfFeature(testEnvironment.m_projectContext.get<babelwires::TypeSystem>(),
                                              babelwires::FileTypeT<smf::SmfSequence>::getType(
@@ -286,14 +287,12 @@ TEST(SmfSaveLoadTest, format1Chords) {
 
         smfType.selectTag("SMF1");
         auto tracks = smfType.getTrcks1();
-        tracks.setSize(3);
+        ASSERT_TRUE(tracks.setSize(3));
 
         for (int i = 0; i < 3; ++i) {
-            auto trackAndChan = tracks.getEntry(i);
-            trackAndChan.getChan().set(i);
             bw_music::TrackBuilder track;
             testUtils::addSimpleNotes(chordPitches[i], track);
-            trackAndChan.getTrack().set(track.finishAndGetTrack());
+            tracks.getEntry(i).activateAndGetTrack(i).set(track.finishAndGetTrack());
         }
 
         std::ofstream os = tempFile.openForWriting(std::ios_base::binary);
@@ -314,12 +313,12 @@ TEST(SmfSaveLoadTest, format1Chords) {
         ASSERT_EQ(smfSequence.getInstanceType().getIndexOfTag(smfSequence.getSelectedTag()), 1);
 
         auto tracks = smfSequence.getTrcks1();
-        EXPECT_EQ(tracks.getSize(), 3);
+        ASSERT_EQ(tracks.getSize(), 3);
 
         for (int i = 0; i < 3; ++i) {
-            auto track = tracks.getEntry(i);
-            EXPECT_EQ(track.getChan().get(), i);
-            testUtils::testSimpleNotes(chordPitches[i], track.getTrack().get());
+            auto track = tracks.getEntry(i).tryGetTrack(i);
+            ASSERT_TRUE(track);
+            testUtils::testSimpleNotes(chordPitches[i], track->get());
         }
     }
 }
@@ -344,13 +343,11 @@ TEST(SmfSaveLoadTest, format1TempoGlobalTrack) {
         smfType.getGlobal().set(globalTrack.finishAndGetTrack());
 
         auto tracks = smfType.getTrcks1();
-        tracks.setSize(1);
-        auto trackAndChan = tracks.getEntry(0);
-        trackAndChan.getChan().set(0);
+        ASSERT_TRUE(tracks.setSize(1));
 
         bw_music::TrackBuilder track;
         testUtils::addSimpleNotes(chordPitches[0], track);
-        trackAndChan.getTrack().set(track.finishAndGetTrack());
+        tracks.getEntry(0).activateAndGetTrack(0).set(track.finishAndGetTrack());
 
         std::ofstream os = tempFile.openForWriting(std::ios_base::binary);
         smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, smfFeature, os);
@@ -370,7 +367,9 @@ TEST(SmfSaveLoadTest, format1TempoGlobalTrack) {
 
     auto tracks = smfSequence.getTrcks1();
     EXPECT_EQ(tracks.getSize(), 1);
-    testUtils::testSimpleNotes(chordPitches[0], tracks.getEntry(0).getTrack().get());
+    const auto track = tracks.getEntry(0).tryGetTrack(0);
+    ASSERT_TRUE(track);
+    testUtils::testSimpleNotes(chordPitches[0], track->get());
 
     const auto& globalTrack = smfSequence.getGlobal().get();
     auto [tempoBegin, tempoEnd] = bw_music::iterateOver<bw_music::TempoEvent>(globalTrack);
@@ -402,13 +401,11 @@ TEST(SmfSaveLoadTest, format1TempoGlobalTrackPreservesMidiTempoStorage) {
         smfType.getGlobal().set(globalTrack.finishAndGetTrack());
 
         auto tracks = smfType.getTrcks1();
-        tracks.setSize(1);
-        auto trackAndChan = tracks.getEntry(0);
-        trackAndChan.getChan().set(0);
+        ASSERT_TRUE(tracks.setSize(1));
 
         bw_music::TrackBuilder track;
         testUtils::addSimpleNotes(chordPitches[0], track);
-        trackAndChan.getTrack().set(track.finishAndGetTrack());
+        tracks.getEntry(0).activateAndGetTrack(0).set(track.finishAndGetTrack());
 
         std::ofstream os = tempFile.openForWriting(std::ios_base::binary);
         smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, smfFeature, os);
@@ -432,6 +429,100 @@ TEST(SmfSaveLoadTest, format1TempoGlobalTrackPreservesMidiTempoStorage) {
     EXPECT_DOUBLE_EQ(tempoBegin->getBpm(), 60'000'000.0 / 500001.0);
     ++tempoBegin;
     EXPECT_EQ(tempoBegin, tempoEnd);
+}
+
+TEST(SmfSaveLoadTest, format1MultichannelTracksRoundTrip) {
+    testUtils::TestEnvironment testEnvironment;
+    bw_music::registerLib(testEnvironment.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
+    std::string bytes;
+
+    {
+        babelwires::ValueTreeRoot smfFeature(testEnvironment.m_projectContext.get<babelwires::TypeSystem>(),
+                                             babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                                 testEnvironment.m_projectContext.get<babelwires::TypeSystem>()));
+        smfFeature.setToDefault();
+        smf::SmfSequence::Instance smfType{smfFeature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        smfType.selectTag("SMF1");
+        smfType.getMeta().getSpec().set(smf::GMSpecType::Value::GM2);
+
+        bw_music::TrackBuilder globalTrack;
+        globalTrack.addEvent(bw_music::TempoEvent(0, 100.0));
+        smfType.getGlobal().set(globalTrack.finishAndGetTrack());
+
+        auto tracks = smfType.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(3));
+        auto track0 = tracks.getEntry(0);
+        auto track2 = tracks.getEntry(2);
+        track0.activateAndGetTrack(0).set(testUtils::getTrackOfSimpleNotes({60, 62}));
+        track0.activateAndGetTrack(1).set(testUtils::getTrackOfSimpleNotes({70}));
+        track2.activateAndGetTrack(5).set(testUtils::getTrackOfSimpleNotes({72}));
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, smfFeature, output);
+        bytes = output.str();
+    }
+    babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+    auto result = smf::parseSmfSequence(source, testEnvironment.m_projectContext, testEnvironment.m_log);
+    ASSERT_TRUE(result) << result.error().toString();
+
+    smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+    const auto parsedTracks = sequence.getTrcks1();
+    ASSERT_EQ(parsedTracks.getSize(), 3);
+    const auto track0 = parsedTracks.getEntry(0);
+    const auto track2 = parsedTracks.getEntry(2);
+    EXPECT_EQ(track0->getNumChildren(), 2);
+    EXPECT_EQ(track2->getNumChildren(), 1);
+    const auto track0_0 = track0.tryGetTrack(0);
+    const auto track0_1 = track0.tryGetTrack(1);
+    const auto track2_5 = track2.tryGetTrack(5);
+    ASSERT_TRUE(track0_0);
+    ASSERT_TRUE(track0_1);
+    ASSERT_TRUE(track2_5);
+    testUtils::testSimpleNotes({60, 62}, track0_0->get());
+    testUtils::testSimpleNotes({{70}}, track0_1->get());
+    testUtils::testSimpleNotes({{72}}, track2_5->get());
+
+    auto [tempo, tempoEnd] = bw_music::iterateOver<bw_music::TempoEvent>(sequence.getGlobal().get());
+    ASSERT_NE(tempo, tempoEnd);
+    EXPECT_DOUBLE_EQ(tempo->getBpm(), 100.0);
+    ++tempo;
+    EXPECT_EQ(tempo, tempoEnd);
+}
+
+TEST(SmfSaveLoadTest, format1GlobalOnlyHasEmptyTrackRecord) {
+    testUtils::TestEnvironment testEnvironment;
+    bw_music::registerLib(testEnvironment.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot smfFeature(testEnvironment.m_projectContext.get<babelwires::TypeSystem>(),
+                                             babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                                 testEnvironment.m_projectContext.get<babelwires::TypeSystem>()));
+        smfFeature.setToDefault();
+        smf::SmfSequence::Instance smfType{smfFeature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        smfType.selectTag("SMF1");
+        bw_music::TrackBuilder globalTrack;
+        globalTrack.addEvent(bw_music::TempoEvent(0, 100.0));
+        smfType.getGlobal().set(globalTrack.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, smfFeature, output);
+        bytes = output.str();
+    }
+    babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+    auto result = smf::parseSmfSequence(source, testEnvironment.m_projectContext, testEnvironment.m_log);
+    ASSERT_TRUE(result) << result.error().toString();
+
+    smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+    const auto tracks = sequence.getTrcks1();
+    ASSERT_EQ(tracks.getSize(), 1);
+    EXPECT_EQ(tracks.getEntry(0)->getNumChildren(), 0);
+    auto [tempo, tempoEnd] = bw_music::iterateOver<bw_music::TempoEvent>(sequence.getGlobal().get());
+    ASSERT_NE(tempo, tempoEnd);
+    EXPECT_DOUBLE_EQ(tempo->getBpm(), 100.0);
+    ++tempo;
+    EXPECT_EQ(tempo, tempoEnd);
 }
 
 TEST(SmfSaveLoadTest, format0ChannelVoiceEvents) {
@@ -490,10 +581,8 @@ TEST(SmfSaveLoadTest, format1ChannelVoiceEvents) {
         smfType.selectTag("SMF1");
 
         auto tracks = smfType.getTrcks1();
-        tracks.setSize(1);
-        auto trackAndChan = tracks.getEntry(0);
-        trackAndChan.getChan().set(5);
-        trackAndChan.getTrack().set(makeChannelVoiceCoverageTrack());
+        ASSERT_TRUE(tracks.setSize(1));
+        tracks.getEntry(0).activateAndGetTrack(5).set(makeChannelVoiceCoverageTrack());
 
         std::ofstream os = tempFile.openForWriting(std::ios_base::binary);
         smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, smfFeature, os);
@@ -513,9 +602,9 @@ TEST(SmfSaveLoadTest, format1ChannelVoiceEvents) {
 
     auto tracks = smfSequence.getTrcks1();
     ASSERT_EQ(tracks.getSize(), 1);
-    const auto track = tracks.getEntry(0);
-    EXPECT_EQ(track.getChan().get(), 5);
-    EXPECT_TRUE(track.getTrack().get() == expectedTrack);
+    const auto track = tracks.getEntry(0).tryGetTrack(5);
+    ASSERT_TRUE(track);
+    EXPECT_TRUE(track->get() == expectedTrack);
 }
 
 TEST(SmfSaveLoadTest, expressionMsbUsesCachedLsbAfterFineModeEstablished) {
@@ -533,11 +622,8 @@ TEST(SmfSaveLoadTest, expressionMsbUsesCachedLsbAfterFineModeEstablished) {
         };
 
         writeBytes({0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x01, 0x00, 0x60});
-        writeBytes({0x4d, 0x54, 0x72, 0x6b, 0x00, 0x00, 0x00, 0x10,
-                    0x00, 0xb0, 0x0b, 0x20,
-                    0x00, 0xb0, 0x2b, 0x01,
-                    0x60, 0xb0, 0x0b, 0x40,
-                    0x00, 0xff, 0x2f, 0x00});
+        writeBytes({0x4d, 0x54, 0x72, 0x6b, 0x00, 0x00, 0x00, 0x10, 0x00, 0xb0, 0x0b, 0x20,
+                    0x00, 0xb0, 0x2b, 0x01, 0x60, 0xb0, 0x0b, 0x40, 0x00, 0xff, 0x2f, 0x00});
     }
 
     auto midiFileResult = babelwires::FileDataSource::open(tempFile);

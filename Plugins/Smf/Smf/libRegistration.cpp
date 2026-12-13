@@ -42,10 +42,7 @@
 #include <Smf/Percussion/xgSFX2PercussionSet.hpp>
 #include <Smf/Percussion/xgStandard1PercussionSet.hpp>
 #include <Smf/gmSpec.hpp>
-#include <Smf/midiChannel.hpp>
 #include <Smf/midiMetadata.hpp>
-#include <Smf/midiTrackAndChannel.hpp>
-#include <Smf/midiTrackAndChannelArray.hpp>
 #include <Smf/recordOfMidiTracks.hpp>
 #include <Smf/smfFormat.hpp>
 #include <Smf/smfSequence.hpp>
@@ -60,9 +57,6 @@ babelwires::Result smf::registerLib(babelwires::Context& context, babelwires::Us
     // Types
     typeSystem.addType<GMSpecType>();
     typeSystem.addType<MidiMetadata>(typeSystem);
-    typeSystem.addType<MidiChannel>();
-    typeSystem.addType<MidiTrackAndChannel>(typeSystem);
-    typeSystem.addType<MidiTrackAndChannelArray>(typeSystem);
     typeSystem.addType<RecordOfMidiTracks>(typeSystem);
     typeSystem.addType<SmfSequence>(typeSystem);
 
