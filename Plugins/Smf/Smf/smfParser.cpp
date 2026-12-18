@@ -13,6 +13,7 @@
 #include <Smf/smfCommon.hpp>
 
 #include <MusicLib/Percussion/builtInPercussionInstruments.hpp>
+#include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
@@ -33,6 +34,7 @@
 #include <BaseLib/Result/result.hpp>
 #include <BaseLib/Result/resultDSL.hpp>
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <iomanip>
@@ -281,6 +283,14 @@ babelwires::Result smf::SmfConsumer::finalize() {
     if (m_hasGlobalTempoEvents) {
         getSmfSequence().getGlobal().set(m_globalTempoTrack.finishAndGetTrack());
     }
+    auto instrumentState = getSmfSequence().getInstSt();
+    for (unsigned int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
+        ChannelState& channel = m_channelState[channelNumber];
+        if (channel.m_hasInstrumentEvents) {
+            instrumentState.activateAndGetTrack(channelNumber).set(
+                channel.m_instrumentTrack.finishAndGetTrack(channel.m_instrumentTrackDuration));
+        }
+    }
     return buildOutputTracks();
 }
 
@@ -305,53 +315,74 @@ smf::SmfConsumer::TrackConsumer::getChannel(unsigned int channelNumber) {
     return channel.get();
 }
 
-bw_music::ModelDuration smf::SmfConsumer::TrackConsumer::timeSinceLastHandledEvent(TimeInfo timeInfo) const {
-    return m_owner.ticksToDuration(timeInfo.m_ticksSinceLastHandledEvent);
+bw_music::ModelDuration smf::SmfConsumer::TrackConsumer::absoluteTime(TimeInfo timeInfo) const {
+    return m_owner.ticksToDuration(timeInfo.m_ticksSinceTrackStart);
 }
 
 bool smf::SmfConsumer::TrackConsumer::addNoteOn(unsigned int channelNumber,
-                                                bw_music::ModelDuration timeSinceLastTrackEvent, bw_music::Pitch pitch,
+                                                bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
                                                 bw_music::VelocityStorage velocity) {
     if (const bw_music::PercussionSetWithPitchMap* const percussionSet =
             m_owner.m_channelState[channelNumber].m_kitIfPercussion) {
         if (auto instrument = percussionSet->tryGetInstrumentFromPitch(pitch)) {
-            return addEvent<bw_music::PercussionOnEvent>(channelNumber, timeSinceLastTrackEvent, *instrument, velocity);
+            return addEvent<bw_music::PercussionOnEvent>(channelNumber, absoluteTime, *instrument, velocity);
         }
         return false;
     } else {
-        return addEvent<bw_music::NoteOnEvent>(channelNumber, timeSinceLastTrackEvent, pitch, velocity);
+        return addEvent<bw_music::NoteOnEvent>(channelNumber, absoluteTime, pitch, velocity);
     }
 }
 
 bool smf::SmfConsumer::TrackConsumer::addNoteOff(unsigned int channelNumber,
-                                                 bw_music::ModelDuration timeSinceLastTrackEvent, bw_music::Pitch pitch,
+                                                 bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
                                                  bw_music::VelocityStorage velocity) {
     if (const bw_music::PercussionSetWithPitchMap* const percussionSet =
             m_owner.m_channelState[channelNumber].m_kitIfPercussion) {
         if (auto instrument = percussionSet->tryGetInstrumentFromPitch(pitch)) {
-            return addEvent<bw_music::PercussionOffEvent>(channelNumber, timeSinceLastTrackEvent, *instrument,
+            return addEvent<bw_music::PercussionOffEvent>(channelNumber, absoluteTime, *instrument,
                                                           velocity);
         }
         return false;
     } else {
-        return addEvent<bw_music::NoteOffEvent>(channelNumber, timeSinceLastTrackEvent, pitch, velocity);
+        return addEvent<bw_music::NoteOffEvent>(channelNumber, absoluteTime, pitch, velocity);
     }
 }
 
-bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_music::TrackEvent&& event) {
-    PerChannelInfo* channel = getChannel(channelNumber);
-    m_timeSinceStart += event.getTimeSinceLastEvent();
-    event.setTimeSinceLastEvent(m_timeSinceStart - channel->m_timeOfLastEvent);
-    channel->m_track.addEvent(std::move(event));
-    channel->m_timeOfLastEvent = m_timeSinceStart;
+void smf::SmfConsumer::TrackConsumer::recordChannelEvent(unsigned int channelNumber,
+                                                         bw_music::ModelDuration absoluteTime) {
+    assert(channelNumber < MAX_CHANNELS);
+    assert(absoluteTime >= m_timeOfLastEvent);
+    m_channelsWithEvents.set(channelNumber);
+    m_timeOfLastEvent = absoluteTime;
+}
+
+bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+                                               bw_music::TrackEvent&& event) {
+    recordChannelEvent(channelNumber, absoluteTime);
+    if (event.tryAs<bw_music::InstrumentEvent>()) {
+        ChannelState& channel = m_owner.m_channelState[channelNumber];
+        assert(absoluteTime >= channel.m_timeOfLastInstrumentEvent);
+        event.setTimeSinceLastEvent(absoluteTime - channel.m_timeOfLastInstrumentEvent);
+        channel.m_instrumentTrack.addEvent(std::move(event));
+        channel.m_timeOfLastInstrumentEvent = absoluteTime;
+        channel.m_hasInstrumentEvents = true;
+    } else {
+        PerChannelInfo* channel = getChannel(channelNumber);
+        event.setTimeSinceLastEvent(absoluteTime - channel->m_timeOfLastEvent);
+        channel->m_track.addEvent(std::move(event));
+        channel->m_timeOfLastEvent = absoluteTime;
+    }
     return true;
 }
 
-void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::ModelDuration timeToEndOfTrackEvent) {
-    const bw_music::ModelDuration duration = m_timeSinceStart + timeToEndOfTrackEvent;
+void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::ModelDuration duration) {
     for (int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
         if (m_channels[channelNumber] != nullptr) {
-            m_channels[channelNumber]->m_trackDuration = duration;
+            m_channels[channelNumber]->m_trackDuration = std::max(m_channels[channelNumber]->m_trackDuration, duration);
+        }
+        if (m_channelsWithEvents.test(channelNumber)) {
+            ChannelState& channel = m_owner.m_channelState[channelNumber];
+            channel.m_instrumentTrackDuration = std::max(channel.m_instrumentTrackDuration, duration);
         }
     }
 }
@@ -389,7 +420,7 @@ babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onNoteOn(TimeInfo timeInfo, std::uint8_t channel4, std::uint8_t pitch7,
                                           std::uint8_t velocity7) {
     ASSIGN_OR_ERROR(const bw_music::VelocityStorage velocity, bw_music::MinMaxValue16::fromUnsigned<7>(velocity7));
-    if (addNoteOn(channel4, timeSinceLastHandledEvent(timeInfo), pitch7, velocity)) {
+    if (addNoteOn(channel4, absoluteTime(timeInfo), pitch7, velocity)) {
         return EventHandlingResult::ResetTime;
     }
     return EventHandlingResult::AccumulateTime;
@@ -399,7 +430,7 @@ babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onNoteOff(TimeInfo timeInfo, std::uint8_t channel4, std::uint8_t pitch7,
                                            std::uint8_t velocity7) {
     ASSIGN_OR_ERROR(const bw_music::VelocityStorage velocity, bw_music::MinMaxValue16::fromUnsigned<7>(velocity7));
-    if (addNoteOff(channel4, timeSinceLastHandledEvent(timeInfo), pitch7, velocity)) {
+    if (addNoteOff(channel4, absoluteTime(timeInfo), pitch7, velocity)) {
         return EventHandlingResult::ResetTime;
     }
     return EventHandlingResult::AccumulateTime;
@@ -411,7 +442,7 @@ smf::SmfConsumer::TrackConsumer::onPolyphonicAftertouch(TimeInfo timeInfo, std::
     // TODO: Preserve aftertouch targeting notes on another MIDI track of the same channel.
     ASSIGN_OR_ERROR(const bw_music::ControllerStorage pressure,
                     bw_music::ControllerStorage::fromUnsigned<7>(pressure7));
-    if (addEvent<bw_music::NotePressureEvent>(channel4, timeSinceLastHandledEvent(timeInfo), pitch7, pressure)) {
+    if (addEvent<bw_music::NotePressureEvent>(channel4, absoluteTime(timeInfo), pitch7, pressure)) {
         return EventHandlingResult::ResetTime;
     }
     return EventHandlingResult::AccumulateTime;
@@ -421,7 +452,7 @@ babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onChannelPressure(TimeInfo timeInfo, std::uint8_t channel4, std::uint8_t pressure7) {
     ASSIGN_OR_ERROR(const bw_music::ControllerStorage pressure,
                     bw_music::ControllerStorage::fromUnsigned<7>(pressure7));
-    if (addEvent<bw_music::PressureEvent>(channel4, timeSinceLastHandledEvent(timeInfo), pressure)) {
+    if (addEvent<bw_music::PressureEvent>(channel4, absoluteTime(timeInfo), pressure)) {
         return EventHandlingResult::ResetTime;
     }
     return EventHandlingResult::AccumulateTime;
@@ -431,7 +462,7 @@ babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onPitchBend(TimeInfo timeInfo, std::uint8_t channel4, std::uint16_t value14) {
     ASSIGN_OR_ERROR(bw_music::CentredControllerStorage pitchBend,
                     bw_music::CentredControllerStorage::fromUnsigned<14>(value14));
-    if (addEvent<bw_music::PitchBendEvent>(channel4, timeSinceLastHandledEvent(timeInfo), std::move(pitchBend))) {
+    if (addEvent<bw_music::PitchBendEvent>(channel4, absoluteTime(timeInfo), std::move(pitchBend))) {
         return EventHandlingResult::ResetTime;
     }
     return EventHandlingResult::AccumulateTime;
@@ -440,7 +471,7 @@ smf::SmfConsumer::TrackConsumer::onPitchBend(TimeInfo timeInfo, std::uint8_t cha
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onControlChange(TimeInfo timeInfo, std::uint8_t channel4, std::uint8_t controller7,
                                                  std::uint8_t value7) {
-    const bw_music::ModelDuration time = timeSinceLastHandledEvent(timeInfo);
+    const bw_music::ModelDuration time = absoluteTime(timeInfo);
     ChannelState& channelState = m_owner.m_channelState[channel4];
 
     switch (controller7) {
@@ -457,6 +488,7 @@ smf::SmfConsumer::TrackConsumer::onControlChange(TimeInfo timeInfo, std::uint8_t
             ASSIGN_OR_ERROR(auto volume,
                             channelState.m_volume.updateWithNewValue<bw_music::ControllerStorage>(value7, true));
             if (!volume.has_value()) {
+                recordChannelEvent(channel4, time);
                 return EventHandlingResult::AccumulateTime;
             }
             return addEvent<bw_music::VolumeEvent>(channel4, time, *volume) ? EventHandlingResult::ResetTime
@@ -472,6 +504,7 @@ smf::SmfConsumer::TrackConsumer::onControlChange(TimeInfo timeInfo, std::uint8_t
             ASSIGN_OR_ERROR(auto pan,
                             channelState.m_pan.updateWithNewValue<bw_music::CentredControllerStorage>(value7, true));
             if (!pan.has_value()) {
+                recordChannelEvent(channel4, time);
                 return EventHandlingResult::AccumulateTime;
             }
             return addEvent<bw_music::PanEvent>(channel4, time, *pan) ? EventHandlingResult::ResetTime
@@ -487,6 +520,7 @@ smf::SmfConsumer::TrackConsumer::onControlChange(TimeInfo timeInfo, std::uint8_t
             ASSIGN_OR_ERROR(auto expression,
                             channelState.m_expression.updateWithNewValue<bw_music::ControllerStorage>(value7, true));
             if (!expression.has_value()) {
+                recordChannelEvent(channel4, time);
                 return EventHandlingResult::AccumulateTime;
             }
             return addEvent<bw_music::ExpressionEvent>(channel4, time, *expression) ? EventHandlingResult::ResetTime
@@ -545,7 +579,7 @@ smf::SmfConsumer::TrackConsumer::onSysExEvent(TimeInfo timeInfo, std::span<const
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onEndOfTrack(TimeInfo timeInfo) {
-    setDurationsForAllChannels(timeSinceLastHandledEvent(timeInfo));
+    setDurationsForAllChannels(absoluteTime(timeInfo));
     finalizeTrack();
     return EventHandlingResult::AccumulateTime;
 }
@@ -555,6 +589,7 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
         return;
     }
     m_finalized = true;
+    setDurationsForAllChannels(m_timeOfLastEvent);
 
     ChannelTracks tracks;
     bool hasEvents = false;

@@ -23,6 +23,8 @@
 #include <BaseLib/Result/result.hpp>
 #include <BaseLib/Text/text.hpp>
 
+#include <array>
+#include <bitset>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -126,34 +128,35 @@ namespace smf {
           private:
             struct PerChannelInfo {
                 bw_music::TrackBuilder m_track;
-                bw_music::ModelDuration m_timeOfLastEvent;
+                bw_music::ModelDuration m_timeOfLastEvent = 0;
                 bw_music::ModelDuration m_trackDuration = 0;
             };
 
             PerChannelInfo* getChannel(unsigned int channelNumber);
 
-            bool addNoteOn(unsigned int channelNumber, bw_music::ModelDuration timeSinceLastTrackEvent,
+            bool addNoteOn(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
                            bw_music::Pitch pitch, bw_music::VelocityStorage velocity);
-            bool addNoteOff(unsigned int channelNumber, bw_music::ModelDuration timeSinceLastTrackEvent,
+            bool addNoteOff(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
                             bw_music::Pitch pitch, bw_music::VelocityStorage velocity);
 
             template <typename EVENT_TYPE, typename... ARGS>
-            bool addEvent(unsigned int channelNumber, bw_music::ModelDuration timeSinceLastTrackEvent, ARGS&&... args) {
-                return addEvent(channelNumber, EVENT_TYPE{timeSinceLastTrackEvent, std::forward<ARGS>(args)...});
+            bool addEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime, ARGS&&... args) {
+                return addEvent(channelNumber, absoluteTime, EVENT_TYPE{0, std::forward<ARGS>(args)...});
             }
-            bool addEvent(unsigned int channelNumber, bw_music::TrackEvent&& event);
+            bool addEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+                          bw_music::TrackEvent&& event);
+            void recordChannelEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime);
 
-            /// All channels share the duration of the MIDI track.
-            void setDurationsForAllChannels(bw_music::ModelDuration timeToEndOfTrackEvent);
+            /// Record the source-track duration for every represented channel.
+            void setDurationsForAllChannels(bw_music::ModelDuration duration);
 
             /// Finish the per-channel tracks and report them to the owner. Called from
             /// onEndOfTrack, and from the destructor as clean-up when the track ended without
             /// an end-of-track event. Does nothing if the track has already been finalized.
             void finalizeTrack();
 
-            /// Convert the interface's tick-based TimeInfo into the ModelDuration since the
-            /// last handled event.
-            bw_music::ModelDuration timeSinceLastHandledEvent(TimeInfo timeInfo) const;
+            /// Convert the interface's tick-based TimeInfo into an absolute ModelDuration.
+            bw_music::ModelDuration absoluteTime(TimeInfo timeInfo) const;
 
           private:
             SmfConsumer& m_owner;
@@ -161,7 +164,8 @@ namespace smf {
             bool m_hasMainMetadata;
 
             bool m_finalized = false;
-            bw_music::ModelDuration m_timeSinceStart = 0;
+            bw_music::ModelDuration m_timeOfLastEvent = 0;
+            std::bitset<16> m_channelsWithEvents;
             std::array<std::unique_ptr<PerChannelInfo>, 16> m_channels;
         };
 
@@ -191,6 +195,11 @@ namespace smf {
             // from the given kit.
             const bw_music::PercussionSetWithPitchMap* m_kitIfPercussion = nullptr;
 
+            bw_music::TrackBuilder m_instrumentTrack;
+            bw_music::ModelDuration m_timeOfLastInstrumentEvent = 0;
+            bw_music::ModelDuration m_instrumentTrackDuration = 0;
+            bool m_hasInstrumentEvents = false;
+
             // Cached MSB/LSB values for the 14-bit controllers.
             struct ControllerState {
                 std::optional<babelwires::Byte> m_msb;
@@ -211,7 +220,7 @@ namespace smf {
         using ChannelTracks = std::vector<std::pair<unsigned int, bw_music::Track>>;
 
         /// For each MIDI track, the associated ChannelTracks.
-        /// Normalized because empty tracks are removed.
+        /// Includes empty tracks so their original positions are preserved.
         std::map<std::uint16_t, ChannelTracks> m_normalizedTracks;
     };
 

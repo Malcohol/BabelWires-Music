@@ -352,7 +352,7 @@ TEST(SmfTestSuiteTest, sustainEvents) {
     smf::SmfSequence::ConstInstance smfSequence{feature->getChild(0)->as<babelwires::ValueTreeNode>()};
     ASSERT_EQ(smfSequence.getInstanceType().getIndexOfTag(smfSequence.getSelectedTag()), 0);
 
-    auto tracks = smfSequence.getTrcks0();
+    auto tracks = smfSequence.getInstSt();
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0.has_value());
 
@@ -399,7 +399,7 @@ TEST(SmfTestSuiteTest, volumeEvents) {
     ASSERT_TRUE(metadata.tryGetName().has_value());
     EXPECT_EQ(metadata.tryGetName()->get(), u8"Control 0x07 Volume Test");
 
-    auto tracks = smfSequence.getTrcks0();
+    auto tracks = smfSequence.getInstSt();
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0.has_value());
 
@@ -440,7 +440,7 @@ TEST(SmfTestSuiteTest, expressionCourseEvents) {
     ASSERT_TRUE(metadata.tryGetName().has_value());
     EXPECT_EQ(metadata.tryGetName()->get(), u8"Control 0x0B Expression Coarse Test");
 
-    auto tracks = smfSequence.getTrcks0();
+    auto tracks = smfSequence.getInstSt();
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0.has_value());
 
@@ -483,7 +483,7 @@ TEST(SmfTestSuiteTest, expressionFineEvents) {
     ASSERT_TRUE(metadata.tryGetName().has_value());
     EXPECT_EQ(metadata.tryGetName()->get(), u8"Control 0x0B Expression Fine Test");
 
-    auto tracks = smfSequence.getTrcks0();
+    auto tracks = smfSequence.getInstSt();
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0.has_value());
 
@@ -531,7 +531,7 @@ TEST(SmfTestSuiteTest, expressionStaggeredEvents) {
     ASSERT_TRUE(metadata.tryGetName().has_value());
     EXPECT_EQ(metadata.tryGetName()->get(), u8"Control 0x0B Expression Staggered Test");
 
-    auto tracks = smfSequence.getTrcks0();
+    auto tracks = smfSequence.getInstSt();
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0.has_value());
 
@@ -577,7 +577,7 @@ TEST(SmfTestSuiteTest, pitchBend) {
     smf::SmfSequence::ConstInstance smfSequence{feature->getChild(0)->as<babelwires::ValueTreeNode>()};
     ASSERT_EQ(smfSequence.getInstanceType().getIndexOfTag(smfSequence.getSelectedTag()), 0);
 
-    auto tracks = smfSequence.getTrcks0();
+    auto tracks = smfSequence.getInstSt();
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0.has_value());
 

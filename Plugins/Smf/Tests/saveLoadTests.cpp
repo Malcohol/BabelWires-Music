@@ -5,12 +5,14 @@
 #include <Smf/smfWriter.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/sustainEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
@@ -31,6 +33,7 @@
 
 #include <array>
 #include <sstream>
+#include <vector>
 
 using bw_music::operator""_mmv16;
 
@@ -157,6 +160,29 @@ namespace {
         track.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 16), 60,
                                               bw_music::MinMaxValue16::assertFromUnsigned<7>(60u)));
         return track.finishAndGetTrack();
+    }
+
+    template <typename EVENT>
+    void expectSameFilteredEvents(const bw_music::Track& expected, const bw_music::Track& actual) {
+        auto [expectedIt, expectedEnd] = bw_music::iterateOver<EVENT>(expected);
+        auto [actualIt, actualEnd] = bw_music::iterateOver<EVENT>(actual);
+        while (expectedIt != expectedEnd) {
+            ASSERT_NE(actualIt, actualEnd);
+            EXPECT_TRUE(*expectedIt == *actualIt);
+            ++expectedIt;
+            ++actualIt;
+        }
+        EXPECT_EQ(actualIt, actualEnd);
+    }
+
+    void expectChannelVoiceSplit(const bw_music::Track& expected, const bw_music::Track& notes,
+                                 const bw_music::Track& instrumentState) {
+        EXPECT_EQ(notes.getNumEvents(), 3);
+        EXPECT_EQ(instrumentState.getNumEvents(), 10);
+        EXPECT_EQ(notes.getDuration(), expected.getDuration());
+        EXPECT_EQ(instrumentState.getDuration(), expected.getDuration());
+        expectSameFilteredEvents<bw_music::NoteEvent>(expected, notes);
+        expectSameFilteredEvents<bw_music::InstrumentEvent>(expected, instrumentState);
     }
 } // namespace
 
@@ -560,7 +586,9 @@ TEST(SmfSaveLoadTest, format0ChannelVoiceEvents) {
 
     const auto track = smfSequence.getTrcks0().tryGetTrack(3);
     ASSERT_TRUE(track);
-    EXPECT_TRUE(track->get() == expectedTrack);
+    const auto instrumentState = smfSequence.getInstSt().tryGetTrack(3);
+    ASSERT_TRUE(instrumentState);
+    expectChannelVoiceSplit(expectedTrack, track->get(), instrumentState->get());
 }
 
 TEST(SmfSaveLoadTest, format1ChannelVoiceEvents) {
@@ -604,7 +632,9 @@ TEST(SmfSaveLoadTest, format1ChannelVoiceEvents) {
     ASSERT_EQ(tracks.getSize(), 1);
     const auto track = tracks.getEntry(0).tryGetTrack(5);
     ASSERT_TRUE(track);
-    EXPECT_TRUE(track->get() == expectedTrack);
+    const auto instrumentState = smfSequence.getInstSt().tryGetTrack(5);
+    ASSERT_TRUE(instrumentState);
+    expectChannelVoiceSplit(expectedTrack, track->get(), instrumentState->get());
 }
 
 TEST(SmfSaveLoadTest, expressionMsbUsesCachedLsbAfterFineModeEstablished) {
@@ -638,7 +668,8 @@ TEST(SmfSaveLoadTest, expressionMsbUsesCachedLsbAfterFineModeEstablished) {
     smf::SmfSequence::ConstInstance smfSequence{feature->getChild(0)->as<babelwires::ValueTreeNode>()};
     ASSERT_EQ(smfSequence.getInstanceType().getIndexOfTag(smfSequence.getSelectedTag()), 0);
 
-    const auto track = smfSequence.getTrcks0().tryGetTrack(0);
+    EXPECT_FALSE(smfSequence.getTrcks0().tryGetTrack(0));
+    const auto track = smfSequence.getInstSt().tryGetTrack(0);
     ASSERT_TRUE(track);
 
     auto [expressionBegin, expressionEnd] = bw_music::iterateOver<bw_music::ExpressionEvent>(track->get());
