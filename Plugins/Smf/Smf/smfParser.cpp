@@ -408,6 +408,7 @@ smf::SmfConsumer::TrackConsumer::onNoteOff(TimeInfo timeInfo, std::uint8_t chann
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onPolyphonicAftertouch(TimeInfo timeInfo, std::uint8_t channel4, std::uint8_t pitch7,
                                                         std::uint8_t pressure7) {
+    // TODO: Preserve aftertouch targeting notes on another MIDI track of the same channel.
     ASSIGN_OR_ERROR(const bw_music::ControllerStorage pressure,
                     bw_music::ControllerStorage::fromUnsigned<7>(pressure7));
     if (addEvent<bw_music::NotePressureEvent>(channel4, timeSinceLastHandledEvent(timeInfo), pitch7, pressure)) {
