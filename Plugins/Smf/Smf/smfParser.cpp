@@ -302,15 +302,15 @@ smf::SmfConsumer::TrackConsumer::TrackConsumer(SmfConsumer& owner, std::uint16_t
     : m_owner(owner)
     , m_trackIndex(trackIndex)
     , m_hasMainMetadata(hasMainMetadata)
-    , m_channels{} {}
+    , m_channelContentsState{} {}
 
-smf::SmfConsumer::TrackConsumer::PerChannelInfo*
-smf::SmfConsumer::TrackConsumer::getChannel(unsigned int channelNumber) {
+smf::SmfConsumer::TrackConsumer::ChannelContentsState*
+smf::SmfConsumer::TrackConsumer::getChannelContentsState(unsigned int channelNumber) {
     assert(0 <= channelNumber);
     assert(channelNumber < MAX_CHANNELS);
-    auto& channel = m_channels[channelNumber];
+    auto& channel = m_channelContentsState[channelNumber];
     if (channel == nullptr) {
-        channel = std::make_unique<PerChannelInfo>();
+        channel = std::make_unique<ChannelContentsState>();
     }
     return channel.get();
 }
@@ -352,7 +352,7 @@ void smf::SmfConsumer::TrackConsumer::recordChannelEvent(unsigned int channelNum
                                                          bw_music::ModelDuration absoluteTime) {
     assert(channelNumber < MAX_CHANNELS);
     assert(absoluteTime >= m_timeOfLastEvent);
-    m_channelsWithEvents.set(channelNumber);
+    m_channelHadEvents.set(channelNumber);
     m_timeOfLastEvent = absoluteTime;
 }
 
@@ -367,7 +367,7 @@ bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_mu
         channel.m_timeOfLastInstrumentEvent = absoluteTime;
         channel.m_hasInstrumentEvents = true;
     } else {
-        PerChannelInfo* channel = getChannel(channelNumber);
+        ChannelContentsState* channel = getChannelContentsState(channelNumber);
         event.setTimeSinceLastEvent(absoluteTime - channel->m_timeOfLastEvent);
         channel->m_track.addEvent(std::move(event));
         channel->m_timeOfLastEvent = absoluteTime;
@@ -377,10 +377,10 @@ bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_mu
 
 void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::ModelDuration duration) {
     for (int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
-        if (m_channels[channelNumber] != nullptr) {
-            m_channels[channelNumber]->m_trackDuration = std::max(m_channels[channelNumber]->m_trackDuration, duration);
+        if (m_channelContentsState[channelNumber] != nullptr) {
+            m_channelContentsState[channelNumber]->m_trackDuration = std::max(m_channelContentsState[channelNumber]->m_trackDuration, duration);
         }
-        if (m_channelsWithEvents.test(channelNumber)) {
+        if (m_channelHadEvents.test(channelNumber)) {
             ChannelState& channel = m_owner.m_channelState[channelNumber];
             channel.m_instrumentTrackDuration = std::max(channel.m_instrumentTrackDuration, duration);
         }
@@ -594,8 +594,8 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
     ChannelTracks tracks;
     bool hasEvents = false;
     for (unsigned int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
-        if (m_channels[channelNumber] != nullptr) {
-            PerChannelInfo& info = *m_channels[channelNumber];
+        if (m_channelContentsState[channelNumber] != nullptr) {
+            ChannelContentsState& info = *m_channelContentsState[channelNumber];
             bw_music::Track track;
             if (m_owner.m_format == 0 && info.m_trackDuration > 0) {
                 // Format 0: all channels share the MIDI track's duration. m_trackDuration is only

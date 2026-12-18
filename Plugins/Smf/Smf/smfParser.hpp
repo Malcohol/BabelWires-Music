@@ -126,18 +126,20 @@ namespace smf {
             babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo timeInfo) override;
 
           private:
-            struct PerChannelInfo {
+            /// The state of a single channel within a track, including its event track and timing information.
+            /// InstrumentEvents are handled separately and not stored in this structure.
+            struct ChannelContentsState {
                 bw_music::TrackBuilder m_track;
                 bw_music::ModelDuration m_timeOfLastEvent = 0;
                 bw_music::ModelDuration m_trackDuration = 0;
             };
 
-            PerChannelInfo* getChannel(unsigned int channelNumber);
+            ChannelContentsState* getChannelContentsState(unsigned int channelNumber);
 
-            bool addNoteOn(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
-                           bw_music::Pitch pitch, bw_music::VelocityStorage velocity);
-            bool addNoteOff(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
-                            bw_music::Pitch pitch, bw_music::VelocityStorage velocity);
+            bool addNoteOn(unsigned int channelNumber, bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
+                           bw_music::VelocityStorage velocity);
+            bool addNoteOff(unsigned int channelNumber, bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
+                            bw_music::VelocityStorage velocity);
 
             template <typename EVENT_TYPE, typename... ARGS>
             bool addEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime, ARGS&&... args) {
@@ -165,8 +167,11 @@ namespace smf {
 
             bool m_finalized = false;
             bw_music::ModelDuration m_timeOfLastEvent = 0;
-            std::bitset<16> m_channelsWithEvents;
-            std::array<std::unique_ptr<PerChannelInfo>, 16> m_channels;
+            /// Set if a channel contained _any_ events, instrument or contents. When this is set
+            /// the contents track contributes to the total duration of the corresponding
+            /// instrument track.
+            std::bitset<16> m_channelHadEvents;
+            std::array<std::unique_ptr<ChannelContentsState>, 16> m_channelContentsState;
         };
 
       private:
@@ -212,7 +217,6 @@ namespace smf {
             ControllerState m_volume;
             ControllerState m_pan;
             ControllerState m_expression;
-
         };
         std::array<ChannelState, 16> m_channelState;
 
