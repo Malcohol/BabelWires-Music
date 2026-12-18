@@ -11,13 +11,13 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEventCommon.hpp>
 
 namespace bw_music {
 
-    struct MUSICLIB_API PressureEvent : public TrackEvent {
-        DOWNCASTABLE(PressureEvent, TrackEvent);
+    struct MUSICLIB_API PressureEvent : public InstrumentEvent {
+        DOWNCASTABLE(PressureEvent, InstrumentEvent);
         STREAM_EVENT(PressureEvent);
 
         /// Construct from a signed normalized double value in the range [-1.0, 1.0].

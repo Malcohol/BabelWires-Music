@@ -7,7 +7,7 @@
  **/
 
 inline bw_music::VolumeEvent::VolumeEvent(ModelDuration timeSinceLastEvent, bw_music::ControllerStorage value)
-    : TrackEvent(timeSinceLastEvent)
+    : InstrumentEvent(timeSinceLastEvent)
     , m_volume(value) {
 }
 

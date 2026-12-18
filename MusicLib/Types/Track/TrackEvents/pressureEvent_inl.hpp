@@ -7,11 +7,11 @@
  **/
 
 inline bw_music::PressureEvent::PressureEvent(ModelDuration timeSinceLastEvent, double value)
-    : TrackEvent(timeSinceLastEvent)
+    : InstrumentEvent(timeSinceLastEvent)
     , m_pressure(ControllerStorage::assertFromNormalizedDouble(value)) {}
 
 inline bw_music::PressureEvent::PressureEvent(ModelDuration timeSinceLastEvent, ControllerStorage value)
-    : TrackEvent(timeSinceLastEvent)
+    : InstrumentEvent(timeSinceLastEvent)
     , m_pressure(value) {}
 
 inline bw_music::ControllerStorage bw_music::PressureEvent::getPressureStorage() const {

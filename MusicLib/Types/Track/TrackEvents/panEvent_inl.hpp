@@ -8,7 +8,7 @@
 
 
 inline bw_music::PanEvent::PanEvent(ModelDuration timeSinceLastEvent, bw_music::CentredControllerStorage value)
-    : TrackEvent(timeSinceLastEvent)
+    : InstrumentEvent(timeSinceLastEvent)
     , m_pan(value) {
 }
 

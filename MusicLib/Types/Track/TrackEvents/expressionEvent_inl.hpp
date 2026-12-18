@@ -8,7 +8,7 @@
 
 inline bw_music::ExpressionEvent::ExpressionEvent(ModelDuration timeSinceLastEvent,
                                                             bw_music::ControllerStorage value)
-    : TrackEvent(timeSinceLastEvent)
+    : InstrumentEvent(timeSinceLastEvent)
     , m_expression(value) {
 }
 
