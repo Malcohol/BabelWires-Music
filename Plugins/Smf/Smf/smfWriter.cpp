@@ -542,9 +542,7 @@ void smf::SmfWriter::write() {
             auto channelTracks = tracks.getEntry(i);
             for (unsigned int c = 0; c < 16; ++c) {
                 if (auto track = channelTracks.tryGetTrack(c)) {
-                    if (track->get().getNumEvents() > 0) {
-                        channelAndTrackValues.emplace_back(ChannelAndTrack{c, &track->get()});
-                    }
+                    channelAndTrackValues.emplace_back(ChannelAndTrack{c, &track->get()});
                 }
             }
             writeTrack(channelAndTrackValues, false);
