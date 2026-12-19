@@ -20,7 +20,6 @@
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
 #include <MusicLib/Utilities/minCentreMaxValue.hpp>
-#include <MusicLib/Utilities/musicUtilities.hpp>
 #include <MusicLib/Utilities/trackTraverser.hpp>
 
 #include <BabelWiresLib/TypeSystem/typeSystem.hpp>
@@ -30,6 +29,7 @@
 #include <BaseLib/Log/userLogger.hpp>
 
 #include <algorithm>
+#include <numeric>
 #include <set>
 #include <sstream>
 
@@ -72,23 +72,41 @@ void smf::SmfWriter::writeUint32(std::uint32_t i) {
 void smf::SmfWriter::writeVariableLengthQuantity(std::uint32_t i) {
     assert((i <= 0x0fffffff) && "Value is too big for a variable-lengths quantity");
 
-    if (const std::uint32_t b0 = ((i >> 21) & 0x7f)) {
-        m_os->put(b0 | 0x80);
+    if (i >= (1u << 21)) {
+        m_os->put(((i >> 21) & 0x7f) | 0x80);
     }
-    if (const std::uint32_t b1 = ((i >> 14) & 0x7f)) {
-        m_os->put(b1 | 0x80);
+    if (i >= (1u << 14)) {
+        m_os->put(((i >> 14) & 0x7f) | 0x80);
     }
-    if (const std::uint32_t b2 = ((i >> 7) & 0x7f)) {
-        m_os->put(b2 | 0x80);
+    if (i >= (1u << 7)) {
+        m_os->put(((i >> 7) & 0x7f) | 0x80);
     }
-    const std::uint32_t b3 = i & 0x7f;
-    m_os->put(b3);
+    m_os->put(i & 0x7f);
 }
 
-void smf::SmfWriter::writeModelDuration(const bw_music::ModelDuration& d) {
-    // TODO: Quantize if this isn't exact.
-    const int numDivisions = (d.getNumerator() * m_division * 4) / (d.getDenominator());
-    writeVariableLengthQuantity(numDivisions);
+void smf::SmfWriter::writeModelDuration(const bw_music::ModelDuration& time,
+                                       const bw_music::ModelDuration& previousTime) {
+    assert((previousTime >= 0) && (time >= previousTime));
+    const auto toTicks = [this](const bw_music::ModelDuration& absoluteTime) {
+        const std::int64_t scaled = static_cast<std::int64_t>(absoluteTime.getNumerator()) * m_division * 4;
+        const std::int64_t denominator = absoluteTime.getDenominator();
+        if ((scaled % denominator != 0) && !m_warnedAboutRounding) {
+            m_userLogger.logWarning() << "Some MIDI event times were rounded to the nearest tick";
+            m_warnedAboutRounding = true;
+        }
+        return (scaled + denominator / 2) / denominator;
+    };
+
+    const std::int64_t currentTicks = toTicks(time);
+    const std::int64_t previousTicks = toTicks(previousTime);
+    const std::int64_t ticks = currentTicks - previousTicks;
+    constexpr std::int64_t maxDelta = 0x0fffffff;
+    if ((ticks > maxDelta) && !m_warnedAboutTruncation) {
+        m_userLogger.logWarning() << "A MIDI event delta exceeded the maximum and was truncated";
+        m_warnedAboutTruncation = true;
+    }
+    // TODO Insert dummy events, such as empty text meta-events, to preserve deltas longer than maxDelta.
+    writeVariableLengthQuantity(static_cast<std::uint32_t>(std::min(ticks, maxDelta)));
 }
 
 void smf::SmfWriter::writeTempoEvent(bw_music::TempoValue tempo) {
@@ -115,26 +133,37 @@ smf::SmfSequence::ConstInstance smf::SmfWriter::getSmfSequenceConst() const {
     return babelwires::FileTypeT<SmfSequence>::ConstInstance(m_smfFeature).getConts();
 }
 
-void smf::SmfWriter::writeHeaderChunk(unsigned int numTracks) {
+void smf::SmfWriter::writeHeaderChunk(const OutputTracks& tracks) {
     const auto& smfType = getSmfSequenceConst();
 
-    assert((m_division < (2 << 15)) && "division is too large");
+    constexpr std::uint64_t maxDivision = 0x7fff;
+    std::uint64_t requiredDivision = 1;
+    // Model durations are in whole notes; MIDI divisions are ticks per quarter note.
+    const auto includeDuration = [&requiredDivision](bw_music::ModelDuration duration) {
+        if (requiredDivision > maxDivision) {
+            return;
+        }
+        const auto denominator = static_cast<std::uint64_t>(duration.getDenominator());
+        const std::uint64_t required = denominator / std::gcd(denominator, std::uint64_t{4});
+        requiredDivision = std::lcm(requiredDivision, required);
+    };
+
+    for (const auto& outputTrack : tracks) {
+        for (const auto& [channelNumber, track] : outputTrack) {
+            includeDuration(track->getDuration());
+            for (const auto& event : *track) {
+                includeDuration(event.getTimeSinceLastEvent());
+            }
+        }
+    }
+    m_division = static_cast<int>(std::min(requiredDivision, maxDivision));
 
     const unsigned int tagIndex = smfType.getInstanceType().getIndexOfTag(smfType.getSelectedTag());
 
     m_os->write("MThd", 4);
     writeUint32(6);
     writeUint16(tagIndex);
-    writeUint16((tagIndex == 0) ? 1 : numTracks);
-
-    {
-        int division = 1;
-        applyToAllTracks([&division](unsigned int channelNumber, const bw_music::Track& track) {
-            division = babelwires::lcm(division, bw_music::getMinimumDenominator(track));
-        });
-        division = babelwires::lcm(division, bw_music::getMinimumDenominator(smfType.getGlobal().get()));
-        m_division = division;
-    }
+    writeUint16(static_cast<std::uint16_t>(tracks.size()));
 
     // 0 in high-bit implies metrical.
     writeUint16(m_division);
@@ -154,53 +183,53 @@ void smf::SmfWriter::write14bitControllerEventContents(int channelNumber, babelw
     // Note: We cannot optimize away the LSB event even if the LSB is zero: The parser interprets an MSB with no LSB as
     // a 7-bit value which will get scaled. This is not the same as writing an MSB with a zero LSB explicitly.
     // TODO It would be possible to maintain the running state and skip either the MSB or LSB if it hasn't changed.
-    writeModelDuration(0);
+    writeVariableLengthQuantity(0);
     m_os->put(0b10110000 | channelNumber);
     m_os->put(controllerLsb);
     m_os->put(lsb);
 }
 
-smf::SmfWriter::WriteTrackEventResult smf::SmfWriter::writeTrackEvent(int channelNumber,
-                                                                      bw_music::ModelDuration timeSinceLastEvent,
-                                                                      const bw_music::TrackEvent& e) {
+smf::SmfWriter::WriteTrackEventResult
+smf::SmfWriter::writeTrackEvent(int channelNumber, bw_music::ModelDuration eventTime,
+                               bw_music::ModelDuration previousEventTime, const bw_music::TrackEvent& e) {
     // Channel number -1 is used for global events such as tempo.
     assert(channelNumber >= -1);
     assert(channelNumber <= 15);
 
     if (channelNumber == -1) {
         if (const auto* tempo = e.tryAs<bw_music::TempoEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             writeTempoEvent(tempo->getTempoValue());
             return WriteTrackEventResult::Written;
         }
     } else {
         if (const auto* pan = e.tryAs<bw_music::PanEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             write14bitControllerEventContents(channelNumber, c_panMsbController, c_panLsbController,
                                               pan->getPanStorage().getUnsigned<14>());
             return WriteTrackEventResult::Written;
         }
         if (const auto* volume = e.tryAs<bw_music::VolumeEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             write14bitControllerEventContents(channelNumber, c_volumeMsbController, c_volumeLsbController,
                                               volume->getVolumeStorage().getUnsigned<14>());
             return WriteTrackEventResult::Written;
         }
         if (const auto* expression = e.tryAs<bw_music::ExpressionEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             write14bitControllerEventContents(channelNumber, c_expressionMsbController, c_expressionLsbController,
                                               expression->getExpressionStorage().getUnsigned<14>());
             return WriteTrackEventResult::Written;
         }
         if (const auto* sustain = e.tryAs<bw_music::SustainEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             m_os->put(0b10110000 | channelNumber);
             m_os->put(c_sustainController);
             m_os->put(sustain->getSustainStorage().getUnsigned<7>());
             return WriteTrackEventResult::Written;
         }
         if (const auto* pitchBend = e.tryAs<bw_music::PitchBendEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             const std::uint16_t encodedPitchBend =
                 static_cast<std::uint16_t>(pitchBend->getPitchBendStorage().getUnsigned<14>());
             m_os->put(0b11100000 | channelNumber);
@@ -209,13 +238,13 @@ smf::SmfWriter::WriteTrackEventResult smf::SmfWriter::writeTrackEvent(int channe
             return WriteTrackEventResult::Written;
         }
         if (const auto* channelPressure = e.tryAs<bw_music::PressureEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             m_os->put(0b11010000 | channelNumber);
             m_os->put(channelPressure->getPressureStorage().getUnsigned<7>());
             return WriteTrackEventResult::Written;
         }
         if (const auto* notePressure = e.tryAs<bw_music::NotePressureEvent>()) {
-            writeModelDuration(timeSinceLastEvent);
+            writeModelDuration(eventTime, previousEventTime);
             m_os->put(0b10100000 | channelNumber);
             m_os->put(notePressure->getPitch());
             m_os->put(notePressure->getPressureStorage().getUnsigned<7>());
@@ -226,7 +255,7 @@ smf::SmfWriter::WriteTrackEventResult smf::SmfWriter::writeTrackEvent(int channe
                 m_channelSetup[channelNumber].m_kitIfPercussion) {
             if (const bw_music::PercussionOnEvent* percussionOn = e.tryAs<bw_music::PercussionOnEvent>()) {
                 if (auto maybePitch = kitIfPercussion->tryGetPitchFromInstrument(percussionOn->getInstrument())) {
-                    writeModelDuration(timeSinceLastEvent);
+                    writeModelDuration(eventTime, previousEventTime);
                     m_os->put(0b10010000 | channelNumber);
                     m_os->put(*maybePitch);
                     m_os->put(percussionOn->getVelocityStorage().getUnsigned<7>());
@@ -236,7 +265,7 @@ smf::SmfWriter::WriteTrackEventResult smf::SmfWriter::writeTrackEvent(int channe
                 }
             } else if (const bw_music::PercussionOffEvent* percussionOff = e.tryAs<bw_music::PercussionOffEvent>()) {
                 if (auto maybePitch = kitIfPercussion->tryGetPitchFromInstrument(percussionOff->getInstrument())) {
-                    writeModelDuration(timeSinceLastEvent);
+                    writeModelDuration(eventTime, previousEventTime);
                     m_os->put(0b10000000 | channelNumber);
                     m_os->put(*maybePitch);
                     m_os->put(percussionOff->getVelocityStorage().getUnsigned<7>());
@@ -247,13 +276,13 @@ smf::SmfWriter::WriteTrackEventResult smf::SmfWriter::writeTrackEvent(int channe
             }
         } else {
             if (const bw_music::NoteOnEvent* noteOn = e.tryAs<bw_music::NoteOnEvent>()) {
-                writeModelDuration(timeSinceLastEvent);
+                writeModelDuration(eventTime, previousEventTime);
                 m_os->put(0b10010000 | channelNumber);
                 m_os->put(noteOn->getPitch());
                 m_os->put(noteOn->getVelocityStorage().getUnsigned<7>());
                 return WriteTrackEventResult::Written;
             } else if (const bw_music::NoteOffEvent* noteOff = e.tryAs<bw_music::NoteOffEvent>()) {
-                writeModelDuration(timeSinceLastEvent);
+                writeModelDuration(eventTime, previousEventTime);
                 m_os->put(0b10000000 | channelNumber);
                 m_os->put(noteOff->getPitch());
                 m_os->put(noteOff->getVelocityStorage().getUnsigned<7>());
@@ -288,18 +317,15 @@ void smf::SmfWriter::writeTrackEvents(const std::vector<ChannelAndTrack>& tracks
             traversers[i].greatestLowerBoundNextEvent(timeToNextEvent);
         }
 
-        bool isFirstEventAtThisTime = true;
         hasMoreEvents = false;
-
         for (int i = 0; i < numTracks; ++i) {
-            const unsigned int channelNumber = std::get<0>(tracks[i]);
-            traversers[i].advance(timeToNextEvent, [this, &isFirstEventAtThisTime, &timeToNextEvent, &timeOfLastEvent,
-                                                    &timeSinceStart, channelNumber](const bw_music::TrackEvent& event) {
-                const bw_music::ModelDuration timeToThisEvent = isFirstEventAtThisTime ? timeToNextEvent : 0;
-                const WriteTrackEventResult result = writeTrackEvent(channelNumber, timeToThisEvent, event);
+            const int channelNumber = std::get<0>(tracks[i]);
+            traversers[i].advance(timeToNextEvent, [this, &timeToNextEvent, &timeOfLastEvent, &timeSinceStart,
+                                                    channelNumber](const bw_music::TrackEvent& event) {
+                const bw_music::ModelDuration eventTime = timeSinceStart + timeToNextEvent;
+                const auto result = writeTrackEvent(channelNumber, eventTime, timeOfLastEvent, event);
                 if (result == WriteTrackEventResult::Written) {
-                    timeOfLastEvent = timeSinceStart + timeToNextEvent;
-                    isFirstEventAtThisTime = false;
+                    timeOfLastEvent = eventTime;
                 } else {
                     // TODO Build summary and report once, rather than one at a time.
                     m_userLogger.logWarning() << "Event could not be written";
@@ -312,7 +338,7 @@ void smf::SmfWriter::writeTrackEvents(const std::vector<ChannelAndTrack>& tracks
     }
 
     // End of track event.
-    writeModelDuration(trackDuration - timeOfLastEvent);
+    writeModelDuration(trackDuration, timeOfLastEvent);
 }
 
 template <std::size_t N> void smf::SmfWriter::writeMessage(const std::array<std::uint8_t, N>& message) {
@@ -339,20 +365,20 @@ void smf::SmfWriter::writeGlobalSetup(const bw_music::Track* globalTrack) {
 
     switch (metadata.getSpec().get()) {
         case GMSpecType::Value::GM:
-            writeModelDuration(0);
+            writeVariableLengthQuantity(0);
             writeMessage(std::array<std::uint8_t, 7>{0b11110000, 0x05, 0x7E, 0x7F, 0x09, 0x01, 0xF7});
             break;
         case GMSpecType::Value::GM2:
-            writeModelDuration(0);
+            writeVariableLengthQuantity(0);
             writeMessage(std::array<std::uint8_t, 7>{0b11110000, 0x05, 0x7E, 0x7F, 0x09, 0x03, 0xF7});
             break;
         case GMSpecType::Value::GS:
-            writeModelDuration(0);
+            writeVariableLengthQuantity(0);
             writeMessage(std::array<std::uint8_t, 12>{0b11110000, 0x0A, 0x41, 0x10, 0x42, 0x12, 0x40, 0x00, 0x7F, 0x00,
                                                       0x41, 0xF7});
             break;
         case GMSpecType::Value::XG:
-            writeModelDuration(0);
+            writeVariableLengthQuantity(0);
             writeMessage(
                 std::array<std::uint8_t, 10>{0b11110000, 0x08, 0x43, 0x10, 0x4C, 0x00, 0x00, 0x7E, 0x00, 0xF7});
         default:
@@ -362,13 +388,13 @@ void smf::SmfWriter::writeGlobalSetup(const bw_music::Track* globalTrack) {
 
     if (const auto& copyright = metadata.tryGetCopyR()) {
         if (!copyright->get().getData().empty()) {
-            writeModelDuration(0);
+            writeVariableLengthQuantity(0);
             writeTextMetaEvent(2, copyright->get());
         }
     }
     if (const auto& sequenceOrTrackName = metadata.tryGetName()) {
         if (!sequenceOrTrackName->get().getData().empty()) {
-            writeModelDuration(0);
+            writeVariableLengthQuantity(0);
             writeTextMetaEvent(3, sequenceOrTrackName->get());
         }
     }
@@ -379,7 +405,7 @@ void smf::SmfWriter::writeGlobalSetup(const bw_music::Track* globalTrack) {
             m_userLogger.logWarning()
                 << "The global track has a tempo event at time 0, so the explicitly set initial tempo will be ignored.";
         } else {
-            writeModelDuration(0);
+            writeVariableLengthQuantity(0);
             writeTempoEvent(bw_music::TempoEvent(0, initialTempo->get().toDouble()).getTempoValue());
         }
         // MAYBEDO If neither then write a 120 bpm tempo event, since that is the MIDI default.
@@ -390,7 +416,6 @@ void smf::SmfWriter::writeTrack(const std::vector<ChannelAndTrack>& tracks, bool
     std::ostream* oldStream = m_os;
     std::ostringstream tempStream;
     m_os = &tempStream;
-
     if (includeGlobalSetup) {
         const bw_music::Track* globalTrack = nullptr;
         for (const auto& trackAndChannel : tracks) {
@@ -405,7 +430,7 @@ void smf::SmfWriter::writeTrack(const std::vector<ChannelAndTrack>& tracks, bool
     const GMSpecType::Value gmSpec = getSmfSequenceConst().getMeta().getSpec().get();
 
     for (int i = 0; i < tracks.size(); ++i) {
-        const unsigned int channelNumber = std::get<0>(tracks[i]);
+        const int channelNumber = std::get<0>(tracks[i]);
         if (channelNumber == -1) {
             // No channel setup required when track is just for global events.
             continue;
@@ -418,25 +443,25 @@ void smf::SmfWriter::writeTrack(const std::vector<ChannelAndTrack>& tracks, bool
             if (info) {
                 if (gmSpec == GMSpecType::Value::GS) {
                     // Set GS "Use For Rhythm Part"
-                    writeModelDuration(0);
+                    writeVariableLengthQuantity(0);
                     const std::uint8_t block = 0x10 | s_gsChannelToBlockMapping[channelNumber];
                     const std::uint8_t checksum = (0x80 - ((0x40 + block + 0x15 + info->m_gsPartMode) % 0x80)) % 0x80;
                     writeMessage(std::array<std::uint8_t, 12>{0b11110000, 0x0A, 0x41, 0x10, 0x42, 0x12, 0x40, block,
                                                               0x15, info->m_gsPartMode, checksum, 0xF7});
                 } else {
                     // Bank select MSB
-                    writeModelDuration(0);
+                    writeVariableLengthQuantity(0);
                     writeMessage(std::array<std::uint8_t, 3>{static_cast<std::uint8_t>(0b10110000 | channelNumber),
                                                              0x00, info->m_bankMSB});
 
                     // Bank select LSB
-                    writeModelDuration(0);
+                    writeVariableLengthQuantity(0);
                     writeMessage(std::array<std::uint8_t, 3>{static_cast<std::uint8_t>(0b10110000 | channelNumber),
                                                              0x20, info->m_bankLSB});
                 }
 
                 // Program change.
-                writeModelDuration(0);
+                writeVariableLengthQuantity(0);
                 writeMessage(std::array<std::uint8_t, 2>{static_cast<std::uint8_t>(0b11000000 | channelNumber),
                                                          info->m_program});
             }
@@ -479,75 +504,71 @@ namespace {
 
 } // namespace
 
-void smf::SmfWriter::setUpPercussionSets() {
+void smf::SmfWriter::setUpPercussionSets(const OutputTracks& tracks) {
     std::array<std::unordered_set<babelwires::ShortId>, 16> instrumentsInUse;
-    applyToAllTracks([this, &instrumentsInUse](unsigned int channelNumber, const bw_music::Track& track) {
-        getPercussionInstrumentsInUse(track, instrumentsInUse[channelNumber]);
-    });
+    for (const auto& outputTrack : tracks) {
+        for (const auto& [channelNumber, track] : outputTrack) {
+            if (channelNumber >= 0) {
+                getPercussionInstrumentsInUse(*track, instrumentsInUse[channelNumber]);
+            }
+        }
+    }
     for (int i = 0; i < 16; ++i) {
         setUpPercussionKit(instrumentsInUse[i], i);
     }
 }
 
-void smf::SmfWriter::applyToAllTracks(std::function<void(unsigned int, const bw_music::Track&)> func) {
+void smf::SmfWriter::write() {
     const auto& smfType = getSmfSequenceConst();
-    const auto applyToRecord = [&func](const RecordOfMidiTracks::ConstInstance& tracks) {
+    const auto& globalTrack = smfType.getGlobal().get();
+    const auto& instrumentState = smfType.getInstSt();
+    std::array<bool, 16> hasHost{};
+    OutputTracks outputTracks;
+
+    const auto addChannelTracks = [&instrumentState, &hasHost](const RecordOfMidiTracks::ConstInstance& tracks,
+                                                                 std::vector<ChannelAndTrack>& outputTrack) {
         for (unsigned int c = 0; c < 16; ++c) {
             if (auto track = tracks.tryGetTrack(c)) {
-                func(c, track->get());
+                if (!hasHost[c]) {
+                    if (auto state = instrumentState.tryGetTrack(c)) {
+                        outputTrack.emplace_back(c, &state->get());
+                    }
+                    hasHost[c] = true;
+                }
+                outputTrack.emplace_back(c, &track->get());
             }
         }
     };
+
     if (smfType.getInstanceType().getIndexOfTag(smfType.getSelectedTag()) == 0) {
-        applyToRecord(smfType.getTrcks0());
+        outputTracks.resize(1);
+        outputTracks[0].emplace_back(-1, &globalTrack);
+        addChannelTracks(smfType.getTrcks0(), outputTracks[0]);
     } else {
         const auto& tracks = smfType.getTrcks1();
         const int numTracks = tracks.getSize();
+        outputTracks.resize(numTracks);
+        outputTracks[0].emplace_back(-1, &globalTrack);
         for (int i = 0; i < numTracks; ++i) {
-            applyToRecord(tracks.getEntry(i));
+            addChannelTracks(tracks.getEntry(i), outputTracks[i]);
         }
     }
-}
 
-void smf::SmfWriter::write() {
-    setUpPercussionSets();
-
-    std::vector<ChannelAndTrack> channelAndTrackValues;
-
-    const auto& smfType = getSmfSequenceConst();
-    const auto& globalTrack = smfType.getGlobal().get();
-
-    if (smfType.getInstanceType().getIndexOfTag(smfType.getSelectedTag()) == 0) {
-        const auto& tracks = smfType.getTrcks0();
-        channelAndTrackValues.emplace_back(ChannelAndTrack{-1, &globalTrack});
-        for (unsigned int c = 0; c < 16; ++c) {
-            if (auto track = tracks.tryGetTrack(c)) {
-                channelAndTrackValues.emplace_back(ChannelAndTrack{c, &track->get()});
-            }
-        }
-        writeHeaderChunk(channelAndTrackValues.size());
-        writeTrack(channelAndTrackValues, true);
-    } else {
-        const auto& tracks = smfType.getTrcks1();
-        const int numTracks = tracks.getSize();
-
-        writeHeaderChunk(numTracks);
-
-        channelAndTrackValues.clear();
-
-        // Global events are added to the first track.
-        channelAndTrackValues.emplace_back(ChannelAndTrack{-1, &globalTrack});
-
-        for (int i = 0; i < numTracks; ++i) {
-            auto channelTracks = tracks.getEntry(i);
-            for (unsigned int c = 0; c < 16; ++c) {
-                if (auto track = channelTracks.tryGetTrack(c)) {
-                    channelAndTrackValues.emplace_back(ChannelAndTrack{c, &track->get()});
+    for (unsigned int c = 0; c < 16; ++c) {
+        if (!hasHost[c]) {
+            if (auto state = instrumentState.tryGetTrack(c)) {
+                if ((state->get().getNumEvents() > 0) || (state->get().getDuration() > 0)) {
+                    m_userLogger.logWarning() << "Instrument state on channel " << c
+                                              << " has no output track and will be ignored";
                 }
             }
-            writeTrack(channelAndTrackValues, false);
-            channelAndTrackValues.clear();
         }
+    }
+
+    setUpPercussionSets(outputTracks);
+    writeHeaderChunk(outputTracks);
+    for (std::size_t i = 0; i < outputTracks.size(); ++i) {
+        writeTrack(outputTracks[i], i == 0);
     }
 }
 

@@ -1,6 +1,7 @@
 Also see [TODO.md in BabelWires](https://github.com/Malcohol/BabelWires/blob/main/TODO.md)
 
 BabelWires-Music:
+* Consider using quater-note as the basic duration unit rather than whole notes.
 * Track's cache is not thread-safe.
 * Support other formats
 * Improved handling of event truncation, to allow events to traverse looped boundaries.
