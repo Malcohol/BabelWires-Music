@@ -3,8 +3,10 @@
 #include <Smf/Percussion/gm2StandardPercussionSet.hpp>
 #include <Smf/libRegistration.hpp>
 #include <Smf/smfParser.hpp>
+#include <Smf/smfSequence.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
+#include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
@@ -15,11 +17,14 @@
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
 
 #include <BaseLib/IO/fileDataSource.hpp>
+#include <BaseLib/Math/rational.hpp>
 
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 
 #include <Tests/TestUtils/resultTestUtils.hpp>
 #include <Tests/TestUtils/seqTestUtils.hpp>
+
+#include <utility>
 
 TEST(SmfTestSuiteTest, loadAllTestFilesWithoutCrashing) {
     testUtils::TestEnvironment testEnvironment;
@@ -686,4 +691,123 @@ TEST(SmfTestSuiteTest, testGSDrumPartChange) {
         ASSERT_NE(categoryMap.find(bw_music::NoteEvent::getNoteEventCategory()), categoryMap.end());
         EXPECT_EQ(categoryMap.find(bw_music::NoteEvent::getNoteEventCategory())->second, 4);
     }
+}
+
+TEST(SmfParserTest, format0SeparatesInstrumentStateAndPreservesTimes) {
+    testUtils::TestEnvironment testEnvironment;
+    bw_music::registerLib(testEnvironment.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
+
+    auto sourceResult = babelwires::FileDataSource::open("test-parse-smf0-channel-events.mid");
+    ASSERT_TRUE(sourceResult) << sourceResult.error().toString();
+    auto source = std::move(*sourceResult);
+    auto result = smf::parseSmfSequence(source, testEnvironment.m_projectContext, testEnvironment.m_log);
+    auto closeResult = source.close();
+    ASSERT_TRUE(closeResult) << closeResult.error().toString();
+    ASSERT_TRUE(result) << result.error().toString();
+    smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+
+    const auto state = sequence.getInstSt().tryGetTrack(0);
+    ASSERT_TRUE(state);
+    EXPECT_FALSE(sequence.getInstSt().tryGetTrack(1));
+    EXPECT_EQ(state->get().getDuration(), babelwires::Rational(1, 2));
+    ASSERT_EQ(state->get().getNumEvents(), 3);
+    auto stateIt = state->get().begin();
+    ASSERT_NE(stateIt->tryAs<bw_music::VolumeEvent>(), nullptr);
+    EXPECT_EQ(stateIt->getTimeSinceLastEvent(), babelwires::Rational(1, 16));
+    EXPECT_EQ(stateIt->tryAs<bw_music::VolumeEvent>()->getVolumeStorage(),
+              bw_music::ControllerStorage::assertFromUnsigned<7>(0x20u));
+    ++stateIt;
+    ASSERT_NE(stateIt->tryAs<bw_music::VolumeEvent>(), nullptr);
+    EXPECT_EQ(stateIt->getTimeSinceLastEvent(), babelwires::Rational(1, 8));
+    EXPECT_EQ(stateIt->tryAs<bw_music::VolumeEvent>()->getVolumeStorage().getUnsigned<14>(), 0x1001u);
+    ++stateIt;
+    ASSERT_NE(stateIt->tryAs<bw_music::PitchBendEvent>(), nullptr);
+    EXPECT_EQ(stateIt->getTimeSinceLastEvent(), babelwires::Rational(1, 8));
+    EXPECT_EQ(stateIt->tryAs<bw_music::PitchBendEvent>()->getPitchBendStorage().getUnsigned<14>(), 0x2000u);
+
+    const auto notes0 = sequence.getTrcks0().tryGetTrack(0);
+    ASSERT_TRUE(notes0);
+    EXPECT_EQ(notes0->get().getDuration(), babelwires::Rational(1, 2));
+    ASSERT_EQ(notes0->get().getNumEvents(), 2);
+    auto note0 = notes0->get().begin();
+    ASSERT_NE(note0->tryAs<bw_music::NoteOnEvent>(), nullptr);
+    EXPECT_EQ(note0->getTimeSinceLastEvent(), babelwires::Rational(1, 8));
+    ++note0;
+    ASSERT_NE(note0->tryAs<bw_music::NoteOffEvent>(), nullptr);
+    EXPECT_EQ(note0->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+
+    const auto notes1 = sequence.getTrcks0().tryGetTrack(1);
+    ASSERT_TRUE(notes1);
+    EXPECT_EQ(notes1->get().getDuration(), babelwires::Rational(1, 2));
+    ASSERT_EQ(notes1->get().getNumEvents(), 2);
+    auto note1 = notes1->get().begin();
+    ASSERT_NE(note1->tryAs<bw_music::NoteOnEvent>(), nullptr);
+    EXPECT_EQ(note1->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+    ++note1;
+    ASSERT_NE(note1->tryAs<bw_music::NoteOffEvent>(), nullptr);
+    EXPECT_EQ(note1->getTimeSinceLastEvent(), babelwires::Rational(3, 16));
+}
+
+TEST(SmfParserTest, format1MergesChannelStateAndPreservesSourceTracks) {
+    testUtils::TestEnvironment testEnvironment;
+    bw_music::registerLib(testEnvironment.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
+
+    auto sourceResult = babelwires::FileDataSource::open("test-parse-smf1-channel-events.mid");
+    ASSERT_TRUE(sourceResult) << sourceResult.error().toString();
+    auto source = std::move(*sourceResult);
+    auto result = smf::parseSmfSequence(source, testEnvironment.m_projectContext, testEnvironment.m_log);
+    auto closeResult = source.close();
+    ASSERT_TRUE(closeResult) << closeResult.error().toString();
+    ASSERT_TRUE(result) << result.error().toString();
+    smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+
+    const auto tracks = sequence.getTrcks1();
+    ASSERT_EQ(tracks.getSize(), 3);
+    EXPECT_EQ(tracks.getEntry(0)->getNumChildren(), 0);
+    EXPECT_EQ(tracks.getEntry(2)->getNumChildren(), 0);
+
+    const auto notes = tracks.getEntry(1).tryGetTrack(0);
+    ASSERT_TRUE(notes);
+    ASSERT_EQ(notes->get().getNumEvents(), 3);
+    auto noteIt = notes->get().begin();
+    ASSERT_NE(noteIt->tryAs<bw_music::NoteOnEvent>(), nullptr);
+    EXPECT_EQ(noteIt->getTimeSinceLastEvent(), 0);
+    ++noteIt;
+    ASSERT_NE(noteIt->tryAs<bw_music::NotePressureEvent>(), nullptr);
+    EXPECT_EQ(noteIt->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+    ++noteIt;
+    ASSERT_NE(noteIt->tryAs<bw_music::NoteOffEvent>(), nullptr);
+    EXPECT_EQ(noteIt->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+
+    const auto state0 = sequence.getInstSt().tryGetTrack(0);
+    ASSERT_TRUE(state0);
+    EXPECT_EQ(state0->get().getDuration(), babelwires::Rational(3, 4));
+    ASSERT_EQ(state0->get().getNumEvents(), 2);
+    auto stateIt = state0->get().begin();
+    ASSERT_NE(stateIt->tryAs<bw_music::VolumeEvent>(), nullptr);
+    EXPECT_EQ(stateIt->getTimeSinceLastEvent(), babelwires::Rational(1, 8));
+    EXPECT_EQ(stateIt->tryAs<bw_music::VolumeEvent>()->getVolumeStorage().getUnsigned<14>(), 0x2801u);
+    ++stateIt;
+    ASSERT_NE(stateIt->tryAs<bw_music::VolumeEvent>(), nullptr);
+    EXPECT_EQ(stateIt->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+    EXPECT_EQ(stateIt->tryAs<bw_music::VolumeEvent>()->getVolumeStorage().getUnsigned<14>(), 0x2001u);
+
+    const auto state1 = sequence.getInstSt().tryGetTrack(1);
+    ASSERT_TRUE(state1);
+    EXPECT_EQ(state1->get().getDuration(), babelwires::Rational(5, 8));
+    ASSERT_EQ(state1->get().getNumEvents(), 3);
+    auto sustainIt = state1->get().begin();
+    ASSERT_NE(sustainIt->tryAs<bw_music::SustainEvent>(), nullptr);
+    EXPECT_FALSE(sustainIt->tryAs<bw_music::SustainEvent>()->isSustainOn());
+    EXPECT_EQ(sustainIt->getTimeSinceLastEvent(), babelwires::Rational(1, 8));
+    ++sustainIt;
+    ASSERT_NE(sustainIt->tryAs<bw_music::SustainEvent>(), nullptr);
+    EXPECT_TRUE(sustainIt->tryAs<bw_music::SustainEvent>()->isSustainOn());
+    EXPECT_EQ(sustainIt->getTimeSinceLastEvent(), 0);
+    ++sustainIt;
+    ASSERT_NE(sustainIt->tryAs<bw_music::SustainEvent>(), nullptr);
+    EXPECT_FALSE(sustainIt->tryAs<bw_music::SustainEvent>()->isSustainOn());
+    EXPECT_EQ(sustainIt->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
 }
