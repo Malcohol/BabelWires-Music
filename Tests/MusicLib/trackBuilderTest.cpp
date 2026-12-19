@@ -182,6 +182,7 @@ TEST(TrackBuilderTest, builder_sameTimeLaterExpressionSubsumesEarlierExpression)
 }
 
 TEST(TrackBuilderTest, builder_sameTimeLaterVolumeSubsumesEarlierVolume) {
+    testUtils::TestLog log;
     bw_music::TrackBuilder trackBuilder;
 
     trackBuilder.addEvent(bw_music::VolumeEvent(babelwires::Rational(1, 4),
@@ -203,6 +204,7 @@ TEST(TrackBuilderTest, builder_sameTimeLaterVolumeSubsumesEarlierVolume) {
 }
 
 TEST(TrackBuilderTest, builder_sameTimeLaterPanSubsumesEarlierPan) {
+    testUtils::TestLog log;
     bw_music::TrackBuilder trackBuilder;
 
     trackBuilder.addEvent(bw_music::PanEvent(babelwires::Rational(1, 4),
@@ -224,6 +226,7 @@ TEST(TrackBuilderTest, builder_sameTimeLaterPanSubsumesEarlierPan) {
 }
 
 TEST(TrackBuilderTest, builder_instrumentEventsCoalesceByConcreteType) {
+    testUtils::TestLog log;
     bw_music::TrackBuilder trackBuilder;
     trackBuilder.addEvent(bw_music::NoteOnEvent(0, 60));
     trackBuilder.addEvent(bw_music::NotePressureEvent(0, 60, 0.5));
