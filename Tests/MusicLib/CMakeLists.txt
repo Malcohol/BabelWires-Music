@@ -10,6 +10,7 @@ SET( SEQUENCELIB_TESTS_SRCS
       filteredTrackIteratorTest.cpp
       fitToChordFunctionTest.cpp
       getChordTypesProcessorTest.cpp
+      instrumentEventTest.cpp
       mergeProcessorTest.cpp
       monophonicNoteIteratorTest.cpp
       monophonicSubtracksProcessorTest.cpp

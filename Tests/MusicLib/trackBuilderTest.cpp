@@ -1,18 +1,10 @@
 #include <gtest/gtest.h>
 
-#include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
-#include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
-#include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
-#include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
-#include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
-#include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
-#include <MusicLib/Types/Track/TrackEvents/sustainEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
 #include <MusicLib/Utilities/trackValidator.hpp>
-#include <MusicLib/Types/Track/trackBuilder.hpp>
 
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 #include <Tests/TestUtils/seqTestUtils.hpp>
@@ -40,6 +32,40 @@ namespace {
             auto& otherEvent = static_cast<const TestEnclosedEvent&>(other);
             return bw_music::TrackEvent::doIsPayloadEqual(other) && (m_pitch == otherEvent.m_pitch);
         }
+    };
+
+    /// An event that subsumes earlier events by accumulating their values into its own.
+    /// Accumulating values is probably not appropriate behaviour for real events,
+    /// since it introduces hidden state that depends on the order and presence of other events.
+    /// However, it demonstrates a non-trivial use of the simultaneous event subsumption mechanism.
+    struct TestSubsumingEvent : bw_music::TrackEvent, public bw_music::SimultaneousEventSubsumptionInterface {
+        DOWNCASTABLE(TestSubsumingEvent, bw_music::TrackEvent);
+        STREAM_EVENT(TestSubsumingEvent);
+        QUERYABLE_INTERFACE_PROVIDER(TrackEvent, SimultaneousEventSubsumptionInterface);
+
+        TestSubsumingEvent(bw_music::ModelDuration timeSinceLastEvent, int valueToAccumulate)
+            : TrackEvent(timeSinceLastEvent)
+            , m_valueToAccumulate(valueToAccumulate) {}
+
+        std::unique_ptr<bw_music::SimultaneousEventSession> createSimultaneousEventSession() override {
+            struct Session final : bw_music::SimultaneousEventSession {
+                explicit Session(TestSubsumingEvent& owner)
+                    : m_owner(owner) {}
+
+                EventAndTraversalAction onEarlierEvent(const bw_music::TrackEvent& earlierEvent) override {
+                    if (auto earlierSubsumingEvent = earlierEvent.tryAs<TestSubsumingEvent>()) {
+                        m_owner.m_valueToAccumulate += earlierSubsumingEvent->m_valueToAccumulate;
+                        return EventAndTraversalAction::RemoveAndContinue;
+                    }
+                    return EventAndTraversalAction::KeepAndContinue;
+                }
+
+                TestSubsumingEvent& m_owner;
+            };
+            return std::make_unique<Session>(*this);
+        }
+
+        int m_valueToAccumulate;
     };
 } // namespace
 
@@ -159,213 +185,50 @@ TEST(TrackBuilderTest, builder_validSimple) {
     EXPECT_EQ(track.getNumEvents(), builtTrack.getNumEvents());
 }
 
-TEST(TrackBuilderTest, builder_sameTimeLaterExpressionSubsumesEarlierExpression) {
+
+TEST(TrackBuilderTest, builder_subsumption) {
     testUtils::TestLog log;
 
     bw_music::TrackBuilder trackBuilder;
 
-    trackBuilder.addEvent(bw_music::ExpressionEvent(babelwires::Rational(1, 4), 0.25));
-    trackBuilder.addEvent(bw_music::ExpressionEvent(0, 0.75));
-
-    auto builtTrack = trackBuilder.finishAndGetTrack();
-
-    EXPECT_TRUE(bw_music::isTrackValid(builtTrack));
-    EXPECT_EQ(builtTrack.getDuration(), babelwires::Rational(1, 4));
-    EXPECT_EQ(builtTrack.getTotalEventDuration(), babelwires::Rational(1, 4));
-    EXPECT_EQ(builtTrack.getNumEvents(), 1);
-
-    auto it = builtTrack.begin();
-    ASSERT_NE(it, builtTrack.end());
-    ASSERT_NE(it->tryAs<bw_music::ExpressionEvent>(), nullptr);
-    EXPECT_EQ(it->tryAs<bw_music::ExpressionEvent>()->getExpressionStorage(),
-              bw_music::ControllerStorage::assertFromNormalizedDouble(0.75));
-}
-
-TEST(TrackBuilderTest, builder_sameTimeLaterVolumeSubsumesEarlierVolume) {
-    testUtils::TestLog log;
-    bw_music::TrackBuilder trackBuilder;
-
-    trackBuilder.addEvent(bw_music::VolumeEvent(babelwires::Rational(1, 4),
-                                                bw_music::ControllerStorage::assertFromUnsigned<7>(64u)));
-    trackBuilder.addEvent(bw_music::VolumeEvent(0,
-                                                bw_music::ControllerStorage::assertFromUnsigned<14>(0x3123u)));
-
-    auto builtTrack = trackBuilder.finishAndGetTrack();
-
-    EXPECT_TRUE(bw_music::isTrackValid(builtTrack));
-    EXPECT_EQ(builtTrack.getDuration(), babelwires::Rational(1, 4));
-    EXPECT_EQ(builtTrack.getNumEvents(), 1);
-
-    auto it = builtTrack.begin();
-    ASSERT_NE(it, builtTrack.end());
-    ASSERT_NE(it->tryAs<bw_music::VolumeEvent>(), nullptr);
-    EXPECT_EQ(it->tryAs<bw_music::VolumeEvent>()->getVolumeStorage(),
-              bw_music::ControllerStorage::assertFromUnsigned<14>(0x3123u));
-}
-
-TEST(TrackBuilderTest, builder_sameTimeLaterPanSubsumesEarlierPan) {
-    testUtils::TestLog log;
-    bw_music::TrackBuilder trackBuilder;
-
-    trackBuilder.addEvent(bw_music::PanEvent(babelwires::Rational(1, 4),
-                                             bw_music::CentredControllerStorage::assertFromUnsigned<7>(32u)));
-    trackBuilder.addEvent(bw_music::PanEvent(0,
-                                             bw_music::CentredControllerStorage::assertFromUnsigned<14>(0x2a55u)));
-
-    auto builtTrack = trackBuilder.finishAndGetTrack();
-
-    EXPECT_TRUE(bw_music::isTrackValid(builtTrack));
-    EXPECT_EQ(builtTrack.getDuration(), babelwires::Rational(1, 4));
-    EXPECT_EQ(builtTrack.getNumEvents(), 1);
-
-    auto it = builtTrack.begin();
-    ASSERT_NE(it, builtTrack.end());
-    ASSERT_NE(it->tryAs<bw_music::PanEvent>(), nullptr);
-    EXPECT_EQ(it->tryAs<bw_music::PanEvent>()->getPanStorage(),
-              bw_music::CentredControllerStorage::assertFromUnsigned<14>(0x2a55u));
-}
-
-TEST(TrackBuilderTest, builder_instrumentEventsCoalesceByConcreteType) {
-    testUtils::TestLog log;
-    bw_music::TrackBuilder trackBuilder;
+    trackBuilder.addEvent(TestSubsumingEvent(0, 10));
+    trackBuilder.addEvent(TestSubsumingEvent(1, 10));
     trackBuilder.addEvent(bw_music::NoteOnEvent(0, 60));
-    trackBuilder.addEvent(bw_music::NotePressureEvent(0, 60, 0.5));
-    trackBuilder.addEvent(bw_music::VolumeEvent(babelwires::Rational(1, 4), 0.25));
-    trackBuilder.addEvent(bw_music::PanEvent(0, -0.5));
-    trackBuilder.addEvent(bw_music::ExpressionEvent(0, 0.25));
-    trackBuilder.addEvent(bw_music::PitchBendEvent(0, -0.5));
-    trackBuilder.addEvent(bw_music::PressureEvent(0, 0.25));
-    trackBuilder.addEvent(bw_music::SustainEvent(0, 0.0));
-    trackBuilder.addEvent(bw_music::PitchBendEvent(0, 0.5));
-    trackBuilder.addEvent(bw_music::PressureEvent(0, 0.75));
-    trackBuilder.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 60));
+    trackBuilder.addEvent(TestSubsumingEvent(0, 100));
+    trackBuilder.addEvent(bw_music::NoteOnEvent(0, 64));
+    trackBuilder.addEvent(TestSubsumingEvent(0, 1));
+    trackBuilder.addEvent(bw_music::NoteOffEvent(1, 60));
+    trackBuilder.addEvent(bw_music::NoteOffEvent(0, 64));
+    
+    auto builtTrack = trackBuilder.finishAndGetTrack();
 
-    const bw_music::Track track = trackBuilder.finishAndGetTrack();
-    ASSERT_TRUE(bw_music::isTrackValid(track));
-    ASSERT_EQ(track.getNumEvents(), 9);
-    auto noteIt = track.begin();
-    ASSERT_NE(noteIt, track.end());
-    EXPECT_NE(noteIt->tryAs<bw_music::NoteOnEvent>(), nullptr);
-    EXPECT_EQ(noteIt->tryAs<bw_music::InstrumentEvent>(), nullptr);
-    ++noteIt;
-    ASSERT_NE(noteIt, track.end());
-    EXPECT_NE(noteIt->tryAs<bw_music::NotePressureEvent>(), nullptr);
-    EXPECT_EQ(noteIt->tryAs<bw_music::InstrumentEvent>(), nullptr);
+    EXPECT_TRUE(bw_music::isTrackValid(builtTrack));
+    EXPECT_EQ(builtTrack.getDuration(), 2);
+    EXPECT_EQ(builtTrack.getTotalEventDuration(), 2);
+    EXPECT_EQ(builtTrack.getNumEvents(), 6);
 
-    auto [it, end] = bw_music::iterateOver<bw_music::InstrumentEvent>(track);
-    ASSERT_NE(it, end);
-    EXPECT_NE(it->tryAs<bw_music::VolumeEvent>(), nullptr);
-    EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
-    ++it;
-    ASSERT_NE(it, end);
-    EXPECT_NE(it->tryAs<bw_music::PanEvent>(), nullptr);
-    ++it;
-    ASSERT_NE(it, end);
-    EXPECT_NE(it->tryAs<bw_music::ExpressionEvent>(), nullptr);
-    ++it;
-    ASSERT_NE(it, end);
-    EXPECT_NE(it->tryAs<bw_music::SustainEvent>(), nullptr);
-    ++it;
-    ASSERT_NE(it, end);
-    const auto* pitchBend = it->tryAs<bw_music::PitchBendEvent>();
-    ASSERT_NE(pitchBend, nullptr);
-    EXPECT_EQ(pitchBend->getPitchBendStorage(),
-              bw_music::CentredControllerStorage::assertFromSignedNormalizedDouble(0.5));
-    ++it;
-    ASSERT_NE(it, end);
-    const auto* pressure = it->tryAs<bw_music::PressureEvent>();
-    ASSERT_NE(pressure, nullptr);
-    EXPECT_EQ(pressure->getPressureStorage(), bw_music::ControllerStorage::assertFromNormalizedDouble(0.75));
-    ++it;
-    EXPECT_EQ(it, end);
+    auto it = builtTrack.begin();
+    ASSERT_NE(it, builtTrack.end());
+    ASSERT_NE(it->tryAs<TestSubsumingEvent>(), nullptr);
+    EXPECT_EQ(it->as<TestSubsumingEvent>().m_valueToAccumulate, 10);
+    ASSERT_NE(++it, builtTrack.end());
+    ASSERT_NE(it->tryAs<bw_music::NoteOnEvent>(), nullptr);
+    EXPECT_EQ(it->as<bw_music::NoteOnEvent>().getPitch(), 60);
+    ASSERT_NE(++it, builtTrack.end());
+    ASSERT_NE(it->tryAs<bw_music::NoteOnEvent>(), nullptr);
+    EXPECT_EQ(it->as<bw_music::NoteOnEvent>().getPitch(), 64);
+    ASSERT_NE(++it, builtTrack.end());
+    // The last subsuming event retains its position after the notes.
+    ASSERT_NE(it->tryAs<TestSubsumingEvent>(), nullptr);
+    EXPECT_EQ(it->as<TestSubsumingEvent>().m_valueToAccumulate, 111);
+    ASSERT_NE(++it, builtTrack.end());
+    ASSERT_NE(it->tryAs<bw_music::NoteOffEvent>(), nullptr);
+    EXPECT_EQ(it->as<bw_music::NoteOffEvent>().getPitch(), 60);
+    ASSERT_NE(++it, builtTrack.end());
+    ASSERT_NE(it->tryAs<bw_music::NoteOffEvent>(), nullptr);
+    EXPECT_EQ(it->as<bw_music::NoteOffEvent>().getPitch(), 64);    
 }
 
-TEST(TrackBuilderTest, builder_simultaneousSustainPreservesReleaseAndFinalValue) {
-    using Storage = bw_music::ControllerStorage;
-    const Storage off = Storage::assertFromUnsigned<14>(0x1001u);
-    const Storage anotherOff = Storage::assertFromUnsigned<14>(0x1002u);
-    const Storage offBoundary = Storage::assertFromUnsigned<7>(63u);
-    const Storage onBoundary = Storage::assertFromUnsigned<7>(64u);
-    const Storage on = Storage::assertFromUnsigned<14>(0x3001u);
-
-    struct TestCase {
-        std::vector<Storage> m_input;
-        std::vector<Storage> m_expected;
-    };
-    const std::vector<TestCase> cases{
-        {{on, off, onBoundary}, {off, onBoundary}},
-        {{off, on, offBoundary}, {offBoundary}},
-        {{off, offBoundary, onBoundary, on}, {offBoundary, on}},
-        {{off, on, offBoundary, onBoundary}, {offBoundary, onBoundary}},
-        {{on, onBoundary}, {onBoundary}},
-        {{off, anotherOff}, {anotherOff}},
-        {{offBoundary, onBoundary}, {offBoundary, onBoundary}},
-    };
-
-    for (std::size_t caseIndex = 0; caseIndex < cases.size(); ++caseIndex) {
-        SCOPED_TRACE(caseIndex);
-        bw_music::TrackBuilder trackBuilder;
-        bw_music::ModelDuration delta = babelwires::Rational(1, 4);
-        for (const Storage value : cases[caseIndex].m_input) {
-            trackBuilder.addEvent(bw_music::SustainEvent(delta, value));
-            delta = 0;
-        }
-
-        const bw_music::Track track = trackBuilder.finishAndGetTrack();
-        ASSERT_EQ(track.getNumEvents(), cases[caseIndex].m_expected.size());
-        auto it = track.begin();
-        for (std::size_t i = 0; i < cases[caseIndex].m_expected.size(); ++i, ++it) {
-            ASSERT_NE(it, track.end());
-            const auto* sustain = it->tryAs<bw_music::SustainEvent>();
-            ASSERT_NE(sustain, nullptr);
-            EXPECT_EQ(sustain->getSustainStorage(), cases[caseIndex].m_expected[i]);
-            if (i == 0) {
-                EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
-            } else {
-                EXPECT_EQ(it->getTimeSinceLastEvent(), 0);
-            }
-        }
-        EXPECT_EQ(it, track.end());
-    }
-}
-
-TEST(TrackBuilderTest, builder_sustainCoalescingPreservesOtherEventsAndTimes) {
-    using Storage = bw_music::ControllerStorage;
-    const Storage off = Storage::assertFromUnsigned<7>(63u);
-    const Storage on = Storage::assertFromUnsigned<7>(64u);
-    bw_music::TrackBuilder trackBuilder;
-    trackBuilder.addEvent(bw_music::SustainEvent(babelwires::Rational(1, 4), on));
-    trackBuilder.addEvent(bw_music::VolumeEvent(0, 0.5));
-    trackBuilder.addEvent(bw_music::SustainEvent(0, off));
-    trackBuilder.addEvent(bw_music::PanEvent(0, 0.5));
-    trackBuilder.addEvent(bw_music::SustainEvent(0, on));
-    trackBuilder.addEvent(bw_music::SustainEvent(babelwires::Rational(1, 4), off));
-
-    const bw_music::Track track = trackBuilder.finishAndGetTrack();
-    ASSERT_EQ(track.getNumEvents(), 5);
-    auto it = track.begin();
-    ASSERT_NE(it, track.end());
-    EXPECT_NE(it->tryAs<bw_music::VolumeEvent>(), nullptr);
-    EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
-    ++it;
-    ASSERT_NE(it, track.end());
-    ASSERT_NE(it->tryAs<bw_music::SustainEvent>(), nullptr);
-    EXPECT_EQ(it->tryAs<bw_music::SustainEvent>()->getSustainStorage(), off);
-    ++it;
-    ASSERT_NE(it, track.end());
-    EXPECT_NE(it->tryAs<bw_music::PanEvent>(), nullptr);
-    ++it;
-    ASSERT_NE(it, track.end());
-    ASSERT_NE(it->tryAs<bw_music::SustainEvent>(), nullptr);
-    EXPECT_EQ(it->tryAs<bw_music::SustainEvent>()->getSustainStorage(), on);
-    ++it;
-    ASSERT_NE(it, track.end());
-    ASSERT_NE(it->tryAs<bw_music::SustainEvent>(), nullptr);
-    EXPECT_EQ(it->tryAs<bw_music::SustainEvent>()->getSustainStorage(), off);
-    EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
-    ++it;
-    EXPECT_EQ(it, track.end());
-}
 
 TEST(TrackBuilderTest, builder_InvalidSimpleZeroLengthNote) {
     testUtils::TestLog log;
