@@ -34,6 +34,7 @@ namespace smf {
         DECLARE_INSTANCE_BEGIN(SmfSequence)
         DECLARE_INSTANCE_FIELD(Meta, MidiMetadata)
         DECLARE_INSTANCE_FIELD(Global, bw_music::TrackType)
+        DECLARE_INSTANCE_FIELD(InstSt, RecordOfMidiTracks)
         DECLARE_INSTANCE_FIELD(Trcks0, RecordOfMidiTracks);
         DECLARE_INSTANCE_ARRAY_FIELD(Trcks1, RecordOfMidiTracks);
         DECLARE_INSTANCE_END()

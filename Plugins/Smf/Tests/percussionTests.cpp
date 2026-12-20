@@ -13,6 +13,7 @@
 
 #include <BabelWiresLib/Types/File/fileTypeT.hpp>
 
+#include <BaseLib/IO/bufferDataSource.hpp>
 #include <BaseLib/IO/fileDataSource.hpp>
 
 #include <Tests/TestUtils/seqTestUtils.hpp>
@@ -21,6 +22,8 @@
 
 #include <Tests/TestUtils/equalSets.hpp>
 #include <Tests/TestUtils/tempFilePath.hpp>
+
+#include <sstream>
 
 namespace {
     struct PercussionTestData {
@@ -67,6 +70,7 @@ TEST_P(SmfStandardPercussionTest, saveLoad) {
 
         std::ofstream os = tempFile.openForWriting(std::ios_base::binary);
         smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, smfFeature, os);
+        ASSERT_TRUE(os);
     }
 
     {
@@ -116,6 +120,62 @@ TEST_P(SmfStandardPercussionTest, saveLoad) {
         EXPECT_EQ(it->tryAs<bw_music::PercussionOffEvent>()->getInstrument(), testData.m_instrumentId2);
         ++it;
         EXPECT_EQ(it, span.end());
+    }
+}
+
+TEST(SmfPercussionTest, instrumentStateContributesToKitSelection) {
+    testUtils::TestEnvironment testEnvironment;
+    bw_music::registerLib(testEnvironment.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
+
+    for (const bool format1 : {false, true}) {
+        SCOPED_TRACE(format1);
+        babelwires::ValueTreeRoot feature(testEnvironment.m_projectContext.get<babelwires::TypeSystem>(),
+                                         babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                             testEnvironment.m_projectContext.get<babelwires::TypeSystem>()));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.getMeta().getSpec().set(smf::GMSpecType::Value::GM2);
+        if (format1) {
+            sequence.selectTag("SMF1");
+            auto tracks = sequence.getTrcks1();
+            ASSERT_TRUE(tracks.setSize(2));
+            tracks.getEntry(1).activateAndGetTrack(9);
+        } else {
+            sequence.getTrcks0().activateAndGetTrack(9);
+        }
+
+        bw_music::TrackBuilder state;
+        state.addEvent(bw_music::PercussionOnEvent(0, "BrTap"));
+        state.addEvent(bw_music::PercussionOffEvent(babelwires::Rational(1, 4), "BrTap"));
+        sequence.getInstSt().activateAndGetTrack(9).set(state.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, feature, output);
+        ASSERT_TRUE(output);
+        const std::string bytes = output.str();
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto parsed = smf::parseSmfSequence(source, testEnvironment.m_projectContext, testEnvironment.m_log);
+        ASSERT_TRUE(parsed) << parsed.error().toString();
+        smf::SmfSequence::ConstInstance loaded{(*parsed)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        EXPECT_EQ(loaded.getMeta().getSpec().get(), smf::GMSpecType::Value::GM2);
+
+        const bw_music::Track* loadedTrack = nullptr;
+        if (format1) {
+            ASSERT_EQ(loaded.getTrcks1().getSize(), 2);
+            auto track = loaded.getTrcks1().getEntry(1).tryGetTrack(9);
+            ASSERT_TRUE(track);
+            loadedTrack = &track->get();
+        } else {
+            auto track = loaded.getTrcks0().tryGetTrack(9);
+            ASSERT_TRUE(track);
+            loadedTrack = &track->get();
+        }
+        auto [event, end] = bw_music::iterateOver<bw_music::PercussionOnEvent>(*loadedTrack);
+        ASSERT_NE(event, end);
+        EXPECT_EQ(event->getInstrument(), "BrTap");
+        ++event;
+        EXPECT_EQ(event, end);
     }
 }
 
@@ -203,6 +263,7 @@ TEST_P(SmfTrackAllocationPercussionTest, trackAllocation) {
 
         std::ofstream os = tempFile.openForWriting(std::ios_base::binary);
         smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, smfFeature, os);
+        ASSERT_TRUE(os);
     }
 
     {

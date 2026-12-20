@@ -15,6 +15,8 @@
 
 #include <cstdint>
 #include <ostream>
+#include <tuple>
+#include <vector>
 
 namespace babelwires {
     struct UserLogger;
@@ -41,12 +43,13 @@ namespace smf {
         void writeUint24(std::uint32_t i);
         void writeUint32(std::uint32_t i);
         void writeVariableLengthQuantity(std::uint32_t i);
-        void writeModelDuration(const bw_music::ModelDuration& d);
+        /// Write the delta between two absolute times, rounding them to MIDI ticks.
+        void writeModelDuration(const bw_music::ModelDuration& time, const bw_music::ModelDuration& previousTime);
 
-        /// Returns true if the event was written.
+        /// Classify whether an event can be written on its channel.
         enum class WriteTrackEventResult { Written, WrongCategory, NotInPercussionSet };
-        WriteTrackEventResult writeTrackEvent(int channelNumber, bw_music::ModelDuration timeSinceLastEvent,
-                                              const bw_music::TrackEvent& e);
+        WriteTrackEventResult writeTrackEvent(int channelNumber, bw_music::ModelDuration eventTime,
+                                             bw_music::ModelDuration previousEventTime, const bw_music::TrackEvent& e);
 
         bool writeGlobalTrackEvent(bw_music::ModelDuration timeSinceLastEvent, const bw_music::TrackEvent& e);
 
@@ -55,13 +58,12 @@ namespace smf {
         /// type is the integer 0..15 which defines which type of text meta-event should be issued.
         void writeTextMetaEvent(int type, const babelwires::Text& text);
 
-        using ChannelAndTrack = std::tuple<unsigned int, const bw_music::Track*>;
-
-        void applyToAllTracks(std::function<void(unsigned int, const bw_music::Track&)> function);
+        using ChannelAndTrack = std::tuple<int, const bw_music::Track*>;
+        using OutputTracks = std::vector<std::vector<ChannelAndTrack>>;
 
         void writeTrackEvents(const std::vector<ChannelAndTrack>& tracks);
 
-        void writeHeaderChunk(unsigned int numTracks);
+        void writeHeaderChunk(const OutputTracks& tracks);
 
         /// Write the events for the given track.
         void writeTrack(const std::vector<ChannelAndTrack>& tracks, bool includeGlobalSetup);
@@ -73,7 +75,7 @@ namespace smf {
         /// largest number of the events.
         void setUpPercussionKit(const std::unordered_set<babelwires::ShortId>& instrumentsInUse, int channelNumber);
 
-        void setUpPercussionSets();
+        void setUpPercussionSets(const OutputTracks& tracks);
 
         template <std::size_t N> void writeMessage(const std::array<std::uint8_t, N>& message);
 
@@ -88,6 +90,8 @@ namespace smf {
         std::ostream* m_os;
         /// Always use metrical time. Quater-note division.
         int m_division;
+        bool m_warnedAboutRounding = false;
+        bool m_warnedAboutTruncation = false;
 
         StandardPercussionSets m_standardPercussionSets;
 
@@ -105,6 +109,7 @@ namespace smf {
         std::array<ChannelSetup, 16> m_channelSetup;
     };
 
+    /// Check the output stream for write errors.
     void writeToSmf(const babelwires::Context& context, babelwires::UserLogger& userLogger,
                     const babelwires::ValueTreeRoot& sequence, std::ostream& output);
 

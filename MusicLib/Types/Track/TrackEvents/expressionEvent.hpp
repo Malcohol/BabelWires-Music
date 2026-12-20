@@ -9,16 +9,14 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/Types/Track/TrackEvents/Interfaces/sameTypeSubsumingEventMixin.hpp>
-#include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEventCommon.hpp>
 
 namespace bw_music {
     /// Channel-voice event controlling the expression of a channel.
-    struct MUSICLIB_API ExpressionEvent : public TrackEvent, public SameTypeSubsumingEventMixin<ExpressionEvent> {
-        DOWNCASTABLE(ExpressionEvent, TrackEvent);
+    struct MUSICLIB_API ExpressionEvent : public InstrumentEvent {
+        DOWNCASTABLE(ExpressionEvent, InstrumentEvent);
         STREAM_EVENT(ExpressionEvent);
-        QUERYABLE_INTERFACE_PROVIDER(TrackEvent, SimultaneousEventSubsumptionInterface);
 
         /// Construct from a normalized level in the range [0.0, 1.0].
         /// Asserts that the value is in range.

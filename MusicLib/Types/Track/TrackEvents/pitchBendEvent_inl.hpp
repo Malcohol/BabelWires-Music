@@ -7,7 +7,7 @@
  **/
 inline bw_music::PitchBendEvent::PitchBendEvent(ModelDuration timeSinceLastEvent,
                                                                                  CentredControllerStorage pitchBend)
-                                                                                 : TrackEvent(timeSinceLastEvent)
+                                                                                 : InstrumentEvent(timeSinceLastEvent)
                                                                                  , m_pitchBend(pitchBend) {}
 
 inline bw_music::PitchBendEvent::PitchBendEvent(

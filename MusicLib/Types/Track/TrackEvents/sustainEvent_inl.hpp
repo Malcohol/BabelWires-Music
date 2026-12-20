@@ -7,7 +7,7 @@
  **/
 
 inline bw_music::SustainEvent::SustainEvent(ModelDuration timeSinceLastEvent, bw_music::ControllerStorage value)
-    : TrackEvent(timeSinceLastEvent)
+    : InstrumentEvent(timeSinceLastEvent)
     , m_sustain(value) {
 }
 

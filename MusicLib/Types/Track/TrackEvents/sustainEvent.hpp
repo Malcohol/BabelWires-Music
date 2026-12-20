@@ -9,13 +9,13 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEventCommon.hpp>
 
 namespace bw_music {
     /// Channel-voice event controlling the sustain pedal state of a channel.
-    struct MUSICLIB_API SustainEvent : public TrackEvent {
-        DOWNCASTABLE(SustainEvent, TrackEvent);
+    struct MUSICLIB_API SustainEvent : public InstrumentEvent {
+        DOWNCASTABLE(SustainEvent, InstrumentEvent);
         STREAM_EVENT(SustainEvent);
 
         /// Construct from a normalized level in the range [0.0, 1.0].
@@ -34,6 +34,10 @@ namespace bw_music {
 
         /// Return whether the sustain pedal is logically engaged according to the MIDI threshold.
         bool isSustainOn() const;
+
+        /// Last-event-wins would discard a pedal release followed immediately by a press,
+        /// leaving previously sustained notes sounding.
+        std::unique_ptr<SimultaneousEventSession> createSimultaneousEventSession() override;
 
         std::size_t getHash() const override;
 
