@@ -7,6 +7,8 @@
  **/
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 
+#include <BaseLib/Identifiers/registeredIdentifier.hpp>
+
 #include <cstdint>
 #include <memory>
 
@@ -23,6 +25,14 @@ namespace {
         std::uint64_t m_hierarchyId;
     };
 } // namespace
+
+bw_music::TrackEvent::GroupKey::Category bw_music::InstrumentEvent::getInstrumentEventCategory() {
+    return BW_MEDIUM_ID("Instrument", "Instrument", "ffdfd08b-cfe0-43c3-b0dc-7c174646e9f2");
+}
+
+bw_music::TrackEvent::GroupingInfo bw_music::InstrumentEvent::getGroupingInfo() const {
+    return {{getInstrumentEventCategory()}, GroupRole::NotInGroup};
+}
 
 std::unique_ptr<bw_music::SimultaneousEventSession> bw_music::InstrumentEvent::createSimultaneousEventSession() {
     return std::make_unique<InstrumentEventSession>(getHierarchyId());

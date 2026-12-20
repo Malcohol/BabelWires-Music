@@ -16,13 +16,16 @@
 
 namespace bw_music {
     /// Instrument state applies to the notes using that instrument.
-    /// By default, later simultaneous events of the same concrete type subsume earlier ones.
+    /// By default, later simultaneous events of the same concrete InstrumentEvent type subsume earlier ones.
     class MUSICLIB_API InstrumentEvent : public TrackEvent, public SimultaneousEventSubsumptionInterface {
       public:
         DOWNCASTABLE(InstrumentEvent, TrackEvent);
         STREAM_EVENT_ABSTRACT(InstrumentEvent);
         QUERYABLE_INTERFACE_PROVIDER(TrackEvent, SimultaneousEventSubsumptionInterface);
 
+        static GroupKey::Category getInstrumentEventCategory();
+
+        GroupingInfo getGroupingInfo() const override;
         std::unique_ptr<SimultaneousEventSession> createSimultaneousEventSession() override;
 
       protected:
