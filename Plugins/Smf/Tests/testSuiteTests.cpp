@@ -765,8 +765,12 @@ TEST(SmfParserTest, format1MergesChannelStateAndPreservesSourceTracks) {
 
     const auto tracks = sequence.getTrcks1();
     ASSERT_EQ(tracks.getSize(), 3);
-    EXPECT_EQ(tracks.getEntry(0)->getNumChildren(), 0);
-    EXPECT_EQ(tracks.getEntry(2)->getNumChildren(), 0);
+    // The first and third tracks should have empty tracks because all their events got moved into the instrument tracks.
+    EXPECT_EQ(tracks.getEntry(0)->getNumChildren(), 1);
+    EXPECT_EQ(tracks.getEntry(0)->getChild(0)->getValue()->as<bw_music::Track>().getNumEvents(), 0);
+    EXPECT_EQ(tracks.getEntry(2)->getNumChildren(), 2);
+    EXPECT_EQ(tracks.getEntry(2)->getChild(0)->getValue()->as<bw_music::Track>().getNumEvents(), 0);
+    EXPECT_EQ(tracks.getEntry(2)->getChild(1)->getValue()->as<bw_music::Track>().getNumEvents(), 0);
 
     const auto notes = tracks.getEntry(1).tryGetTrack(0);
     ASSERT_TRUE(notes);

@@ -352,7 +352,9 @@ void smf::SmfConsumer::TrackConsumer::recordChannelEvent(unsigned int channelNum
                                                          bw_music::ModelDuration absoluteTime) {
     assert(channelNumber < MAX_CHANNELS);
     assert(absoluteTime >= m_timeOfLastEvent);
-    m_channelHadEvents.set(channelNumber);
+    // Ensure that the channel contents state always exists for this channel even if no content events
+    // get stored.
+    getChannelContentsState(channelNumber);
     m_timeOfLastEvent = absoluteTime;
 }
 
@@ -379,8 +381,7 @@ void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::Model
     for (int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
         if (m_channelContentsState[channelNumber] != nullptr) {
             m_channelContentsState[channelNumber]->m_trackDuration = std::max(m_channelContentsState[channelNumber]->m_trackDuration, duration);
-        }
-        if (m_channelHadEvents.test(channelNumber)) {
+            // This instrument track for the channel should have a duration as long as any track that has events for that channel.
             ChannelState& channel = m_owner.m_channelState[channelNumber];
             channel.m_instrumentTrackDuration = std::max(channel.m_instrumentTrackDuration, duration);
         }

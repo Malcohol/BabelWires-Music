@@ -167,10 +167,6 @@ namespace smf {
 
             bool m_finalized = false;
             bw_music::ModelDuration m_timeOfLastEvent = 0;
-            /// Set if a channel contained _any_ events, instrument or contents. When this is set
-            /// the contents track contributes to the total duration of the corresponding
-            /// instrument track.
-            std::bitset<16> m_channelHadEvents;
             std::array<std::unique_ptr<ChannelContentsState>, 16> m_channelContentsState;
         };
 

@@ -747,7 +747,8 @@ TEST(SmfSaveLoadTest, expressionMsbUsesCachedLsbAfterFineModeEstablished) {
     smf::SmfSequence::ConstInstance smfSequence{feature->getChild(0)->as<babelwires::ValueTreeNode>()};
     ASSERT_EQ(smfSequence.getInstanceType().getIndexOfTag(smfSequence.getSelectedTag()), 0);
 
-    EXPECT_FALSE(smfSequence.getTrcks0().tryGetTrack(0));
+    EXPECT_TRUE(smfSequence.getTrcks0().tryGetTrack(0));
+    EXPECT_EQ(smfSequence.getTrcks0().tryGetTrack(0)->get().getNumEvents(), 0);
     const auto track = smfSequence.getInstSt().tryGetTrack(0);
     ASSERT_TRUE(track);
 
@@ -934,7 +935,9 @@ TEST(SmfSaveLoadTest, format1WritesInstrumentStateOnlyOnFirstActiveTrack) {
         ASSERT_TRUE(parsed) << parsed.error().toString();
         smf::SmfSequence::ConstInstance loaded{(*parsed)->getChild(0)->as<babelwires::ValueTreeNode>()};
         ASSERT_EQ(loaded.getTrcks1().getSize(), 3);
-        EXPECT_EQ(loaded.getTrcks1().getEntry(0)->getNumChildren(), 0);
+        // This track has no events because all its events were moved into the instrument state tracks.
+        ASSERT_TRUE(loaded.getTrcks1().getEntry(0).tryGetTrack(2));
+        EXPECT_EQ(loaded.getTrcks1().getEntry(0).tryGetTrack(2)->get().getNumEvents(), 0);
         ASSERT_TRUE(loaded.getTrcks1().getEntry(1).tryGetTrack(2));
         ASSERT_TRUE(loaded.getTrcks1().getEntry(2).tryGetTrack(2));
         const auto loadedState = loaded.getInstSt().tryGetTrack(2);
