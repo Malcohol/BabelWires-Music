@@ -16,6 +16,7 @@
 namespace bw_music {
 
     /// This corresponds to the MIDI polyphonic aftertouch event, which is a pressure value for a specific note.
+    /// NotePressureEvent is not considered an instrument event.
     struct MUSICLIB_API NotePressureEvent : public NoteEvent {
         DOWNCASTABLE(NotePressureEvent, NoteEvent);
         STREAM_EVENT(NotePressureEvent);
