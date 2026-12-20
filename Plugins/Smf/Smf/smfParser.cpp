@@ -592,7 +592,6 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
     setDurationsForAllChannels(m_timeOfLastEvent);
 
     ChannelTracks tracks;
-    bool hasEvents = false;
     for (unsigned int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
         if (m_channelContentsState[channelNumber] != nullptr) {
             ChannelContentsState& info = *m_channelContentsState[channelNumber];
@@ -605,7 +604,6 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
             } else {
                 track = info.m_track.finishAndGetTrack();
             }
-            hasEvents = hasEvents || (track.getNumEvents() > 0);
             tracks.emplace_back(channelNumber, std::move(track));
         }
     }
