@@ -41,6 +41,7 @@ SET( MUSICLIB_SRCS
 	Types/Track/TrackEvents/pitchBendEvent.cpp
 	Types/Track/TrackEvents/percussionEvents.cpp
 	Types/Track/TrackEvents/pressureEvent.cpp
+	Types/Track/TrackEvents/selectInstrumentEvent.cpp
 	Types/Track/TrackEvents/sustainEvent.cpp
 	Types/Track/TrackEvents/tempoEvent.cpp
 	Types/Track/TrackEvents/trackEvent.cpp
@@ -49,6 +50,8 @@ SET( MUSICLIB_SRCS
 	Types/Track/trackType.cpp
 	Types/Track/trackTypeConstructor.cpp
 	chord.cpp
+	Instruments/builtInInstruments.cpp
+	Instruments/unknownInstruments.cpp
 	Percussion/percussionTypeTag.cpp
 	Percussion/builtInPercussionInstruments.cpp
 	Percussion/percussionSetWithPitchMap.cpp

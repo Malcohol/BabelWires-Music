@@ -1,0 +1,77 @@
+/**
+ * Built-in melodic instruments and standard collections.
+ *
+ * (C) 2026 Malcolm Tyrrell
+ *
+ * Licensed under the GPLv3.0. See LICENSE file.
+ **/
+#pragma once
+
+#include <MusicLib/musicLibExport.hpp>
+
+#include <MusicLib/Instruments/builtInInstrumentList.hpp>
+
+#include <BabelWiresLib/Types/Enum/enumType.hpp>
+#include <BabelWiresLib/TypeSystem/registeredType.hpp>
+
+namespace bw_music {
+    /// All built-in melodic instruments. This does not preclude the use of externally defined instruments.
+    class MUSICLIB_API BuiltInInstruments : public babelwires::EnumType {
+      public:
+        DOWNCASTABLE(BuiltInInstruments, babelwires::EnumType);
+        REGISTERED_TYPE("BuiltInInstr", "Built-in Instruments", "697871c7-e61d-41b0-8f5f-c3d410c269dd", 1);
+
+        BuiltInInstruments();
+
+#define BW_INSTRUMENT_CPP_VALUE(ID, NAME, UUID, STANDARDS) ID,
+        enum class Value { BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_CPP_VALUE) NUM_VALUES, NotAValue = NUM_VALUES };
+#undef BW_INSTRUMENT_CPP_VALUE
+
+        static const babelwires::IdentifiersSource s_enumValueInitializers;
+        static const ValueSet& getStaticValueSet() { return REGISTERED_ID_VECTOR(s_enumValueInitializers); }
+        static babelwires::ShortId getIdentifierFromValue(Value value) {
+            return getStaticValueSet()[static_cast<unsigned int>(value)];
+        }
+        Value getValueFromIdentifier(babelwires::ShortId id) const {
+            return static_cast<Value>(getIndexFromIdentifier(id));
+        }
+        static constexpr bool s_hasCppEnum = true;
+    };
+
+    /// An EnumType representing the set of GM (General MIDI 1.0) instruments
+    class MUSICLIB_API GmInstruments : public babelwires::EnumType {
+      public:
+        DOWNCASTABLE(GmInstruments, babelwires::EnumType);
+        REGISTERED_TYPE("GmInstr", "GM Instruments", "2800f704-2c70-466a-a0d2-68098cf701b1", 1);
+
+        explicit GmInstruments(const BuiltInInstruments& builtInInstruments);
+    };
+
+    /// An EnumType representing the set of GM2 (General MIDI 2.0) instruments
+    class MUSICLIB_API Gm2Instruments : public babelwires::EnumType {
+      public:
+        DOWNCASTABLE(Gm2Instruments, babelwires::EnumType);
+        REGISTERED_TYPE("Gm2Instr", "GM2 Instruments", "8e76aad5-1b5d-4abc-9b60-97fb6567436a", 1);
+
+        explicit Gm2Instruments(const BuiltInInstruments& builtInInstruments);
+    };
+
+    /// An EnumType representing the set of GS instruments
+    class MUSICLIB_API GsInstruments : public babelwires::EnumType {
+      public:
+        DOWNCASTABLE(GsInstruments, babelwires::EnumType);
+        REGISTERED_TYPE("GsInstr", "GS Instruments", "6903ecc4-1387-41d1-99c1-dadb05463413", 1);
+
+        explicit GsInstruments(const BuiltInInstruments& builtInInstruments);
+    };
+
+    /// An EnumType representing the set of XG instruments
+    class MUSICLIB_API XgInstruments : public babelwires::EnumType {
+      public:
+        DOWNCASTABLE(XgInstruments, babelwires::EnumType);
+        REGISTERED_TYPE("XgInstr", "XG Instruments", "0c4c2fba-e5f5-4848-ae8c-f83f71147a52", 1);
+
+        explicit XgInstruments(const BuiltInInstruments& builtInInstruments);
+    };
+
+} // namespace bw_music
