@@ -64,7 +64,7 @@ bw_music::UnknownInstruments::UnknownInstruments(const BuiltInInstruments& built
 babelwires::ShortId bw_music::UnknownInstruments::getUnknownInstrument(unsigned int index) {
     constexpr auto firstIndex = static_cast<unsigned int>(BuiltInInstruments::Value::Unk01);
     constexpr auto lastIndex = static_cast<unsigned int>(BuiltInInstruments::Value::Unk16);
-    static_assert(lastIndex - firstIndex == 15, "Unknown instruments must be contiguous");
+    static_assert(lastIndex - firstIndex == c_numUnknownInstruments - 1, "Unknown instruments must be contiguous");
     assert(index <= lastIndex - firstIndex);
     static const auto& values = BuiltInInstruments::getStaticValueSet();
     return values[firstIndex + index];

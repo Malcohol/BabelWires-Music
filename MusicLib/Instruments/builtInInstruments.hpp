@@ -11,8 +11,8 @@
 
 #include <MusicLib/Instruments/builtInInstrumentList.hpp>
 
-#include <BabelWiresLib/Types/Enum/enumType.hpp>
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
+#include <BabelWiresLib/Types/Enum/enumType.hpp>
 
 namespace bw_music {
     /// Built-in melodic instruments and unknown placeholders; externally defined instruments are also supported.
@@ -74,13 +74,22 @@ namespace bw_music {
         explicit XgInstruments(const BuiltInInstruments& builtInInstruments);
     };
 
-    /// Unknown-instrument placeholders, also included in BuiltInInstruments.
+    /// An EnumType holding a collection of Unknown-instrument placeholders
+    /// Note: Plugins providing Source and Target formats can define their own enums of instruments,
+    /// so it is not intended that these placeholders get used when source instruments can be
+    /// explicitly identified. Instead, they are provided as a standardized way that a plugin can
+    /// represent instruments when the format or source file does not have explicit instrument
+    /// information. The unknown but distinct instruments are therefore available to be mapped to
+    /// known instruments by the user.
     class MUSICLIB_API UnknownInstruments : public babelwires::EnumType {
       public:
         DOWNCASTABLE(UnknownInstruments, babelwires::EnumType);
         REGISTERED_TYPE("UnknownInstr", "Unknown Instruments", "23ffbaf8-32af-485d-a5e1-4f0e78f97fdf", 1);
 
         explicit UnknownInstruments(const BuiltInInstruments& builtInInstruments);
+
+        /// The number of unknown-instrument placeholders available.
+        static constexpr unsigned int c_numUnknownInstruments = 16;
 
         /// Get the placeholder at a zero-based index from 0 to 15.
         static babelwires::ShortId getUnknownInstrument(unsigned int index);
