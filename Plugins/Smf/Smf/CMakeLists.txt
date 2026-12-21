@@ -1,6 +1,7 @@
 SET( SMFLIB_SRCS
 	libRegistration.cpp
 	gmSpec.cpp
+	midiInstrumentMapping.cpp
 	Parsing/smfByteParser.cpp
 	Parsing/smfByteReader.cpp
 	Parsing/smfTrackByteParser.cpp
