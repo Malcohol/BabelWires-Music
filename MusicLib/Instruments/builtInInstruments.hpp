@@ -15,7 +15,7 @@
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
 
 namespace bw_music {
-    /// All built-in melodic instruments. This does not preclude the use of externally defined instruments.
+    /// Built-in melodic instruments and unknown placeholders; externally defined instruments are also supported.
     class MUSICLIB_API BuiltInInstruments : public babelwires::EnumType {
       public:
         DOWNCASTABLE(BuiltInInstruments, babelwires::EnumType);
@@ -72,6 +72,18 @@ namespace bw_music {
         REGISTERED_TYPE("XgInstr", "XG Instruments", "0c4c2fba-e5f5-4848-ae8c-f83f71147a52", 1);
 
         explicit XgInstruments(const BuiltInInstruments& builtInInstruments);
+    };
+
+    /// Unknown-instrument placeholders, also included in BuiltInInstruments.
+    class MUSICLIB_API UnknownInstruments : public babelwires::EnumType {
+      public:
+        DOWNCASTABLE(UnknownInstruments, babelwires::EnumType);
+        REGISTERED_TYPE("UnknownInstr", "Unknown Instruments", "23ffbaf8-32af-485d-a5e1-4f0e78f97fdf", 1);
+
+        explicit UnknownInstruments(const BuiltInInstruments& builtInInstruments);
+
+        /// Get the placeholder at a zero-based index from 0 to 15.
+        static babelwires::ShortId getUnknownInstrument(unsigned int index);
     };
 
 } // namespace bw_music

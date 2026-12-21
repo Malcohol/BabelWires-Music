@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 
 #include <MusicLib/Instruments/builtInInstruments.hpp>
-#include <MusicLib/Instruments/unknownInstruments.hpp>
 #include <MusicLib/libRegistration.hpp>
 
 #include <BabelWiresLib/TypeSystem/typeSystem.hpp>
@@ -23,6 +22,7 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     const auto gm2 = typeSystem.getRegisteredType<bw_music::Gm2Instruments>();
     const auto gs = typeSystem.getRegisteredType<bw_music::GsInstruments>();
     const auto xg = typeSystem.getRegisteredType<bw_music::XgInstruments>();
+    const auto unknown = typeSystem.getRegisteredType<bw_music::UnknownInstruments>();
 
     EXPECT_EQ(gm->getValueSet().size(), 128);
     EXPECT_EQ(gm2->getValueSet().size(), 256);
@@ -36,19 +36,29 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_EQ(typeSystem.compareSubtype(*gm2, *builtIn), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gs, *builtIn), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*xg, *builtIn), babelwires::SubtypeOrder::IsSubtype);
+    EXPECT_EQ(typeSystem.compareSubtype(*unknown, *builtIn), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gm2, *gs), babelwires::SubtypeOrder::IsIntersecting);
     EXPECT_EQ(typeSystem.compareSubtype(*gm2, *xg), babelwires::SubtypeOrder::IsIntersecting);
     EXPECT_EQ(typeSystem.compareSubtype(*gs, *xg), babelwires::SubtypeOrder::IsIntersecting);
+    EXPECT_EQ(typeSystem.compareSubtype(*unknown, *gm), babelwires::SubtypeOrder::IsDisjoint);
+    EXPECT_EQ(typeSystem.compareSubtype(*unknown, *gm2), babelwires::SubtypeOrder::IsDisjoint);
+    EXPECT_EQ(typeSystem.compareSubtype(*unknown, *gs), babelwires::SubtypeOrder::IsDisjoint);
+    EXPECT_EQ(typeSystem.compareSubtype(*unknown, *xg), babelwires::SubtypeOrder::IsDisjoint);
 
     {
-        // Test that the set of built-in instruments is the union of all standard collections.
+        // The builtIn contains exactly the standard instruments and unknown placeholders.
         const std::array<const babelwires::EnumType*, 4> standards{gm.get(), gm2.get(), gs.get(), xg.get()};
         std::unordered_set<babelwires::ShortId> covered;
         for (const auto* standard : standards) {
+            EXPECT_EQ(typeSystem.compareSubtype(*unknown, *standard), babelwires::SubtypeOrder::IsDisjoint);
             for (const auto id : standard->getValueSet()) {
                 EXPECT_TRUE(builtIn->isAValue(id));
                 covered.insert(id);
             }
+        }
+        for (const auto id : unknown->getValueSet()) {
+            EXPECT_TRUE(builtIn->isAValue(id));
+            EXPECT_TRUE(covered.insert(id).second);
         }
         EXPECT_EQ(covered.size(), builtIn->getValueSet().size());
     }
@@ -71,42 +81,48 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_NE(piano, mellowPiano);
 }
 
+TEST(InstrumentsTest, unknownInstrumentLookupMatchesCollection) {
+    testUtils::TestEnvironment testEnvironment;
+    const auto firstUnknown = bw_music::UnknownInstruments::getUnknownInstrument(0);
+    bw_music::registerLib(testEnvironment.m_projectContext);
+
+    const auto unknown = testEnvironment.m_typeSystem.getRegisteredType<bw_music::UnknownInstruments>();
+    ASSERT_EQ(unknown->getValueSet().size(), 16);
+    EXPECT_EQ(firstUnknown, unknown->getIdentifierFromIndex(0));
+    for (unsigned int index = 0; index < unknown->getValueSet().size(); ++index) {
+        EXPECT_EQ(bw_music::UnknownInstruments::getUnknownInstrument(index), unknown->getIdentifierFromIndex(index))
+            << index;
+    }
+}
+
 TEST(InstrumentsTest, instrumentAndUnknownIdentifiersHaveRegisteredMetadata) {
     testUtils::TestEnvironment testEnvironment;
     bw_music::registerLib(testEnvironment.m_projectContext);
 
-    const auto master = testEnvironment.m_typeSystem.getRegisteredType<bw_music::BuiltInInstruments>();
-    const auto unknown = testEnvironment.m_typeSystem.getRegisteredType<bw_music::UnknownInstruments>();
+    const auto builtIn = testEnvironment.m_typeSystem.getRegisteredType<bw_music::BuiltInInstruments>();
     const auto unknownTypeId = bw_music::UnknownInstruments::getThisIdentifier();
-    ASSERT_EQ(unknown->getValueSet().size(), 16);
-
-    std::unordered_set<babelwires::ShortId> ids;
     std::unordered_set<babelwires::Uuid> uuids;
     std::unordered_set<std::string> abbreviations;
-    const auto registry = babelwires::IdentifierRegistry::read();
-    EXPECT_EQ(registry->getName(unknownTypeId), "Unknown Instruments");
-    const auto checkMetadata = [&](babelwires::ShortId id) {
-        EXPECT_NE(id.getDiscriminator(), 0);
-        EXPECT_TRUE(ids.insert(id).second);
-        const auto metadata = registry->getDeserializedIdentifierData(id);
-        ASSERT_TRUE(metadata);
-        EXPECT_FALSE(std::get<1>(*metadata)->empty());
-        EXPECT_FALSE(std::get<2>(*metadata)->isZero());
-        EXPECT_TRUE(uuids.insert(*std::get<2>(*metadata)).second);
-    };
 
-    for (const auto id : master->getValueSet()) {
-        EXPECT_TRUE(abbreviations.insert(id.toString()).second) << id;
-        checkMetadata(id);
+    // Release the registry read lock before the static lookup accesses it.
+    {
+        const auto registry = babelwires::IdentifierRegistry::read();
+        EXPECT_EQ(registry->getName(unknownTypeId), "Unknown Instruments");
+        for (const auto id : builtIn->getValueSet()) {
+            EXPECT_TRUE(abbreviations.insert(id.toString()).second) << id;
+            EXPECT_NE(id.getDiscriminator(), 0);
+            const auto metadata = registry->getDeserializedIdentifierData(id);
+            ASSERT_TRUE(metadata);
+            EXPECT_FALSE(std::get<1>(*metadata)->empty());
+            EXPECT_FALSE(std::get<2>(*metadata)->isZero());
+            EXPECT_TRUE(uuids.insert(*std::get<2>(*metadata)).second);
+        }
     }
+
     for (unsigned int index = 0; index < 16; ++index) {
-        const auto id = unknown->getIdentifierFromIndex(index);
-        EXPECT_FALSE(master->isAValue(id));
-        EXPECT_EQ(registry->getName(id), "Unknown instrument " + std::to_string(index + 1));
-        checkMetadata(id);
+        const auto id = bw_music::UnknownInstruments::getUnknownInstrument(index);
+        const auto number = std::to_string(index + 1);
+        EXPECT_EQ(id.toString(), std::string("Unk") + (index < 9 ? "0" : "") + number);
+        EXPECT_EQ(babelwires::IdentifierRegistry::read()->getName(id), "Unknown instrument " + number);
     }
-    EXPECT_EQ(unknown->getValueFromIdentifier(unknown->getIdentifierFromIndex(0)),
-              bw_music::UnknownInstruments::Value::Unk01);
-    EXPECT_EQ(unknown->getValueFromIdentifier(unknown->getIdentifierFromIndex(15)),
-              bw_music::UnknownInstruments::Value::Unk16);
 }

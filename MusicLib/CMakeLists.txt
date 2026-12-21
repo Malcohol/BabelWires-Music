@@ -51,7 +51,6 @@ SET( MUSICLIB_SRCS
 	Types/Track/trackTypeConstructor.cpp
 	chord.cpp
 	Instruments/builtInInstruments.cpp
-	Instruments/unknownInstruments.cpp
 	Percussion/percussionTypeTag.cpp
 	Percussion/builtInPercussionInstruments.cpp
 	Percussion/percussionSetWithPitchMap.cpp
