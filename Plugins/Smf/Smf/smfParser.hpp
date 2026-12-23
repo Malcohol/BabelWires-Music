@@ -66,20 +66,22 @@ namespace smf {
         SmfSequence::Instance getSmfSequence();
         MidiMetadata::Instance getMidiMetadata();
 
-        void setGMSpec(GMSpecType::Value spec);
+        void setGMSpec(GMSpecType::Value spec, bw_music::ModelDuration absoluteTime);
         void setBankMSB(unsigned int channelNumber, babelwires::Byte msbValue);
         void setBankLSB(unsigned int channelNumber, babelwires::Byte lsbValue);
         void setProgram(unsigned int channelNumber, babelwires::Byte value);
         // Note: blockNumber is not the same as channel number.
         void setGsPartMode(unsigned int blockNumber, babelwires::Byte value);
         void onChangeProgram(unsigned int channelNumber);
+        void addInstrumentEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+                                bw_music::TrackEvent&& event);
 
         /// This can fail if the tempo is 0.
         babelwires::Result readTempoEvent(int trackIndex, bw_music::ModelDuration absoluteTime,
                                           std::uint32_t tempoValue);
 
         /// Interpret a SysEx message for GM/GS/XG detection.
-        void interpretSysExForGMSpec(std::span<const std::uint8_t> data);
+        void interpretSysExForGMSpec(std::span<const std::uint8_t> data, bw_music::ModelDuration absoluteTime);
 
         /// Convert raw MIDI ticks to a ModelDuration using this file's division.
         bw_music::ModelDuration ticksToDuration(std::uint64_t ticks) const;
@@ -191,7 +193,12 @@ namespace smf {
 
         /// Information about the state of each MIDI channel.
         struct ChannelState {
-            StandardPercussionSets::ChannelSetupInfo m_channelSetupInfo;
+            std::optional<babelwires::Byte> m_pendingBankMSB;
+            std::optional<babelwires::Byte> m_pendingBankLSB;
+            std::optional<babelwires::Byte> m_activeBankMSB;
+            std::optional<babelwires::Byte> m_activeBankLSB;
+            babelwires::Byte m_program = 0;
+            babelwires::Byte m_gsPartMode = 0;
             // This is non-null when the pitches in the data should be interpreted as percussion events
             // from the given kit.
             const bw_music::PercussionSetWithPitchMap* m_kitIfPercussion = nullptr;
@@ -200,6 +207,7 @@ namespace smf {
             bw_music::ModelDuration m_timeOfLastInstrumentEvent = 0;
             bw_music::ModelDuration m_instrumentTrackDuration = 0;
             bool m_hasInstrumentEvents = false;
+            std::optional<babelwires::ShortId> m_lastMelodicSelection;
 
             // Cached MSB/LSB values for the 14-bit controllers.
             struct ControllerState {

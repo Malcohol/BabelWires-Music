@@ -10,8 +10,11 @@
 #include <Smf/Parsing/smfByteParser.hpp>
 #include <Smf/Percussion/gm2StandardPercussionSet.hpp>
 #include <Smf/Percussion/gmPercussionSet.hpp>
+#include <Smf/midiInstrumentMapping.hpp>
 #include <Smf/smfCommon.hpp>
+#include <Smf/unknownMidiInstrumentEvent.hpp>
 
+#include <MusicLib/Instruments/builtInInstruments.hpp>
 #include <MusicLib/Percussion/builtInPercussionInstruments.hpp>
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
@@ -20,6 +23,7 @@
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
@@ -92,6 +96,7 @@ babelwires::Result smf::SmfConsumer::onSequenceStart(std::uint16_t numTracks, st
     m_numTracks = numTracks;
     m_division = division;
     m_format = format;
+    getMidiMetadata().getSpec().set(GMSpecType::Value::NONE);
     if (m_format == 1) {
         getSmfSequence().selectTag("SMF1");
     }
@@ -122,25 +127,45 @@ babelwires::Result smf::SmfConsumer::readTempoEvent(int trackIndex, bw_music::Mo
     return {};
 }
 
-void smf::SmfConsumer::setGMSpec(GMSpecType::Value gmSpec) {
-    for (int i = 0; i < 16; ++i) {
-        m_channelState[i].m_kitIfPercussion = m_standardPercussionSets.getDefaultPercussionSet(gmSpec, i);
+void smf::SmfConsumer::setGMSpec(GMSpecType::Value gmSpec, bw_music::ModelDuration absoluteTime) {
+    const auto defaultInstrument =
+        bw_music::BuiltInInstruments::getIdentifierFromValue(bw_music::BuiltInInstruments::Value::AcGrPi);
+    for (unsigned int i = 0; i < MAX_CHANNELS; ++i) {
+        ChannelState& channel = m_channelState[i];
+        const bool defaultPercussion = i == 9;
+        const babelwires::Byte bankMSB =
+            (gmSpec == GMSpecType::Value::GM2) ? (defaultPercussion ? 120 : 121) :
+            ((gmSpec == GMSpecType::Value::XG) && defaultPercussion) ? 127 : 0;
+        channel.m_pendingBankMSB = channel.m_activeBankMSB = bankMSB;
+        channel.m_pendingBankLSB = channel.m_activeBankLSB = 0;
+        channel.m_program = 0;
+        channel.m_gsPartMode = ((gmSpec == GMSpecType::Value::GS) && defaultPercussion) ? 1 : 0;
+        channel.m_kitIfPercussion = m_standardPercussionSets.getDefaultPercussionSet(gmSpec, i);
+
+        if (channel.m_lastMelodicSelection) {
+            channel.m_instrumentTrackDuration = std::max(channel.m_instrumentTrackDuration, absoluteTime);
+            if (!channel.m_kitIfPercussion && (*channel.m_lastMelodicSelection != defaultInstrument)) {
+                addInstrumentEvent(i, absoluteTime, bw_music::SelectInstrumentEvent(0, defaultInstrument));
+                channel.m_lastMelodicSelection = defaultInstrument;
+            }
+        }
     }
     getMidiMetadata().getSpec().set(gmSpec);
 }
 
 void smf::SmfConsumer::setBankMSB(unsigned int channelNumber, const babelwires::Byte msbValue) {
-    m_channelState[channelNumber].m_channelSetupInfo.m_bankMSB = msbValue;
-    onChangeProgram(channelNumber);
+    m_channelState[channelNumber].m_pendingBankMSB = msbValue;
 }
 
 void smf::SmfConsumer::setBankLSB(unsigned int channelNumber, const babelwires::Byte lsbValue) {
-    m_channelState[channelNumber].m_channelSetupInfo.m_bankLSB = lsbValue;
-    onChangeProgram(channelNumber);
+    m_channelState[channelNumber].m_pendingBankLSB = lsbValue;
 }
 
 void smf::SmfConsumer::setProgram(unsigned int channelNumber, const babelwires::Byte value) {
-    m_channelState[channelNumber].m_channelSetupInfo.m_program = value;
+    ChannelState& channel = m_channelState[channelNumber];
+    channel.m_activeBankMSB = channel.m_pendingBankMSB;
+    channel.m_activeBankLSB = channel.m_pendingBankLSB;
+    channel.m_program = value;
     onChangeProgram(channelNumber);
 }
 
@@ -148,19 +173,38 @@ void smf::SmfConsumer::setGsPartMode(unsigned int blockNumber, babelwires::Byte 
     // For now, assume the midi channels for each part are unchanged.
     // I'm indexing midi channels from 0.
     const unsigned int channelNumber = s_gsBlockToPartMapping[blockNumber] - 1;
-    m_channelState[channelNumber].m_channelSetupInfo.m_gsPartMode = value;
+    m_channelState[channelNumber].m_gsPartMode = value;
     onChangeProgram(channelNumber);
 }
 
-// Right now, just trying to determine which percussionSet is in use if any.
 void smf::SmfConsumer::onChangeProgram(unsigned int channelNumber) {
-    ChannelState& channelSetup = m_channelState[channelNumber];
+    ChannelState& channel = m_channelState[channelNumber];
     const GMSpecType::Value gmSpec = getMidiMetadata().getSpec().get();
-    channelSetup.m_kitIfPercussion =
-        m_standardPercussionSets.getPercussionSetFromChannelSetupInfo(gmSpec, channelSetup.m_channelSetupInfo);
+    if (gmSpec == GMSpecType::Value::GM) {
+        channel.m_kitIfPercussion = m_standardPercussionSets.getDefaultPercussionSet(gmSpec, channelNumber);
+    } else if (gmSpec == GMSpecType::Value::NONE) {
+        channel.m_kitIfPercussion = nullptr;
+    } else {
+        assert(channel.m_activeBankMSB && channel.m_activeBankLSB);
+        const StandardPercussionSets::ChannelSetupInfo setup{
+            *channel.m_activeBankMSB, *channel.m_activeBankLSB, channel.m_program, channel.m_gsPartMode};
+        channel.m_kitIfPercussion = m_standardPercussionSets.getPercussionSetFromChannelSetupInfo(gmSpec, setup);
+    }
 }
 
-void smf::SmfConsumer::interpretSysExForGMSpec(std::span<const std::uint8_t> data) {
+void smf::SmfConsumer::addInstrumentEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+                                           bw_music::TrackEvent&& event) {
+    ChannelState& channel = m_channelState[channelNumber];
+    assert(absoluteTime >= channel.m_timeOfLastInstrumentEvent);
+    event.setTimeSinceLastEvent(absoluteTime - channel.m_timeOfLastInstrumentEvent);
+    channel.m_instrumentTrack.addEvent(std::move(event));
+    channel.m_timeOfLastInstrumentEvent = absoluteTime;
+    channel.m_instrumentTrackDuration = std::max(channel.m_instrumentTrackDuration, absoluteTime);
+    channel.m_hasInstrumentEvents = true;
+}
+
+void smf::SmfConsumer::interpretSysExForGMSpec(std::span<const std::uint8_t> data,
+                                               bw_music::ModelDuration absoluteTime) {
     if (data.empty()) {
         return;
     }
@@ -176,14 +220,14 @@ void smf::SmfConsumer::interpretSysExForGMSpec(std::span<const std::uint8_t> dat
             // General MIDI message
             if (subId2 == 0x01) {
                 // General MIDI On
-                setGMSpec(GMSpecType::Value::GM);
+                setGMSpec(GMSpecType::Value::GM, absoluteTime);
                 babelwires::logDebug() << "General MIDI On";
             } else if (subId2 == 0x02) {
                 // General MIDI Off
                 babelwires::logDebug() << "General MIDI Off";
             } else if (subId2 == 0x03) {
                 // General MIDI 2 On
-                setGMSpec(GMSpecType::Value::GM2);
+                setGMSpec(GMSpecType::Value::GM2, absoluteTime);
                 babelwires::logDebug() << "General MIDI 2 On";
             } else {
                 babelwires::logDebug() << "Ignoring unrecognized General MIDI SysEx message";
@@ -225,7 +269,7 @@ void smf::SmfConsumer::interpretSysExForGMSpec(std::span<const std::uint8_t> dat
             return true;
         };
         if (matches({0x41, -1, 0x42, 0x12, 0x40, 0x00, 0x7F, 0x00, 0x41, 0xF7})) {
-            setGMSpec(GMSpecType::Value::GS);
+            setGMSpec(GMSpecType::Value::GS, absoluteTime);
             babelwires::logDebug() << "Roland GS Reset";
             return;
         }
@@ -245,7 +289,7 @@ void smf::SmfConsumer::interpretSysExForGMSpec(std::span<const std::uint8_t> dat
         // Yamaha SysEx
         if (data.size() == 8 && data[2] == 0x4C && data[3] == 0x00 && data[4] == 0x00 && data[5] == 0x7E &&
             data[6] == 0x00 && data[7] == 0xF7) {
-            setGMSpec(GMSpecType::Value::XG);
+            setGMSpec(GMSpecType::Value::XG, absoluteTime);
             babelwires::logDebug() << "Yamaha XG Reset";
             return;
         }
@@ -362,12 +406,7 @@ bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_mu
                                                bw_music::TrackEvent&& event) {
     recordChannelEvent(channelNumber, absoluteTime);
     if (event.tryAs<bw_music::InstrumentEvent>()) {
-        ChannelState& channel = m_owner.m_channelState[channelNumber];
-        assert(absoluteTime >= channel.m_timeOfLastInstrumentEvent);
-        event.setTimeSinceLastEvent(absoluteTime - channel.m_timeOfLastInstrumentEvent);
-        channel.m_instrumentTrack.addEvent(std::move(event));
-        channel.m_timeOfLastInstrumentEvent = absoluteTime;
-        channel.m_hasInstrumentEvents = true;
+        m_owner.addInstrumentEvent(channelNumber, absoluteTime, std::move(event));
     } else {
         ChannelContentsState* channel = getChannelContentsState(channelNumber);
         event.setTimeSinceLastEvent(absoluteTime - channel->m_timeOfLastEvent);
@@ -544,7 +583,41 @@ smf::SmfConsumer::TrackConsumer::onControlChange(TimeInfo timeInfo, std::uint8_t
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onProgramChange(TimeInfo timeInfo, std::uint8_t channel4, std::uint8_t program7) {
     m_owner.setProgram(channel4, program7);
-    return EventHandlingResult::AccumulateTime;
+    ChannelState& channel = m_owner.m_channelState[channel4];
+    if (channel.m_kitIfPercussion) {
+        return EventHandlingResult::AccumulateTime;
+    }
+
+    const auto spec = m_owner.getMidiMetadata().getSpec().get();
+    std::optional<babelwires::ShortId> instrument;
+    if (channel.m_activeBankMSB && channel.m_activeBankLSB) {
+        instrument = getInstrumentFromMidiAddress(spec, {*channel.m_activeBankMSB, *channel.m_activeBankLSB, program7});
+    }
+    if (instrument) {
+        addEvent<bw_music::SelectInstrumentEvent>(channel4, absoluteTime(timeInfo), *instrument);
+    } else {
+        auto warning = m_owner.m_userLogger.logWarning();
+        warning << "Unknown MIDI instrument on channel " << static_cast<unsigned int>(channel4)
+                << " (spec " << GMSpecType::getIdentifierFromValue(spec) << ", bank MSB ";
+        if (channel.m_activeBankMSB) {
+            warning << static_cast<unsigned int>(*channel.m_activeBankMSB);
+        } else {
+            warning << "unknown";
+        }
+        warning << ", bank LSB ";
+        if (channel.m_activeBankLSB) {
+            warning << static_cast<unsigned int>(*channel.m_activeBankLSB);
+        } else {
+            warning << "unknown";
+        }
+        warning << ", program " << static_cast<unsigned int>(program7) << ")";
+        UnknownMidiInstrumentEvent event(0, channel4, spec, program7, channel.m_activeBankMSB,
+                                         channel.m_activeBankLSB);
+        instrument = event.getInstrument();
+        addEvent(channel4, absoluteTime(timeInfo), std::move(event));
+    }
+    channel.m_lastMelodicSelection = *instrument;
+    return EventHandlingResult::ResetTime;
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
@@ -574,7 +647,7 @@ smf::SmfConsumer::TrackConsumer::onSequenceOrTrackName(TimeInfo timeInfo, std::s
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onSysExEvent(TimeInfo timeInfo, std::span<const std::uint8_t> data) {
-    m_owner.interpretSysExForGMSpec(data);
+    m_owner.interpretSysExForGMSpec(data, absoluteTime(timeInfo));
     return EventHandlingResult::AccumulateTime;
 }
 
