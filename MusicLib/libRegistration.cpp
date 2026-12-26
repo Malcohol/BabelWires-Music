@@ -10,6 +10,7 @@
 #include <MusicLib/Functions/fingeredChordsFunction.hpp>
 #include <MusicLib/Functions/monophonicSubtracksFunction.hpp>
 #include <MusicLib/Functions/percussionMapFunction.hpp>
+#include <MusicLib/Instruments/builtInInstruments.hpp>
 #include <MusicLib/Percussion/builtInPercussionInstruments.hpp>
 #include <MusicLib/Processors/accompanimentSequencerProcessor.hpp>
 #include <MusicLib/Processors/chordMapProcessor.hpp>
@@ -48,6 +49,13 @@ void bw_music::registerLib(babelwires::Context& context) {
     typeSystem.addType<PitchClass>();
     typeSystem.addType<PitchEnum>();
     typeSystem.addType<BuiltInPercussionInstruments>();
+    typeSystem.addType<BuiltInInstruments>();
+    const auto& builtInInstruments = typeSystem.getRegisteredType<BuiltInInstruments>();
+    typeSystem.addType<GmInstruments>(*builtInInstruments);
+    typeSystem.addType<Gm2Instruments>(*builtInInstruments);
+    typeSystem.addType<GsInstruments>(*builtInInstruments);
+    typeSystem.addType<XgInstruments>(*builtInInstruments);
+    typeSystem.addType<UnknownInstruments>(*builtInInstruments);
     typeSystem.addType<Duration>();
     typeSystem.addType<Tempo>();
     typeSystem.addType<ChordTypeSet>(typeSystem);

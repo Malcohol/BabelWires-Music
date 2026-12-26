@@ -1,5 +1,34 @@
 #include <gtest/gtest.h>
 
+#include <Smf/Parsing/smfByteParser.hpp>
+#include <Smf/Percussion/gm2AnalogPercussionSet.hpp>
+#include <Smf/Percussion/gm2BrushPercussionSet.hpp>
+#include <Smf/Percussion/gm2ElectronicPercussionSet.hpp>
+#include <Smf/Percussion/gm2JazzPercussionSet.hpp>
+#include <Smf/Percussion/gm2OrchestraPercussionSet.hpp>
+#include <Smf/Percussion/gm2PowerPercussionSet.hpp>
+#include <Smf/Percussion/gm2RoomPercussionSet.hpp>
+#include <Smf/Percussion/gm2SFXPercussionSet.hpp>
+#include <Smf/Percussion/gm2StandardPercussionSet.hpp>
+#include <Smf/Percussion/gs808909PercussionSet.hpp>
+#include <Smf/Percussion/gsBrushPercussionSet.hpp>
+#include <Smf/Percussion/gsElectronicPercussionSet.hpp>
+#include <Smf/Percussion/gsJazzPercussionSet.hpp>
+#include <Smf/Percussion/gsOrchestraPercussionSet.hpp>
+#include <Smf/Percussion/gsPowerPercussionSet.hpp>
+#include <Smf/Percussion/gsRoomPercussionSet.hpp>
+#include <Smf/Percussion/gsSFXPercussionSet.hpp>
+#include <Smf/Percussion/gsStandard1PercussionSet.hpp>
+#include <Smf/Percussion/xgAnalogPercussionSet.hpp>
+#include <Smf/Percussion/xgBrushPercussionSet.hpp>
+#include <Smf/Percussion/xgClassicPercussionSet.hpp>
+#include <Smf/Percussion/xgElectroPercussionSet.hpp>
+#include <Smf/Percussion/xgJazzPercussionSet.hpp>
+#include <Smf/Percussion/xgRockPercussionSet.hpp>
+#include <Smf/Percussion/xgRoomPercussionSet.hpp>
+#include <Smf/Percussion/xgSFX1PercussionSet.hpp>
+#include <Smf/Percussion/xgSFX2PercussionSet.hpp>
+#include <Smf/Percussion/xgStandard1PercussionSet.hpp>
 #include <Smf/gmSpec.hpp>
 #include <Smf/libRegistration.hpp>
 #include <Smf/smfParser.hpp>
@@ -26,6 +55,29 @@
 #include <sstream>
 
 namespace {
+    class ProgramRecorder : public smf::SmfEventConsumer {
+        class TrackConsumer : public smf::SmfTrackEventConsumer {
+          public:
+            explicit TrackConsumer(ProgramRecorder& owner) : m_owner(owner) {}
+
+            babelwires::ResultT<EventHandlingResult> onProgramChange(TimeInfo, std::uint8_t channel,
+                                                                     std::uint8_t program) override {
+                m_owner.m_programs.emplace_back(channel, program);
+                return EventHandlingResult::AccumulateTime;
+            }
+
+          private:
+            ProgramRecorder& m_owner;
+        };
+
+      public:
+        std::unique_ptr<smf::SmfTrackEventConsumer> onTrack(std::uint16_t) override {
+            return std::make_unique<TrackConsumer>(*this);
+        }
+
+        std::vector<std::pair<std::uint8_t, std::uint8_t>> m_programs;
+    };
+
     struct PercussionTestData {
         smf::GMSpecType::Value m_specificationId;
         babelwires::ShortId m_instrumentId0;
@@ -33,6 +85,111 @@ namespace {
         babelwires::ShortId m_instrumentId2;
     };
 } // namespace
+
+TEST(SmfPercussionTest, percussionKitAddressesUseZeroBasedPrograms) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    smf::StandardPercussionSets sets(env.m_projectContext);
+    using Spec = smf::GMSpecType::Value;
+    struct Case {
+        Spec m_spec;
+        const bw_music::PercussionSetWithPitchMap* m_set;
+        babelwires::Byte m_bank;
+        babelwires::Byte m_program;
+    };
+    const auto& types = env.m_typeSystem;
+    const Case cases[]{
+        {Spec::GM2, types.getRegisteredType<smf::GM2StandardPercussionSet>().get(), 120, 0},
+        {Spec::GM2, types.getRegisteredType<smf::GM2RoomPercussionSet>().get(), 120, 8},
+        {Spec::GM2, types.getRegisteredType<smf::GM2PowerPercussionSet>().get(), 120, 16},
+        {Spec::GM2, types.getRegisteredType<smf::GM2ElectronicPercussionSet>().get(), 120, 24},
+        {Spec::GM2, types.getRegisteredType<smf::GM2AnalogPercussionSet>().get(), 120, 25},
+        {Spec::GM2, types.getRegisteredType<smf::GM2JazzPercussionSet>().get(), 120, 32},
+        {Spec::GM2, types.getRegisteredType<smf::GM2BrushPercussionSet>().get(), 120, 40},
+        {Spec::GM2, types.getRegisteredType<smf::GM2OrchestraPercussionSet>().get(), 120, 48},
+        {Spec::GM2, types.getRegisteredType<smf::GM2SFXPercussionSet>().get(), 120, 56},
+        {Spec::GS, types.getRegisteredType<smf::GsStandard1PercussionSet>().get(), 2, 0},
+        {Spec::GS, types.getRegisteredType<smf::GsRoomPercussionSet>().get(), 2, 8},
+        {Spec::GS, types.getRegisteredType<smf::GsPowerPercussionSet>().get(), 2, 16},
+        {Spec::GS, types.getRegisteredType<smf::GsElectronicPercussionSet>().get(), 2, 24},
+        {Spec::GS, types.getRegisteredType<smf::Gs808909PercussionSet>().get(), 2, 25},
+        {Spec::GS, types.getRegisteredType<smf::GsJazzPercussionSet>().get(), 2, 32},
+        {Spec::GS, types.getRegisteredType<smf::GsBrushPercussionSet>().get(), 2, 40},
+        {Spec::GS, types.getRegisteredType<smf::GsOrchestraPercussionSet>().get(), 2, 48},
+        {Spec::GS, types.getRegisteredType<smf::GsSFXPercussionSet>().get(), 2, 56},
+        {Spec::XG, types.getRegisteredType<smf::XgStandard1PercussionSet>().get(), 127, 0},
+        {Spec::XG, types.getRegisteredType<smf::XgRoomPercussionSet>().get(), 127, 8},
+        {Spec::XG, types.getRegisteredType<smf::XgRockPercussionSet>().get(), 127, 16},
+        {Spec::XG, types.getRegisteredType<smf::XgElectroPercussionSet>().get(), 127, 24},
+        {Spec::XG, types.getRegisteredType<smf::XgAnalogPercussionSet>().get(), 127, 25},
+        {Spec::XG, types.getRegisteredType<smf::XgJazzPercussionSet>().get(), 127, 32},
+        {Spec::XG, types.getRegisteredType<smf::XgBrushPercussionSet>().get(), 127, 40},
+        {Spec::XG, types.getRegisteredType<smf::XgClassicPercussionSet>().get(), 127, 48},
+        {Spec::XG, types.getRegisteredType<smf::XgSFX1PercussionSet>().get(), 126, 0},
+        {Spec::XG, types.getRegisteredType<smf::XgSFX2PercussionSet>().get(), 126, 1},
+    };
+    for (const auto& test : cases) {
+        SCOPED_TRACE(static_cast<int>(test.m_program));
+        ASSERT_NE(test.m_set, nullptr);
+        const auto setup = sets.getChannelSetupInfoFromPercussionSet(test.m_set, 9);
+        ASSERT_TRUE(setup);
+        EXPECT_EQ(setup->m_bankMSB, test.m_bank);
+        EXPECT_EQ(setup->m_bankLSB, 0);
+        EXPECT_EQ(setup->m_program, test.m_program);
+        EXPECT_EQ(sets.getPercussionSetFromChannelSetupInfo(test.m_spec, *setup), test.m_set);
+    }
+    const auto* gsElectronic = types.getRegisteredType<smf::GsElectronicPercussionSet>().get();
+    EXPECT_EQ(sets.getPercussionSetFromChannelSetupInfo(Spec::GS, {0, 0, 26, 1}), gsElectronic);
+}
+
+TEST(SmfPercussionTest, writesRawPercussionProgramBytes) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    using Spec = smf::GMSpecType::Value;
+    struct Case {
+        Spec m_spec;
+        std::array<babelwires::ShortId, 3> m_instruments;
+        std::uint8_t m_program;
+    };
+    const Case cases[]{
+        {Spec::GM2, {"GFret", "Bubble", "Dog"}, 56},
+        {Spec::GM2, {"AcBass", "RLwTm2", "RHiTm1"}, 8},
+        {Spec::GS, {"SnrRll", "ELwTm2", "RevCym"}, 24},
+        {Spec::GS, {"Bs909", "ELwTm2", "Bs808"}, 25},
+        {Spec::XG, {"PckScr", "Thnder", "XgMaou"}, 0},
+        {Spec::XG, {"DoorCr", "Aplaus", "XgCstr"}, 1},
+    };
+    for (const auto& test : cases) {
+        SCOPED_TRACE(static_cast<int>(test.m_program));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot valueTreeNode(env.m_projectContext.get<babelwires::TypeSystem>(),
+                babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_projectContext.get<babelwires::TypeSystem>()));
+            valueTreeNode.setToDefault();
+            smf::SmfSequence::Instance sequence{valueTreeNode.getChild(0)->as<babelwires::ValueTreeNode>()};
+            sequence.getMeta().getSpec().set(test.m_spec);
+            bw_music::TrackBuilder builder;
+            for (const auto instrument : test.m_instruments) {
+                builder.addEvent(bw_music::PercussionOnEvent(0, instrument));
+                builder.addEvent(bw_music::PercussionOffEvent(babelwires::Rational(1, 4), instrument));
+            }
+            sequence.getTrcks0().activateAndGetTrack(9).set(builder.finishAndGetTrack());
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeNode, output);
+            ASSERT_TRUE(output);
+            bytes = output.str();
+        }
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        ProgramRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        ASSERT_EQ(recorder.m_programs.size(), 1);
+        EXPECT_EQ(recorder.m_programs.front().first, 9);
+        EXPECT_EQ(recorder.m_programs.front().second, test.m_program);
+    }
+}
 
 class SmfStandardPercussionTest : public testing::TestWithParam<PercussionTestData> {};
 

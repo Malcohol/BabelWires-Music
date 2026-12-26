@@ -23,6 +23,7 @@ namespace babelwires {
 }
 
 namespace bw_music {
+    class SelectInstrumentEvent;
     class Track;
     class TrackEvent;
 } // namespace bw_music
@@ -47,9 +48,13 @@ namespace smf {
         void writeModelDuration(const bw_music::ModelDuration& time, const bw_music::ModelDuration& previousTime);
 
         /// Classify whether an event can be written on its channel.
-        enum class WriteTrackEventResult { Written, WrongCategory, NotInPercussionSet };
+        enum class WriteTrackEventResult { Written, WrongCategory, NotInPercussionSet, Warned };
         WriteTrackEventResult writeTrackEvent(int channelNumber, bw_music::ModelDuration eventTime,
                                              bw_music::ModelDuration previousEventTime, const bw_music::TrackEvent& e);
+
+        WriteTrackEventResult writeInstrumentSelection(int channelNumber, bw_music::ModelDuration eventTime,
+                                                      bw_music::ModelDuration previousEventTime,
+                                                      const bw_music::SelectInstrumentEvent& selection);
 
         bool writeGlobalTrackEvent(bw_music::ModelDuration timeSinceLastEvent, const bw_music::TrackEvent& e);
 
@@ -75,9 +80,12 @@ namespace smf {
         /// largest number of the events.
         void setUpPercussionKit(const std::unordered_set<babelwires::ShortId>& instrumentsInUse, int channelNumber);
 
-        void setUpPercussionSets(const OutputTracks& tracks);
+        void setUpChannels(const OutputTracks& tracks);
 
         template <std::size_t N> void writeMessage(const std::array<std::uint8_t, N>& message);
+
+        /// Write a GS rhythm-part mode message after its delta time.
+        void writeGsPartMode(int channelNumber, babelwires::Byte mode);
 
         /// Assumes timeSinceLastEvent has already been written
         void write14bitControllerEventContents(int channelNumber, babelwires::Byte controllerMsb, babelwires::Byte controllerLsb, std::uint32_t value);
@@ -95,14 +103,16 @@ namespace smf {
 
         StandardPercussionSets m_standardPercussionSets;
 
-        /// Currently just used to determine which tracks are percussion tracks.
         struct ChannelSetup {
-            // This is non-null when the pitches in the data should be interpreted as percussion events from the given
-            // kit.
+            /// This is non-null when the pitches in the data should be interpreted as percussion events from the given
+            /// kit.
             const bw_music::PercussionSetWithPitchMap* m_kitIfPercussion = nullptr;
-            // Has channel set-up information been written for this channel yet?
-            // (Since more than one track can correspond to a channel, we only want to write this for the first track
-            // for each channel.)
+            /// This channel has some events which use banks, so always send GM bank select messages to avoid re-using
+            /// banks from earlier events.
+            bool m_requiresGmBankSelects = false;
+            /// Has channel set-up information been written for this channel yet?
+            /// (Since more than one track can correspond to a channel, we only want to write this for the first track
+            /// for each channel.)
             bool m_setupWritten = false;
         };
 
