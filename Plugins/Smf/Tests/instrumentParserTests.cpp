@@ -16,6 +16,7 @@
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 
 #include <array>
+#include <span>
 
 namespace {
     using Consumer = smf::SmfTrackEventConsumer;
@@ -30,6 +31,37 @@ namespace {
     const std::array<std::uint8_t, 5> gm2Reset{0x7e, 0x7f, 0x09, 0x03, 0xf7};
     const std::array<std::uint8_t, 10> gsReset{0x41, 0x10, 0x42, 0x12, 0x40, 0, 0x7f, 0, 0x41, 0xf7};
     const std::array<std::uint8_t, 8> xgReset{0x43, 0x10, 0x4c, 0, 0, 0x7e, 0, 0xf7};
+
+    struct ExpectedOnset {
+        std::uint64_t m_ticks;
+        bool m_percussion;
+    };
+
+    void expectChannelOnsets(const bw_music::Track& track, std::span<const ExpectedOnset> expected) {
+        EXPECT_EQ(track.getNumEvents(), expected.size() * 2);
+        bw_music::ModelDuration time = 0;
+        std::size_t index = 0;
+        for (const auto& event : track) {
+            time += event.getTimeSinceLastEvent();
+            const auto* note = event.tryAs<bw_music::NoteOnEvent>();
+            const auto* percussion = event.tryAs<bw_music::PercussionOnEvent>();
+            if (!note && !percussion) {
+                continue;
+            }
+            ASSERT_LT(index, expected.size());
+            SCOPED_TRACE(index);
+            EXPECT_EQ(time, babelwires::Rational(expected[index].m_ticks, 384));
+            if (expected[index].m_percussion) {
+                ASSERT_NE(percussion, nullptr);
+                EXPECT_EQ(percussion->getInstrument(), "Bass1");
+            } else {
+                ASSERT_NE(note, nullptr);
+                EXPECT_EQ(note->getPitch(), 36);
+            }
+            ++index;
+        }
+        EXPECT_EQ(index, expected.size());
+    }
 } // namespace
 
 TEST(SmfInstrumentParserTest, unmarkedProgramsRetainUnknownBanksAndResetWithoutReinterpretingNotes) {
@@ -40,18 +72,18 @@ TEST(SmfInstrumentParserTest, unmarkedProgramsRetainUnknownBanksAndResetWithoutR
     ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
     auto track = consumer.onTrack(0);
 
-    ASSERT_TRUE(track->onProgramChange(at(0), 0, 0));
-    ASSERT_TRUE(track->onProgramChange(at(0), 1, 127));
+    ASSERT_TRUE(track->onProgramChange(at(0), 0, 0));   // Unknown selection with no known bank.
+    ASSERT_TRUE(track->onProgramChange(at(0), 1, 127)); // Another channel's unknown selection.
     ASSERT_TRUE(track->onNoteOn(at(4), 9, 60, 100));
     ASSERT_TRUE(track->onControlChange(at(8), 0, 0, 5));
     ASSERT_TRUE(track->onNoteOff(at(12), 9, 60, 0));
-    ASSERT_TRUE(track->onProgramChange(at(16), 0, 127));
+    ASSERT_TRUE(track->onProgramChange(at(16), 0, 127)); // Unknown selection with bank MSB 5.
     ASSERT_TRUE(track->onControlChange(at(24), 0, 32, 7));
-    ASSERT_TRUE(track->onProgramChange(at(32), 0, 127));
+    ASSERT_TRUE(track->onProgramChange(at(32), 0, 127)); // Unknown selection with bank 5/7.
     ASSERT_TRUE(track->onSysExEvent(at(40), gmReset));
     ASSERT_TRUE(track->onNoteOn(at(42), 9, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(44), 9, 36, 0));
-    ASSERT_TRUE(track->onProgramChange(at(48), 0, 0));
+    ASSERT_TRUE(track->onProgramChange(at(48), 0, 0)); // Select Acoustic Grand Piano after the GM reset.
     ASSERT_TRUE(track->onEndOfTrack(at(64)));
     track.reset();
     ASSERT_TRUE(consumer.finalize());
@@ -136,33 +168,33 @@ TEST(SmfInstrumentParserTest, pendingBanksCommitOnlyOnProgramChanges) {
     auto track = consumer.onTrack(0);
 
     ASSERT_TRUE(track->onSysExEvent(at(0), gm2Reset));
-    ASSERT_TRUE(track->onProgramChange(at(0), 0, 0));
+    ASSERT_TRUE(track->onProgramChange(at(0), 0, 0)); // Select Acoustic Grand Piano.
     ASSERT_TRUE(track->onNoteOn(at(1), 9, 36, 100));
-    ASSERT_TRUE(track->onProgramChange(at(2), 2, 0));
+    ASSERT_TRUE(track->onProgramChange(at(2), 2, 0)); // Select piano on a program-only channel.
     ASSERT_TRUE(track->onNoteOff(at(3), 9, 36, 0));
     ASSERT_TRUE(track->onControlChange(at(4), 0, 32, 1));
     ASSERT_TRUE(track->onControlChange(at(5), 9, 0, 121));
     ASSERT_TRUE(track->onNoteOn(at(6), 9, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(7), 9, 36, 0));
     ASSERT_TRUE(track->onNoteOn(at(8), 0, 60, 100));
-    ASSERT_TRUE(track->onProgramChange(at(10), 9, 0));
+    ASSERT_TRUE(track->onProgramChange(at(10), 9, 0)); // Commit bank 121 and switch to melodic piano.
     ASSERT_TRUE(track->onNoteOn(at(11), 9, 60, 100));
     ASSERT_TRUE(track->onNoteOff(at(12), 0, 60, 0));
     ASSERT_TRUE(track->onNoteOff(at(13), 9, 60, 0));
     ASSERT_TRUE(track->onControlChange(at(15), 9, 0, 120));
-    ASSERT_TRUE(track->onProgramChange(at(16), 0, 0));
+    ASSERT_TRUE(track->onProgramChange(at(16), 0, 0)); // Commit bank 121/1 and select wide piano.
     ASSERT_TRUE(track->onNoteOn(at(17), 9, 62, 100));
     ASSERT_TRUE(track->onNoteOff(at(19), 9, 62, 0));
     ASSERT_TRUE(track->onControlChange(at(20), 0, 32, 127));
-    ASSERT_TRUE(track->onProgramChange(at(21), 9, 0));
+    ASSERT_TRUE(track->onProgramChange(at(21), 9, 0)); // Commit bank 120 and switch back to percussion.
     ASSERT_TRUE(track->onNoteOn(at(22), 9, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(23), 9, 36, 0));
-    ASSERT_TRUE(track->onProgramChange(at(24), 0, 127));
+    ASSERT_TRUE(track->onProgramChange(at(24), 0, 127)); // Select an unmapped bank 121/127 address.
     ASSERT_TRUE(track->onControlChange(at(28), 0, 32, 0));
-    ASSERT_TRUE(track->onProgramChange(at(32), 0, 127));
+    ASSERT_TRUE(track->onProgramChange(at(32), 0, 127)); // Commit bank 121/0 and select Gunshot.
     ASSERT_TRUE(track->onControlChange(at(36), 0, 0, 120));
     ASSERT_TRUE(track->onSysExEvent(at(48), gm2Reset));
-    ASSERT_TRUE(track->onProgramChange(at(56), 0, 0));
+    ASSERT_TRUE(track->onProgramChange(at(56), 0, 0)); // Select piano in the reset bank.
     ASSERT_TRUE(track->onEndOfTrack(at(64)));
     track.reset();
     ASSERT_TRUE(consumer.finalize());
@@ -226,6 +258,110 @@ TEST(SmfInstrumentParserTest, pendingBanksCommitOnlyOnProgramChanges) {
     EXPECT_EQ(noteCount, 2);
 }
 
+TEST(SmfInstrumentParserTest, gm2ChannelElevenSwitchesBetweenMelodyAndPercussion) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    smf::SmfConsumer consumer(env.m_projectContext, env.m_log);
+    ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
+    auto track = consumer.onTrack(0);
+
+    ASSERT_TRUE(track->onSysExEvent(at(0), gm2Reset));
+    ASSERT_TRUE(track->onNoteOn(at(1), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(2), 10, 36, 0));
+    ASSERT_TRUE(track->onProgramChange(at(3), 10, 127)); // Select Gunshot in the default melodic bank.
+    ASSERT_TRUE(track->onControlChange(at(4), 10, 0, 120));
+    ASSERT_TRUE(track->onNoteOn(at(5), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(6), 10, 36, 0));
+    ASSERT_TRUE(track->onProgramChange(at(7), 10, 0)); // Commit bank 120 and switch to percussion.
+    ASSERT_TRUE(track->onNoteOn(at(8), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(9), 10, 36, 0));
+    ASSERT_TRUE(track->onControlChange(at(10), 10, 0, 121));
+    ASSERT_TRUE(track->onNoteOn(at(11), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(12), 10, 36, 0));
+    ASSERT_TRUE(track->onProgramChange(at(13), 10, 0)); // Commit bank 121 and switch back to piano.
+    ASSERT_TRUE(track->onNoteOn(at(14), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(15), 10, 36, 0));
+    ASSERT_TRUE(track->onEndOfTrack(at(16)));
+    track.reset();
+    ASSERT_TRUE(consumer.finalize());
+    auto result = consumer.getResult();
+    smf::SmfSequence::ConstInstance sequence{result->getChild(0)->as<babelwires::ValueTreeNode>()};
+
+    const auto channel = sequence.getTrcks0().tryGetTrack(10);
+    ASSERT_TRUE(channel);
+    const std::array<ExpectedOnset, 5> onsets{{
+        {1, false}, {5, false}, {8, true}, {11, true}, {14, false},
+    }};
+    expectChannelOnsets(channel->get(), onsets);
+    const auto state = sequence.getInstSt().tryGetTrack(10);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->get().getDuration(), babelwires::Rational(16, 384));
+    ASSERT_EQ(state->get().getNumEvents(), 2);
+    auto it = state->get().begin();
+    const auto* first = it->tryAs<bw_music::SelectInstrumentEvent>();
+    ASSERT_NE(first, nullptr);
+    EXPECT_EQ(first->getTimeSinceLastEvent(), babelwires::Rational(3, 384));
+    EXPECT_EQ(first->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::Gunsho));
+    ++it;
+    const auto* second = it->tryAs<bw_music::SelectInstrumentEvent>();
+    ASSERT_NE(second, nullptr);
+    EXPECT_EQ(second->getTimeSinceLastEvent(), babelwires::Rational(10, 384));
+    EXPECT_EQ(second->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi));
+}
+
+TEST(SmfInstrumentParserTest, gm2ResetRestoresChannelElevenFromPercussion) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    smf::SmfConsumer consumer(env.m_projectContext, env.m_log);
+    ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
+    auto track = consumer.onTrack(0);
+
+    ASSERT_TRUE(track->onSysExEvent(at(0), gm2Reset));
+    ASSERT_TRUE(track->onProgramChange(at(1), 10, 127)); // Select Gunshot in the default melodic bank.
+    ASSERT_TRUE(track->onControlChange(at(2), 10, 0, 120));
+    ASSERT_TRUE(track->onProgramChange(at(3), 10, 0)); // Commit bank 120 and switch to percussion.
+    ASSERT_TRUE(track->onNoteOn(at(4), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(5), 10, 36, 0));
+    ASSERT_TRUE(track->onControlChange(at(6), 10, 32, 1));
+    ASSERT_TRUE(track->onSysExEvent(at(8), gm2Reset));
+    ASSERT_TRUE(track->onNoteOn(at(9), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(10), 10, 36, 0));
+    ASSERT_TRUE(track->onProgramChange(at(11), 10, 0)); // Select piano using the reset bank 121/0.
+    ASSERT_TRUE(track->onNoteOn(at(12), 10, 36, 100));
+    ASSERT_TRUE(track->onNoteOff(at(13), 10, 36, 0));
+    ASSERT_TRUE(track->onEndOfTrack(at(16)));
+    track.reset();
+    ASSERT_TRUE(consumer.finalize());
+    auto result = consumer.getResult();
+    smf::SmfSequence::ConstInstance sequence{result->getChild(0)->as<babelwires::ValueTreeNode>()};
+
+    const auto channel = sequence.getTrcks0().tryGetTrack(10);
+    ASSERT_TRUE(channel);
+    const std::array<ExpectedOnset, 3> onsets{{{4, true}, {9, false}, {12, false}}};
+    expectChannelOnsets(channel->get(), onsets);
+    const auto state = sequence.getInstSt().tryGetTrack(10);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->get().getDuration(), babelwires::Rational(16, 384));
+    ASSERT_EQ(state->get().getNumEvents(), 3);
+    auto it = state->get().begin();
+    const auto* first = it->tryAs<bw_music::SelectInstrumentEvent>();
+    ASSERT_NE(first, nullptr);
+    EXPECT_EQ(first->getTimeSinceLastEvent(), babelwires::Rational(1, 384));
+    EXPECT_EQ(first->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::Gunsho));
+    ++it;
+    const auto* reset = it->tryAs<bw_music::SelectInstrumentEvent>();
+    ASSERT_NE(reset, nullptr);
+    EXPECT_EQ(reset->getTimeSinceLastEvent(), babelwires::Rational(7, 384));
+    EXPECT_EQ(reset->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi));
+    ++it;
+    const auto* afterReset = it->tryAs<bw_music::SelectInstrumentEvent>();
+    ASSERT_NE(afterReset, nullptr);
+    EXPECT_EQ(afterReset->getTimeSinceLastEvent(), babelwires::Rational(3, 384));
+    EXPECT_EQ(afterReset->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi));
+}
+
 TEST(SmfInstrumentParserTest, resetsInitializeStandardDefaultsAndKeepChannelNinePercussionOnProgramChange) {
     testUtils::TestEnvironment env;
     bw_music::registerLib(env.m_projectContext);
@@ -241,8 +377,8 @@ TEST(SmfInstrumentParserTest, resetsInitializeStandardDefaultsAndKeepChannelNine
         ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
         auto track = consumer.onTrack(0);
         ASSERT_TRUE(track->onSysExEvent(at(0), test.m_reset));
-        ASSERT_TRUE(track->onProgramChange(at(1), 0, 127));
-        ASSERT_TRUE(track->onProgramChange(at(2), 9, 0));
+        ASSERT_TRUE(track->onProgramChange(at(1), 0, 127)); // Select Gunshot.
+        ASSERT_TRUE(track->onProgramChange(at(2), 9, 0));   // Keep the default percussion kit.
         ASSERT_TRUE(track->onNoteOn(at(3), 9, 36, 100));
         ASSERT_TRUE(track->onNoteOff(at(4), 9, 36, 0));
         ASSERT_TRUE(track->onEndOfTrack(at(5)));
@@ -277,7 +413,7 @@ TEST(SmfInstrumentParserTest, gsRhythmModeUsesActiveProgramRatherThanPendingBank
     auto track = consumer.onTrack(0);
     const std::array<std::uint8_t, 10> rhythmOn{0x41, 0x10, 0x42, 0x12, 0x40, 0x11, 0x15, 2, 0x18, 0xf7};
     ASSERT_TRUE(track->onSysExEvent(at(0), gsReset));
-    ASSERT_TRUE(track->onProgramChange(at(1), 0, 8));
+    ASSERT_TRUE(track->onProgramChange(at(1), 0, 8)); // Select Celesta; program 8 selects the Room kit in rhythm mode.
     ASSERT_TRUE(track->onControlChange(at(2), 0, 0, 1));
     ASSERT_TRUE(track->onSysExEvent(at(3), rhythmOn));
     ASSERT_TRUE(track->onNoteOn(at(4), 0, 41, 100));
@@ -305,11 +441,11 @@ TEST(SmfInstrumentParserTest, sharedChannelResetAfterSourceTrackEndsAndEqualTime
     auto first = consumer.onTrack(1);
     auto second = consumer.onTrack(2);
     ASSERT_TRUE(conductor->onSysExEvent(at(0), gmReset));
-    ASSERT_TRUE(first->onProgramChange(at(10), 0, 1));
+    ASSERT_TRUE(first->onProgramChange(at(10), 0, 1)); // Select Bright Acoustic Piano, replaced at the same time.
     ASSERT_TRUE(second->onControlChange(at(10), 0, 0, 1));
-    ASSERT_TRUE(second->onProgramChange(at(10), 0, 127));
+    ASSERT_TRUE(second->onProgramChange(at(10), 0, 127)); // Unknown bank 1/0 selection wins the tie.
     ASSERT_TRUE(second->onControlChange(at(12), 0, 0, 0));
-    ASSERT_TRUE(second->onProgramChange(at(12), 0, 127));
+    ASSERT_TRUE(second->onProgramChange(at(12), 0, 127)); // Commit bank 0/0 and select Gunshot.
     ASSERT_TRUE(first->onEndOfTrack(at(20)));
     first.reset();
     ASSERT_TRUE(second->onEndOfTrack(at(30)));
