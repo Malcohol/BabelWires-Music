@@ -6,7 +6,9 @@
 #include <Smf/smfCommon.hpp>
 #include <Smf/smfParser.hpp>
 #include <Smf/smfWriter.hpp>
+#include <Smf/unknownMidiInstrumentEvent.hpp>
 
+#include <MusicLib/Instruments/builtInInstruments.hpp>
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
@@ -15,6 +17,7 @@
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/sustainEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
@@ -36,7 +39,9 @@
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <vector>
 
@@ -205,6 +210,17 @@ namespace {
         std::uint64_t m_ticks;
     };
 
+    struct RecordedMidiEvent {
+        enum class Kind { Control, Program, NoteOn, NoteOff, SysEx };
+        Kind m_kind;
+        std::uint16_t m_track;
+        std::uint64_t m_ticks;
+        std::uint8_t m_channel = 0;
+        std::uint8_t m_data1 = 0;
+        std::uint8_t m_data2 = 0;
+        std::vector<std::uint8_t> m_sysex;
+    };
+
     class SmfEventRecorder : public smf::SmfEventConsumer {
         class TrackConsumer : public smf::SmfTrackEventConsumer {
           public:
@@ -216,6 +232,37 @@ namespace {
                                                                      std::uint8_t controller,
                                                                      std::uint8_t value) override {
                 m_owner.m_controls.push_back({m_track, time.m_ticksSinceTrackStart, channel, controller, value});
+                m_owner.m_events.push_back({RecordedMidiEvent::Kind::Control, m_track, time.m_ticksSinceTrackStart,
+                                            channel, controller, value});
+                return EventHandlingResult::AccumulateTime;
+            }
+
+            babelwires::ResultT<EventHandlingResult> onProgramChange(TimeInfo time, std::uint8_t channel,
+                                                                     std::uint8_t program) override {
+                m_owner.m_events.push_back(
+                    {RecordedMidiEvent::Kind::Program, m_track, time.m_ticksSinceTrackStart, channel, program});
+                return EventHandlingResult::AccumulateTime;
+            }
+
+            babelwires::ResultT<EventHandlingResult> onNoteOn(TimeInfo time, std::uint8_t channel, std::uint8_t pitch,
+                                                              std::uint8_t velocity) override {
+                m_owner.m_events.push_back(
+                    {RecordedMidiEvent::Kind::NoteOn, m_track, time.m_ticksSinceTrackStart, channel, pitch, velocity});
+                return EventHandlingResult::AccumulateTime;
+            }
+
+            babelwires::ResultT<EventHandlingResult> onNoteOff(TimeInfo time, std::uint8_t channel, std::uint8_t pitch,
+                                                               std::uint8_t velocity) override {
+                m_owner.m_events.push_back(
+                    {RecordedMidiEvent::Kind::NoteOff, m_track, time.m_ticksSinceTrackStart, channel, pitch, velocity});
+                return EventHandlingResult::AccumulateTime;
+            }
+
+            babelwires::ResultT<EventHandlingResult> onSysExEvent(TimeInfo time,
+                                                                  std::span<const std::uint8_t> data) override {
+                RecordedMidiEvent event{RecordedMidiEvent::Kind::SysEx, m_track, time.m_ticksSinceTrackStart};
+                event.m_sysex.assign(data.begin(), data.end());
+                m_owner.m_events.push_back(std::move(event));
                 return EventHandlingResult::AccumulateTime;
             }
 
@@ -252,6 +299,7 @@ namespace {
         std::uint16_t m_division = 0;
         std::vector<RecordedControl> m_controls;
         std::vector<RecordedTempo> m_tempos;
+        std::vector<RecordedMidiEvent> m_events;
         std::vector<std::uint64_t> m_endTicks;
     };
 } // namespace
@@ -1253,4 +1301,612 @@ TEST(SmfSaveLoadTest, unsupportedEventsDoNotShiftInstrumentState) {
     ASSERT_TRUE(loadedState);
     ASSERT_EQ(loadedState->get().getNumEvents(), 1);
     EXPECT_EQ(loadedState->get().begin()->getTimeSinceLastEvent(), babelwires::Rational(1, 2));
+}
+
+TEST(SmfSaveLoadTest, writesMappedInstrumentSelectionsFromBothTrackKinds) {
+    using Spec = smf::GMSpecType::Value;
+    using Instrument = bw_music::BuiltInInstruments;
+    using Kind = RecordedMidiEvent::Kind;
+    struct Case {
+        Spec m_spec;
+        Instrument::Value m_instrument;
+        std::uint8_t m_bankMSB;
+        std::uint8_t m_bankLSB;
+        std::uint8_t m_program;
+    };
+    const Case cases[]{
+        {Spec::GM, Instrument::Value::Gunsho, 0, 0, 127},
+        {Spec::GM2, Instrument::Value::AcGrPW, 121, 1, 0},
+        {Spec::GS, Instrument::Value::UprPia, 1, 0, 0},
+        {Spec::XG, Instrument::Value::DogXg, 64, 0, 48},
+    };
+    for (const auto& test : cases) {
+        SCOPED_TRACE(static_cast<int>(test.m_spec));
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+                babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+            valueTreeRoot.setToDefault();
+            smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+            sequence.getMeta().getSpec().set(test.m_spec);
+
+            bw_music::TrackBuilder channel;
+            channel.addEvent(bw_music::NoteOnEvent(babelwires::Rational(1, 8), 60));
+            channel.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 60));
+            channel.addEvent(bw_music::SelectInstrumentEvent(
+                babelwires::Rational(1, 4), Instrument::getIdentifierFromValue(test.m_instrument)));
+            sequence.getTrcks0().activateAndGetTrack(2).set(channel.finishAndGetTrack(babelwires::Rational(3, 4)));
+            bw_music::TrackBuilder state;
+            state.addEvent(bw_music::SelectInstrumentEvent(
+                babelwires::Rational(1, 4), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi)));
+            sequence.getInstSt().activateAndGetTrack(2).set(state.finishAndGetTrack());
+
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+            ASSERT_TRUE(output);
+            bytes = output.str();
+        }
+        {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            SmfEventRecorder recorder;
+            smf::SmfByteParser parser(source, recorder, env.m_log);
+            ASSERT_TRUE(parser.parse());
+            std::vector<RecordedMidiEvent> events;
+            std::copy_if(recorder.m_events.begin(), recorder.m_events.end(), std::back_inserter(events),
+                         [](const auto& e) { return e.m_kind != Kind::SysEx; });
+            const std::size_t perSelection = (test.m_spec == Spec::GM) ? 1 : 3;
+            ASSERT_EQ(events.size(), 2 + 2 * perSelection);
+            EXPECT_EQ(events[0].m_kind, Kind::NoteOn);
+            EXPECT_EQ(recorder.timeOf(events[0].m_ticks), babelwires::Rational(1, 8));
+            const auto checkSelection = [&](std::size_t index, bw_music::ModelDuration time, std::uint8_t msb,
+                                            std::uint8_t lsb, std::uint8_t program) {
+                if (test.m_spec != Spec::GM) {
+                    EXPECT_EQ(events[index].m_kind, Kind::Control);
+                    EXPECT_EQ(events[index].m_data1, 0);
+                    EXPECT_EQ(events[index].m_data2, msb);
+                    EXPECT_EQ(recorder.timeOf(events[index++].m_ticks), time);
+                    EXPECT_EQ(events[index].m_kind, Kind::Control);
+                    EXPECT_EQ(events[index].m_data1, 32);
+                    EXPECT_EQ(events[index].m_data2, lsb);
+                    EXPECT_EQ(recorder.timeOf(events[index++].m_ticks), time);
+                }
+                EXPECT_EQ(events[index].m_kind, Kind::Program);
+                EXPECT_EQ(events[index].m_data1, program);
+                EXPECT_EQ(recorder.timeOf(events[index].m_ticks), time);
+            };
+            const std::uint8_t pianoMSB = (test.m_spec == Spec::GM2) ? 121 : 0;
+            checkSelection(1, babelwires::Rational(1, 4), pianoMSB, 0, 0);
+            EXPECT_EQ(events[1 + perSelection].m_kind, Kind::NoteOff);
+            checkSelection(2 + perSelection, babelwires::Rational(1, 2), test.m_bankMSB,
+                           test.m_bankLSB, test.m_program);
+            for (const auto& event : events) {
+                EXPECT_EQ(event.m_channel, 2);
+                EXPECT_EQ(event.m_track, 0);
+            }
+            EXPECT_EQ(recorder.timeOf(recorder.m_endTicks[0]), babelwires::Rational(3, 4));
+        }
+        {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+            ASSERT_TRUE(result);
+            smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+            const auto state = loaded.getInstSt().tryGetTrack(2);
+            ASSERT_TRUE(state);
+            auto [it, end] = bw_music::iterateOver<bw_music::SelectInstrumentEvent>(state->get());
+            ASSERT_NE(it, end);
+            EXPECT_EQ(it->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi));
+            ASSERT_NE(++it, end);
+            EXPECT_EQ(it->getInstrument(), Instrument::getIdentifierFromValue(test.m_instrument));
+            EXPECT_EQ(++it, end);
+        }
+    }
+}
+
+TEST(SmfSaveLoadTest, writesCompatibleUnknownAddressesWithoutInventingBanks) {
+    using Spec = smf::GMSpecType::Value;
+    using Kind = RecordedMidiEvent::Kind;
+    struct Case {
+        Spec m_target;
+        Spec m_source;
+        std::optional<babelwires::Byte> m_msb;
+        std::optional<babelwires::Byte> m_lsb;
+        babelwires::Byte m_program;
+        bool m_written;
+        const char* m_warning;
+    };
+    const Case cases[]{
+        {Spec::NONE, Spec::NONE, std::nullopt, std::nullopt, 0, true, "unknown bank state"},
+        {Spec::NONE, Spec::GS, 5, std::nullopt, 127, true, "unknown bank state"},
+        {Spec::NONE, Spec::XG, std::nullopt, 7, 42, true, "unknown bank state"},
+        {Spec::NONE, Spec::XG, 64, 127, 42, true, nullptr},
+        {Spec::GM, Spec::GM, 5, 7, 127, true, nullptr},
+        {Spec::GM, Spec::GM, 5, 7, 128, false, "Invalid MIDI instrument address"},
+        {Spec::GM2, Spec::GM2, 121, 127, 127, true, nullptr},
+        {Spec::XG, Spec::XG, 64, 127, 42, true, nullptr},
+        {Spec::GS, Spec::GM2, 121, 127, 127, false, "cannot be written to spec"},
+        {Spec::NONE, Spec::NONE, 128, 0, 0, false, "Invalid MIDI instrument address"},
+        {Spec::NONE, Spec::NONE, 0, 0, 128, false, "Invalid MIDI instrument address"},
+    };
+    for (const auto& test : cases) {
+        SCOPED_TRACE(static_cast<int>(test.m_target));
+        SCOPED_TRACE(static_cast<int>(test.m_program));
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+                babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+            valueTreeRoot.setToDefault();
+            smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+            sequence.getMeta().getSpec().set(test.m_target);
+            bw_music::TrackBuilder channel;
+            channel.addEvent(bw_music::NoteOnEvent(babelwires::Rational(3, 4), 60));
+            channel.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 60));
+            sequence.getTrcks0().activateAndGetTrack(3).set(channel.finishAndGetTrack(babelwires::Rational(5, 4)));
+            bw_music::TrackBuilder state;
+            state.addEvent(smf::UnknownMidiInstrumentEvent(babelwires::Rational(1, 4), 3, test.m_source,
+                                                           test.m_program, test.m_msb, test.m_lsb));
+            state.addEvent(bw_music::SelectInstrumentEvent(
+                babelwires::Rational(1, 4),
+                bw_music::BuiltInInstruments::getIdentifierFromValue(bw_music::BuiltInInstruments::Value::AcGrPi)));
+            sequence.getInstSt().activateAndGetTrack(3).set(state.finishAndGetTrack());
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+            ASSERT_TRUE(output);
+            if (test.m_warning) {
+                EXPECT_TRUE(env.m_log.hasSubstring(test.m_warning));
+            }
+            if (test.m_target == Spec::NONE) {
+                EXPECT_TRUE(env.m_log.hasSubstring("has no MIDI address in the"));
+            }
+            bytes = output.str();
+        }
+        {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            SmfEventRecorder recorder;
+            smf::SmfByteParser parser(source, recorder, env.m_log);
+            ASSERT_TRUE(parser.parse());
+            std::vector<RecordedMidiEvent> rawSelection;
+            for (const auto& event : recorder.m_events) {
+                if (event.m_kind != Kind::SysEx &&
+                    recorder.timeOf(event.m_ticks) == babelwires::Rational(1, 4)) {
+                    rawSelection.push_back(event);
+                }
+            }
+            const std::size_t expectedSize =
+                test.m_written ? 1 + test.m_msb.has_value() + test.m_lsb.has_value() : 0;
+            ASSERT_EQ(rawSelection.size(), expectedSize);
+            std::size_t index = 0;
+            if (test.m_written) {
+                if (test.m_msb) {
+                    EXPECT_EQ(rawSelection[index].m_kind, Kind::Control);
+                    EXPECT_EQ(rawSelection[index].m_data1, 0);
+                    EXPECT_EQ(rawSelection[index++].m_data2, *test.m_msb);
+                }
+                if (test.m_lsb) {
+                    EXPECT_EQ(rawSelection[index].m_kind, Kind::Control);
+                    EXPECT_EQ(rawSelection[index].m_data1, 32);
+                    EXPECT_EQ(rawSelection[index++].m_data2, *test.m_lsb);
+                }
+                EXPECT_EQ(rawSelection[index].m_kind, Kind::Program);
+                EXPECT_EQ(rawSelection[index].m_data1, test.m_program);
+                for (const auto& event : rawSelection) {
+                    EXPECT_EQ(event.m_channel, 3);
+                }
+            }
+            const auto note = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+                [](const auto& event) { return event.m_kind == Kind::NoteOn; });
+            ASSERT_NE(note, recorder.m_events.end());
+            EXPECT_EQ(recorder.timeOf(note->m_ticks), babelwires::Rational(3, 4));
+            EXPECT_EQ(recorder.timeOf(recorder.m_endTicks[0]), babelwires::Rational(5, 4));
+            if (test.m_target != Spec::NONE) {
+                const auto known = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+                    [&recorder](const auto& event) {
+                        return event.m_kind == Kind::Program &&
+                               recorder.timeOf(event.m_ticks) == babelwires::Rational(1, 2);
+                    });
+                ASSERT_NE(known, recorder.m_events.end());
+                EXPECT_EQ(known->m_data1, 0);
+                if ((test.m_target == Spec::GM) && !test.m_written) {
+                    EXPECT_TRUE(recorder.m_controls.empty());
+                }
+            }
+        }
+        if (test.m_target != Spec::NONE) {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+            ASSERT_TRUE(result);
+            smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+            const auto state = loaded.getInstSt().tryGetTrack(3);
+            ASSERT_TRUE(state);
+            auto [it, end] = bw_music::iterateOver<bw_music::SelectInstrumentEvent>(state->get());
+            if (test.m_written) {
+                ASSERT_NE(it, end);
+                const auto* unknown = it->tryAs<smf::UnknownMidiInstrumentEvent>();
+                ASSERT_NE(unknown, nullptr);
+                EXPECT_EQ(unknown->getBankMSB(), test.m_msb);
+                EXPECT_EQ(unknown->getBankLSB(), test.m_lsb);
+                EXPECT_EQ(unknown->getProgram(), test.m_program);
+                ++it;
+            }
+            ASSERT_NE(it, end);
+            EXPECT_EQ(it->tryAs<smf::UnknownMidiInstrumentEvent>(), nullptr);
+            EXPECT_EQ(it->getInstrument(), bw_music::BuiltInInstruments::getIdentifierFromValue(
+                                                bw_music::BuiltInInstruments::Value::AcGrPi));
+            EXPECT_EQ(++it, end);
+        }
+    }
+}
+
+TEST(SmfSaveLoadTest, selectsMelodicVoicesOnDefaultRhythmChannelsWhenSupported) {
+    using Spec = smf::GMSpecType::Value;
+    using Kind = RecordedMidiEvent::Kind;
+    for (const Spec spec : {Spec::GM, Spec::GM2, Spec::GS, Spec::XG}) {
+        SCOPED_TRACE(static_cast<int>(spec));
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+                babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+            valueTreeRoot.setToDefault();
+            smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+            sequence.getMeta().getSpec().set(spec);
+            for (int channel : {9, 10}) {
+                bw_music::TrackBuilder notes;
+                notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(1, 2), 60));
+                notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 60));
+                sequence.getTrcks0().activateAndGetTrack(channel).set(notes.finishAndGetTrack());
+                bw_music::TrackBuilder state;
+                state.addEvent(bw_music::SelectInstrumentEvent(
+                    babelwires::Rational(1, 4),
+                    bw_music::BuiltInInstruments::getIdentifierFromValue(bw_music::BuiltInInstruments::Value::AcGrPi)));
+                sequence.getInstSt().activateAndGetTrack(channel).set(state.finishAndGetTrack());
+            }
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+            ASSERT_TRUE(output);
+            if (spec == Spec::GM) {
+                EXPECT_TRUE(env.m_log.hasSubstring("cannot be represented in GM"));
+            }
+            bytes = output.str();
+        }
+        {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            SmfEventRecorder recorder;
+            smf::SmfByteParser parser(source, recorder, env.m_log);
+            ASSERT_TRUE(parser.parse());
+            for (int channel : {9, 10}) {
+                const auto program = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+                    [channel](const auto& event) { return event.m_kind == Kind::Program && event.m_channel == channel; });
+                if ((spec == Spec::GM) && (channel == 9)) {
+                    EXPECT_EQ(program, recorder.m_events.end());
+                } else {
+                    ASSERT_NE(program, recorder.m_events.end());
+                    EXPECT_EQ(program->m_data1, 0);
+                    EXPECT_EQ(recorder.timeOf(program->m_ticks), babelwires::Rational(1, 4));
+                }
+            }
+            const std::vector<std::uint8_t> gsMelodicMode{0x41, 0x10, 0x42, 0x12, 0x40, 0x10, 0x15, 0, 0x1b, 0xf7};
+            const auto mode = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+                [&gsMelodicMode](const auto& event) { return event.m_sysex == gsMelodicMode; });
+            if (spec == Spec::GS) {
+                ASSERT_NE(mode, recorder.m_events.end());
+                EXPECT_EQ(recorder.timeOf(mode->m_ticks), babelwires::Rational(1, 4));
+                const auto program = std::find_if(mode, recorder.m_events.end(),
+                    [](const auto& event) { return event.m_kind == Kind::Program && event.m_channel == 9; });
+                ASSERT_NE(program, recorder.m_events.end());
+                EXPECT_EQ(program->m_ticks, mode->m_ticks);
+            } else {
+                EXPECT_EQ(mode, recorder.m_events.end());
+            }
+        }
+        if (spec != Spec::GM) {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+            ASSERT_TRUE(result);
+            smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+            for (int channel : {9, 10}) {
+                const auto notes = loaded.getTrcks0().tryGetTrack(channel);
+                ASSERT_TRUE(notes);
+                auto [it, end] = bw_music::iterateOver<bw_music::NoteOnEvent>(notes->get());
+                ASSERT_NE(it, end);
+                EXPECT_EQ(it->getPitch(), 60);
+                const auto state = loaded.getInstSt().tryGetTrack(channel);
+                ASSERT_TRUE(state);
+                ASSERT_NE(state->get().begin()->tryAs<bw_music::SelectInstrumentEvent>(), nullptr);
+            }
+        }
+    }
+}
+
+TEST(SmfSaveLoadTest, percussionKitTakesPriorityOverMelodicSelection) {
+    using Kind = RecordedMidiEvent::Kind;
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        valueTreeRoot.setToDefault();
+        smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.getMeta().getSpec().set(smf::GMSpecType::Value::GM2);
+        bw_music::TrackBuilder drums;
+        drums.addEvent(bw_music::PercussionOnEvent(babelwires::Rational(1, 2), "Bass1"));
+        drums.addEvent(bw_music::PercussionOffEvent(babelwires::Rational(1, 4), "Bass1"));
+        sequence.getTrcks0().activateAndGetTrack(9).set(drums.finishAndGetTrack(1));
+        bw_music::TrackBuilder state;
+        state.addEvent(bw_music::SelectInstrumentEvent(
+            babelwires::Rational(1, 4),
+            bw_music::BuiltInInstruments::getIdentifierFromValue(bw_music::BuiltInInstruments::Value::Gunsho)));
+        state.addEvent(smf::UnknownMidiInstrumentEvent(
+            babelwires::Rational(1, 4), 9, smf::GMSpecType::Value::GM2, 127, 121, 127));
+        sequence.getInstSt().activateAndGetTrack(9).set(state.finishAndGetTrack());
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+        ASSERT_TRUE(output);
+        EXPECT_TRUE(env.m_log.hasSubstring("channel uses a percussion kit"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const auto programs = std::count_if(recorder.m_events.begin(), recorder.m_events.end(),
+            [](const auto& event) { return event.m_kind == Kind::Program; });
+        EXPECT_EQ(programs, 1);
+        ASSERT_GE(recorder.m_controls.size(), 2);
+        EXPECT_EQ(recorder.m_controls[0].m_value, 120);
+        const auto note = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+            [](const auto& event) { return event.m_kind == Kind::NoteOn; });
+        ASSERT_NE(note, recorder.m_events.end());
+        EXPECT_EQ(recorder.timeOf(note->m_ticks), babelwires::Rational(1, 2));
+        EXPECT_EQ(recorder.timeOf(recorder.m_endTicks[0]), 1);
+    }
+}
+
+TEST(SmfSaveLoadTest, smf1SelectionsUseFirstHostAndKeepSourceTrackEvents) {
+    using Spec = smf::GMSpecType::Value;
+    using Instrument = bw_music::BuiltInInstruments;
+    using Kind = RecordedMidiEvent::Kind;
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        valueTreeRoot.setToDefault();
+        smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.getMeta().getSpec().set(Spec::GM);
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(2));
+        tracks.getEntry(0).activateAndGetTrack(2);
+        bw_music::TrackBuilder channel;
+        channel.addEvent(smf::UnknownMidiInstrumentEvent(babelwires::Rational(1, 8), 2, Spec::GM, 127, 5, 7));
+        channel.addEvent(bw_music::SelectInstrumentEvent(
+            babelwires::Rational(3, 8), Instrument::getIdentifierFromValue(Instrument::Value::Gunsho)));
+        channel.addEvent(bw_music::NoteOnEvent(babelwires::Rational(1, 4), 60));
+        channel.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 60));
+        tracks.getEntry(1).activateAndGetTrack(2).set(channel.finishAndGetTrack());
+        bw_music::TrackBuilder state;
+        state.addEvent(bw_music::SelectInstrumentEvent(
+            babelwires::Rational(1, 4), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi)));
+        sequence.getInstSt().activateAndGetTrack(2).set(state.finishAndGetTrack(babelwires::Rational(3, 4)));
+        bw_music::TrackBuilder unhosted;
+        unhosted.addEvent(bw_music::SelectInstrumentEvent(0, Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi)));
+        sequence.getInstSt().activateAndGetTrack(5).set(unhosted.finishAndGetTrack());
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+        ASSERT_TRUE(output);
+        EXPECT_TRUE(env.m_log.hasSubstring("Instrument state on channel 5 has no output track"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        std::vector<RecordedMidiEvent> programs;
+        std::copy_if(recorder.m_events.begin(), recorder.m_events.end(), std::back_inserter(programs),
+                     [](const auto& event) { return event.m_kind == Kind::Program; });
+        ASSERT_EQ(programs.size(), 3);
+        EXPECT_EQ(programs[0].m_track, 1);
+        EXPECT_EQ(programs[0].m_data1, 127);
+        EXPECT_EQ(recorder.timeOf(programs[0].m_ticks), babelwires::Rational(1, 8));
+        EXPECT_EQ(programs[1].m_track, 0);
+        EXPECT_EQ(programs[1].m_data1, 0);
+        EXPECT_EQ(recorder.timeOf(programs[1].m_ticks), babelwires::Rational(1, 4));
+        EXPECT_EQ(programs[2].m_track, 1);
+        EXPECT_EQ(programs[2].m_data1, 127);
+        EXPECT_EQ(recorder.timeOf(programs[2].m_ticks), babelwires::Rational(1, 2));
+        ASSERT_EQ(recorder.m_endTicks.size(), 2);
+        EXPECT_EQ(recorder.timeOf(recorder.m_endTicks[0]), babelwires::Rational(3, 4));
+        EXPECT_EQ(recorder.timeOf(recorder.m_endTicks[1]), 1);
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(result);
+        smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        const auto state = loaded.getInstSt().tryGetTrack(2);
+        ASSERT_TRUE(state);
+        auto [it, end] = bw_music::iterateOver<bw_music::SelectInstrumentEvent>(state->get());
+        ASSERT_NE(it, end);
+        ASSERT_NE(it->tryAs<smf::UnknownMidiInstrumentEvent>(), nullptr);
+        ASSERT_NE(++it, end);
+        EXPECT_EQ(it->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi));
+        EXPECT_EQ(it->tryAs<smf::UnknownMidiInstrumentEvent>(), nullptr);
+        ASSERT_NE(++it, end);
+        EXPECT_EQ(it->getInstrument(), Instrument::getIdentifierFromValue(Instrument::Value::Gunsho));
+        EXPECT_EQ(++it, end);
+        EXPECT_FALSE(loaded.getInstSt().tryGetTrack(5));
+    }
+}
+
+TEST(SmfSaveLoadTest, unknownGsSelectionSwitchesDefaultRhythmChannelToMelody) {
+    using Kind = RecordedMidiEvent::Kind;
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        valueTreeRoot.setToDefault();
+        smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.getMeta().getSpec().set(smf::GMSpecType::Value::GS);
+        bw_music::TrackBuilder notes;
+        notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(1, 2), 60));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 60));
+        sequence.getTrcks0().activateAndGetTrack(9).set(notes.finishAndGetTrack());
+        bw_music::TrackBuilder state;
+        state.addEvent(smf::UnknownMidiInstrumentEvent(
+            babelwires::Rational(1, 4), 9, smf::GMSpecType::Value::GS, 99, 1, 1));
+        sequence.getInstSt().activateAndGetTrack(9).set(state.finishAndGetTrack());
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+        ASSERT_TRUE(output);
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const std::vector<std::uint8_t> gsMelodicMode{0x41, 0x10, 0x42, 0x12, 0x40, 0x10, 0x15, 0, 0x1b, 0xf7};
+        const auto mode = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+            [&gsMelodicMode](const auto& event) { return event.m_sysex == gsMelodicMode; });
+        ASSERT_NE(mode, recorder.m_events.end());
+        const auto msb = std::next(mode);
+        ASSERT_NE(msb, recorder.m_events.end());
+        EXPECT_EQ(msb->m_kind, Kind::Control);
+        EXPECT_EQ(msb->m_data1, 0);
+        EXPECT_EQ(msb->m_data2, 1);
+        const auto lsb = std::next(msb);
+        ASSERT_NE(lsb, recorder.m_events.end());
+        EXPECT_EQ(lsb->m_kind, Kind::Control);
+        EXPECT_EQ(lsb->m_data1, 32);
+        EXPECT_EQ(lsb->m_data2, 1);
+        const auto program = std::next(lsb);
+        ASSERT_NE(program, recorder.m_events.end());
+        EXPECT_EQ(program->m_kind, Kind::Program);
+        EXPECT_EQ(program->m_data1, 99);
+        EXPECT_EQ(mode->m_ticks, program->m_ticks);
+        EXPECT_EQ(recorder.timeOf(program->m_ticks), babelwires::Rational(1, 4));
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(result);
+        smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        const auto state = loaded.getInstSt().tryGetTrack(9);
+        ASSERT_TRUE(state);
+        const auto* unknown = state->get().begin()->tryAs<smf::UnknownMidiInstrumentEvent>();
+        ASSERT_NE(unknown, nullptr);
+        EXPECT_EQ(unknown->getBankMSB(), 1);
+        EXPECT_EQ(unknown->getBankLSB(), 1);
+        EXPECT_EQ(unknown->getProgram(), 99);
+        const auto notes = loaded.getTrcks0().tryGetTrack(9);
+        ASSERT_TRUE(notes);
+        auto [it, end] = bw_music::iterateOver<bw_music::NoteOnEvent>(notes->get());
+        ASSERT_NE(it, end);
+        EXPECT_EQ(it->getPitch(), 60);
+    }
+}
+
+TEST(SmfSaveLoadTest, unmappedSelectionsAreSkippedWithoutShiftingLaterNotes) {
+    using Instrument = bw_music::BuiltInInstruments;
+    using Kind = RecordedMidiEvent::Kind;
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        valueTreeRoot.setToDefault();
+        smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.getMeta().getSpec().set(smf::GMSpecType::Value::GM);
+        bw_music::TrackBuilder notes;
+        notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(1, 2), 60));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 2), 60));
+        sequence.getTrcks0().activateAndGetTrack(2).set(notes.finishAndGetTrack(babelwires::Rational(5, 4)));
+        bw_music::TrackBuilder state;
+        // Note: This is not an UnknownMidiInstrumentEvent. The SmfWriter doesn't have any information
+        // that would let it write a proper MIDI event for this unknown instrument.
+        state.addEvent(bw_music::SelectInstrumentEvent(
+            babelwires::Rational(1, 4), bw_music::UnknownInstruments::getUnknownInstrument(2)));
+        state.addEvent(bw_music::SelectInstrumentEvent(
+            babelwires::Rational(1, 4), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPW)));
+        state.addEvent(bw_music::SelectInstrumentEvent(
+            babelwires::Rational(1, 4), Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi)));
+        sequence.getInstSt().activateAndGetTrack(2).set(state.finishAndGetTrack());
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+        ASSERT_TRUE(output);
+        EXPECT_TRUE(env.m_log.hasSubstring("Unk03"));
+        EXPECT_TRUE(env.m_log.hasSubstring("AcGrPW"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const auto program = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+            [](const auto& event) { return event.m_kind == Kind::Program; });
+        ASSERT_NE(program, recorder.m_events.end());
+        EXPECT_EQ(program->m_data1, 0);
+        EXPECT_EQ(recorder.timeOf(program->m_ticks), babelwires::Rational(3, 4));
+        EXPECT_EQ(std::count_if(recorder.m_events.begin(), recorder.m_events.end(),
+            [](const auto& event) { return event.m_kind == Kind::Program; }), 1);
+        const auto note = std::find_if(recorder.m_events.begin(), recorder.m_events.end(),
+            [](const auto& event) { return event.m_kind == Kind::NoteOn; });
+        ASSERT_NE(note, recorder.m_events.end());
+        EXPECT_EQ(recorder.timeOf(note->m_ticks), babelwires::Rational(1, 2));
+        EXPECT_EQ(recorder.timeOf(recorder.m_endTicks[0]), babelwires::Rational(5, 4));
+    }
+}
+
+TEST(SmfSaveLoadTest, unmappedCustomInstrumentSelectionIsWarnedAndSkipped) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot valueTreeRoot(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        valueTreeRoot.setToDefault();
+        smf::SmfSequence::Instance sequence{valueTreeRoot.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.getMeta().getSpec().set(smf::GMSpecType::Value::GM);
+        const auto custom = BW_SHORT_ID("Custom", "Custom Instrument", "45e4a449-dfb4-40d3-9972-4ee1586a508b");
+        bw_music::TrackBuilder customState;
+        customState.addEvent(bw_music::SelectInstrumentEvent(babelwires::Rational(1, 8), custom));
+        sequence.getTrcks0().activateAndGetTrack(4);
+        sequence.getInstSt().activateAndGetTrack(4).set(customState.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, valueTreeRoot, output);
+        ASSERT_TRUE(output);
+        EXPECT_TRUE(env.m_log.hasSubstring("Instrument Custom on channel 4 has no MIDI address"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        EXPECT_EQ(std::count_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+            return event.m_kind == RecordedMidiEvent::Kind::Program;
+        }), 0);
+    }
 }
