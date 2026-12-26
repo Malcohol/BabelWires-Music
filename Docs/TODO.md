@@ -13,14 +13,14 @@ BabelWires-Music:
   - (e.g. like MIDI tracks)
 * Consider changing the unit of duration.
 * TrackBuilder: Make the same-time processing stricter, so merging tracks produces a more consistent result. 
-  * Same-time handling will always be tricky, e.g. if a program change occurs at the same time as a note, it matters whether it gets processed ahead of the note or not.
-  * For example: is it meaningful to organize simultaneous events so they occur in the following sequence?
+  - Same-time handling will always be tricky and some loss of ordering-information is expected. If a program change occurs at the same time as a note, it matters whether it gets processed ahead of the note or not. We can lose some of that ordering during SMF import, so I hypothesize it's better to accept that reality and make things predicable.
+  - Proposal: is it meaningful to organize simultaneous events so they strictly occur in the following sequence?
     1. Enclosed events whose end event is simultaneous
     2. end events
     3. non-group events
     4. enclosed events with no simultaneous start or end event.
     5. start events
-    6. Enclosed events whose start event is simultaneous
+    6. Enclosed events whose start event is simultaneous 
 * BuildInPercussionInstruments should provide a set of unknown instruments like melodic instruments.
 
 Seq2tape:
