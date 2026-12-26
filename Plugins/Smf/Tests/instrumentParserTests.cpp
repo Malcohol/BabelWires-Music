@@ -392,7 +392,7 @@ TEST(SmfInstrumentParserTest, existingFixturesExerciseUnmarkedProgramsAndGm2SfxW
     bw_music::registerLib(env.m_projectContext);
     ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
     {
-        auto file = babelwires::FileDataSource::open("test-all-gm-sounds.mid");
+        auto file = babelwires::FileDataSource::open("test-all-gm-sounds-no-gm-reset.mid");
         ASSERT_TRUE(file);
         auto parsed = smf::parseSmfSequence(*file, env.m_projectContext, env.m_log);
         ASSERT_TRUE(parsed);
