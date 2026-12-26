@@ -17,8 +17,11 @@
 
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 
+#include <cstddef>
 #include <memory>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <unordered_set>
 #include <vector>
@@ -27,6 +30,55 @@ namespace {
     using Spec = smf::GMSpecType::Value;
     using Instrument = bw_music::BuiltInInstruments;
     using Address = smf::MidiInstrumentAddress;
+
+    enum InstrumentCollection : unsigned char {
+        Gm = 1 << 0,
+        Gm2 = 1 << 1,
+        Gs = 1 << 2,
+        Xg = 1 << 3,
+        Unknown = 1 << 4,
+        All = Gm | Gm2 | Gs | Xg
+    };
+
+    struct InstrumentName {
+        Instrument::Value m_instrument;
+        std::string_view m_name;
+        unsigned char m_collections;
+    };
+
+#define BW_INSTRUMENT_NAME(ID, NAME, UUID, COLLECTIONS) {Instrument::Value::ID, NAME, COLLECTIONS},
+#define BW_ALIAS_NAME(ID, NAME, COLLECTIONS) {Instrument::Value::ID, NAME, COLLECTIONS},
+    constexpr InstrumentName c_instrumentNames[] = {BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_NAME, BW_ALIAS_NAME)};
+#undef BW_ALIAS_NAME
+#undef BW_INSTRUMENT_NAME
+
+    std::optional<std::string_view> originalInstrumentName(Spec spec, babelwires::ShortId id) {
+        unsigned char collection;
+        switch (spec) {
+        case Spec::GM:
+            collection = Gm;
+            break;
+        case Spec::GM2:
+            collection = Gm2;
+            break;
+        case Spec::GS:
+            collection = Gs;
+            break;
+        case Spec::XG:
+            collection = Xg;
+            break;
+        default:
+            ADD_FAILURE() << "Unsupported MIDI specification";
+            return std::nullopt;
+        }
+        const auto& identifiers = Instrument::getStaticValueSet();
+        for (const auto& entry : c_instrumentNames) {
+            if ((entry.m_collections & collection) && identifiers[static_cast<std::size_t>(entry.m_instrument)] == id) {
+                return entry.m_name;
+            }
+        }
+        return std::nullopt;
+    }
 
     struct CatalogConsumer : smf::SmfEventConsumer {
         explicit CatalogConsumer(Spec spec) : m_spec(spec) {}
@@ -96,15 +148,16 @@ namespace {
                 if (standardBase) {
                     EXPECT_EQ(id, smf::getInstrumentFromMidiAddress(Spec::GM, {0, 0, program}));
                 } else {
-                    // Confirm the name matches the one stored in the midi file.
-                    // Assumes the BabelWires names use match those in the jzz-midi library.
                     const auto separator = m_text.find(": ");
                     EXPECT_NE(separator, std::string::npos);
                     if (separator != std::string::npos) {
-                        const std::string name = babelwires::IdentifierRegistry::read()->getName(*id);
+                        const auto name = originalInstrumentName(m_owner.m_spec, *id);
                         const std::string fixtureName = m_text.substr(separator + 2);
-                        EXPECT_TRUE(name == fixtureName || name.starts_with(fixtureName + " ["))
-                            << name << " != " << fixtureName;
+                        EXPECT_TRUE(name) << "No name for " << fixtureName;
+                        if (name) {
+                            EXPECT_TRUE(*name == fixtureName || name->starts_with(fixtureName + " ["))
+                                << *name << " != " << fixtureName;
+                        }
                     }
                 }
                 return EventHandlingResult::AccumulateTime;
@@ -270,7 +323,10 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     const auto widePiano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPW);
     const auto uprightPiano = Instrument::getIdentifierFromValue(Instrument::Value::UprPia);
     const auto mellowPiano = Instrument::getIdentifierFromValue(Instrument::Value::MeGrPi);
-    const auto xgDog = Instrument::getIdentifierFromValue(Instrument::Value::DogXg);
+    const auto xgDog = Instrument::getIdentifierFromValue(Instrument::Value::DogG2);
+    const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hi6tG2);
+    const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::PungGs);
+    const auto twelveStringGuitar = Instrument::getIdentifierFromValue(Instrument::Value::SG12Gs);
 
     // Based on:
     // - [GM2 specification transcription](https://github.com/wyskoj/midis2jam2/blob/dc6006a9b6737f4e124a973500f02196c1e9df68/sharedAssets/voices/gm2.yaml)
@@ -284,6 +340,14 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {1, 0, 0}), uprightPiano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 18, 0}), mellowPiano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {64, 0, 48}), xgDog);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 2, 55}), sixthHit);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {2, 0, 55}), sixthHit);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 70, 55}), sixthHit);
+    EXPECT_NE(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 71, 55}), sixthHit);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {8, 0, 111}), pungi);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 96, 111}), pungi);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {8, 0, 25}), twelveStringGuitar);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 35, 25}), twelveStringGuitar);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM, {0, 0, 127}),
               Instrument::getIdentifierFromValue(Instrument::Value::Gunsho));
     EXPECT_NE(smf::getInstrumentFromMidiAddress(Spec::GS, {18, 0, 48}),
@@ -292,6 +356,10 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, uprightPiano), (Address{1, 0, 0}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, mellowPiano), (Address{0, 18, 0}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, xgDog), (Address{64, 0, 48}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, sixthHit), (Address{121, 2, 55}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, sixthHit), (Address{2, 0, 55}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, sixthHit), (Address{0, 70, 55}));
+    EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::GM2, pungi));
     EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::GM, widePiano));
     EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::GS, widePiano));
     EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::NONE, piano));

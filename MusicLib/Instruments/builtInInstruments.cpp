@@ -8,9 +8,11 @@
 #include <MusicLib/Instruments/builtInInstruments.hpp>
 
 #include <cassert>
-#include <iterator>
+#include <cstddef>
 
 namespace {
+    using Instrument = bw_music::BuiltInInstruments::Value;
+
     enum InstrumentCollection : unsigned char {
         Gm = 1 << 0,
         Gm2 = 1 << 1,
@@ -20,18 +22,24 @@ namespace {
         All = Gm | Gm2 | Gs | Xg
     };
 
-#define BW_INSTRUMENT_COLLECTIONS(ID, NAME, UUID, COLLECTIONS) COLLECTIONS,
-    constexpr unsigned char c_collections[] = {BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_COLLECTIONS)};
-#undef BW_INSTRUMENT_COLLECTIONS
+    struct InstrumentMembership {
+        Instrument m_instrument;
+        unsigned char m_collections;
+    };
 
-    static_assert(std::size(c_collections) == static_cast<std::size_t>(bw_music::BuiltInInstruments::Value::NUM_VALUES));
+#define BW_INSTRUMENT_COLLECTIONS(ID, NAME, UUID, COLLECTIONS) {Instrument::ID, COLLECTIONS},
+#define BW_ALIAS_COLLECTIONS(ID, NAME, COLLECTIONS) {Instrument::ID, COLLECTIONS},
+    constexpr InstrumentMembership c_memberships[] = {
+        BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_COLLECTIONS, BW_ALIAS_COLLECTIONS)};
+#undef BW_ALIAS_COLLECTIONS
+#undef BW_INSTRUMENT_COLLECTIONS
 
     babelwires::EnumType::ValueSet getInstrumentsInCollection(const babelwires::EnumType::ValueSet& allInstruments,
                                                               InstrumentCollection collection) {
         babelwires::EnumType::ValueSet result;
-        for (std::size_t i = 0; i < allInstruments.size(); ++i) {
-            if (c_collections[i] & collection) {
-                result.emplace_back(allInstruments[i]);
+        for (const auto& membership : c_memberships) {
+            if (membership.m_collections & collection) {
+                result.emplace_back(allInstruments[static_cast<std::size_t>(membership.m_instrument)]);
             }
         }
         return result;
@@ -39,8 +47,10 @@ namespace {
 } // namespace
 
 #define BW_INSTRUMENT_INITIALIZER(ID, NAME, UUID, STANDARDS) {#ID, NAME, UUID},
+#define BW_INSTRUMENT_NO_INITIALIZER(ID, NAME, STANDARDS)
 const babelwires::IdentifiersSource bw_music::BuiltInInstruments::s_enumValueInitializers = {
-    BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_INITIALIZER)};
+    BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_INITIALIZER, BW_INSTRUMENT_NO_INITIALIZER)};
+#undef BW_INSTRUMENT_NO_INITIALIZER
 #undef BW_INSTRUMENT_INITIALIZER
 
 bw_music::BuiltInInstruments::BuiltInInstruments()

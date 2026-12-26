@@ -24,7 +24,12 @@ namespace bw_music {
         BuiltInInstruments();
 
 #define BW_INSTRUMENT_CPP_VALUE(ID, NAME, UUID, STANDARDS) ID,
-        enum class Value { BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_CPP_VALUE) NUM_VALUES, NotAValue = NUM_VALUES };
+#define BW_INSTRUMENT_CPP_ALIAS(ID, NAME, STANDARDS)
+        enum class Value {
+            BW_BUILT_IN_INSTRUMENTS(BW_INSTRUMENT_CPP_VALUE, BW_INSTRUMENT_CPP_ALIAS) NUM_VALUES,
+            NotAValue = NUM_VALUES
+        };
+#undef BW_INSTRUMENT_CPP_ALIAS
 #undef BW_INSTRUMENT_CPP_VALUE
 
         static const babelwires::IdentifiersSource s_enumValueInitializers;

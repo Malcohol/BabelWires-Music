@@ -28,6 +28,7 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_EQ(gm2->getValueSet().size(), 256);
     EXPECT_EQ(gs->getValueSet().size(), 1261);
     EXPECT_EQ(xg->getValueSet().size(), 1091);
+    EXPECT_EQ(builtIn->getValueSet().size(), 2135);
 
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gm2), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gs), babelwires::SubtypeOrder::IsSubtype);
@@ -79,6 +80,48 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_NE(piano, widePiano);
     EXPECT_NE(piano, uprightPiano);
     EXPECT_NE(piano, mellowPiano);
+}
+
+TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
+    testUtils::TestEnvironment testEnvironment;
+    bw_music::registerLib(testEnvironment.m_projectContext);
+    const auto& typeSystem = testEnvironment.m_typeSystem;
+    const auto gm2 = typeSystem.getRegisteredType<bw_music::Gm2Instruments>();
+    const auto gs = typeSystem.getRegisteredType<bw_music::GsInstruments>();
+    const auto xg = typeSystem.getRegisteredType<bw_music::XgInstruments>();
+
+    unsigned int gm2Gs = 0;
+    unsigned int gm2Xg = 0;
+    unsigned int gsXg = 0;
+    unsigned int allThree = 0;
+    for (const auto id : gm2->getValueSet()) {
+        const bool inGs = gs->isAValue(id);
+        const bool inXg = xg->isAValue(id);
+        gm2Gs += inGs;
+        gm2Xg += inXg;
+        allThree += inGs && inXg;
+    }
+    for (const auto id : gs->getValueSet()) {
+        gsXg += xg->isAValue(id);
+    }
+    EXPECT_EQ(gm2Gs, 178);
+    EXPECT_EQ(gm2Xg, 176);
+    EXPECT_EQ(gsXg, 296);
+    EXPECT_EQ(allThree, 161);
+
+    using Instrument = bw_music::BuiltInInstruments;
+    const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hi6tG2);
+    const auto sixthHitPlus = Instrument::getIdentifierFromValue(Instrument::Value::HiPl6t);
+    const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::PungGs);
+    ASSERT_TRUE(gm2->isAValue(sixthHit));
+    ASSERT_TRUE(gs->isAValue(sixthHit));
+    ASSERT_TRUE(xg->isAValue(sixthHit));
+    ASSERT_TRUE(xg->isAValue(sixthHitPlus));
+    EXPECT_EQ(xg->getIndexFromIdentifier(sixthHit) + 1, xg->getIndexFromIdentifier(sixthHitPlus));
+    EXPECT_NE(sixthHit, sixthHitPlus);
+    EXPECT_FALSE(gm2->isAValue(pungi));
+    EXPECT_TRUE(gs->isAValue(pungi));
+    EXPECT_TRUE(xg->isAValue(pungi));
 }
 
 TEST(InstrumentsTest, unknownInstrumentLookupMatchesCollection) {

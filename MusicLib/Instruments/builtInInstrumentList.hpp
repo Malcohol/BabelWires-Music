@@ -2,7 +2,9 @@
  * Built-in melodic instrument names and their collection memberships.
  *
  * The GM voices are shared by all four collections. Other catalog voices
- * remain distinct unless their equivalence is established.
+ * remain distinct unless their equivalence is established. X defines a
+ * canonical instrument; A reuses its ID in another collection, retaining the
+ * original name and position within that collection.
  * Names are based on the jzz-midi-gm 1.4.1 catalog:
  *
  * MIT License
@@ -29,7 +31,7 @@
  **/
 #pragma once
 
-#define BW_BUILT_IN_INSTRUMENTS(X) \
+#define BW_BUILT_IN_INSTRUMENTS(X, A) \
     /* GM */ \
     X(AcGrPi, "Acoustic Grand Piano", "07465e58-f9ea-4329-81e5-6cb518a5f2a8", All) \
     X(BrAcPi, "Bright Acoustic Piano", "6f12825a-2488-4c43-a07b-ef98de1c7b96", All) \
@@ -175,65 +177,65 @@
     X(HaOcMi, "Harpsichord (octave mix) [GM2]", "bfc746f0-7dc9-4cda-a817-d84fa1404980", Gm2) \
     X(HarWid, "Harpsichord (wide) [GM2]", "e2c0661d-43dd-4544-93fa-66364c51b569", Gm2) \
     X(HaWiKO, "Harpsichord (with key off) [GM2]", "16205522-7a8b-4c19-9ec8-302cf4536866", Gm2) \
-    X(PuClG2, "Pulse Clavinet [GM2]", "65ca29cd-2757-4489-abef-86d9c80ce0ef", Gm2) \
+    X(PuClG2, "Pulse Clavinet", "65ca29cd-2757-4489-abef-86d9c80ce0ef", Gm2) \
     X(VibWid, "Vibraphone (wide) [GM2]", "4767c642-770d-46ed-8b55-32bf1ab11e86", Gm2) \
     X(MarWid, "Marimba (wide) [GM2]", "4a4ef04c-f188-4f09-bb35-1ef36e30830b", Gm2) \
-    X(ChBeG2, "Church Bell [GM2]", "9eaa1993-bf0e-41b1-8f44-3513a1dbfebe", Gm2) \
-    X(CariG2, "Carillon [GM2]", "293d4e6c-d16c-4e2f-932b-2bf38e75abbd", Gm2) \
-    X(DeDOG2, "Detuned Drawbar Organ [GM2]", "e57d4c61-d803-4bb0-a59e-8ac4e181aa11", Gm2) \
+    X(ChBeG2, "Church Bell", "9eaa1993-bf0e-41b1-8f44-3513a1dbfebe", Gm2) \
+    X(CariG2, "Carillon", "293d4e6c-d16c-4e2f-932b-2bf38e75abbd", Gm2) \
+    X(DeDOG2, "Detuned Drawbar Organ", "e57d4c61-d803-4bb0-a59e-8ac4e181aa11", Gm2) \
     X(It60Or, "Italian 60's Organ [GM2]", "82803eb7-1663-4ed4-b58c-c693111d9fb5", Gm2) \
-    X(DrO2G2, "Drawbar Organ 2 [GM2]", "644790c3-ef7b-425a-94e1-52fee65c3866", Gm2) \
-    X(DePOG2, "Detuned Percussive Organ [GM2]", "9f13ad12-427b-4e7a-a306-b7bd7e179cdd", Gm2) \
-    X(PeO2G2, "Percussive Organ 2 [GM2]", "a0bf8577-8091-4c19-9c7a-3294da17935f", Gm2) \
+    X(DrO2G2, "Drawbar Organ 2", "644790c3-ef7b-425a-94e1-52fee65c3866", Gm2) \
+    X(DePOG2, "Detuned Percussive Organ", "9f13ad12-427b-4e7a-a306-b7bd7e179cdd", Gm2) \
+    X(PeO2G2, "Percussive Organ 2", "a0bf8577-8091-4c19-9c7a-3294da17935f", Gm2) \
     X(ChOrOM, "Church Organ (octave mix) [GM2]", "7366f273-763d-4cf5-9681-db1374233f2e", Gm2) \
     X(DeChOr, "Detuned Church Organ [GM2]", "bfd986c0-4886-4218-a06e-fde47b2f3394", Gm2) \
-    X(PuOrG2, "Puff Organ [GM2]", "6bd80458-c558-428d-ae5d-d04cf39cce9a", Gm2) \
+    X(PuOrG2, "Puff Organ", "6bd80458-c558-428d-ae5d-d04cf39cce9a", Gm2) \
     X(Accor2, "Accordion 2 [GM2]", "07ad95fe-6de6-4d56-be4b-93a9fdbb8a11", Gm2) \
-    X(UkulG2, "Ukulele [GM2]", "116a88d0-8630-4866-b83b-02925a715dd5", Gm2) \
+    X(UkulG2, "Ukulele", "116a88d0-8630-4866-b83b-02925a715dd5", Gm2) \
     X(AcGNKO, "Acoustic Guitar (nylon + key off) [GM2]", "68de7bda-0b1f-4ac8-9ace-df836e2f4a7a", Gm2) \
     X(AcGuN2, "Acoustic Guitar (nylon 2) [GM2]", "caf0942f-f03c-4e6d-9049-07b92f92c7ad", Gm2) \
     X(StGu12, "12-Strings Guitar [GM2]", "0e541e79-a537-4b39-8334-bc0cabd64bf1", Gm2) \
-    X(MandG2, "Mandolin [GM2]", "9b82e03e-7b52-432b-96e5-a9e6bc64ab24", Gm2) \
-    X(SGBSG2, "Steel Guitar with Body Sound [GM2]", "2fb8ddf1-1576-4e27-9861-42d770a421b1", Gm2) \
+    X(MandG2, "Mandolin", "9b82e03e-7b52-432b-96e5-a9e6bc64ab24", Gm2) \
+    X(SGBSG2, "Steel Guitar with Body Sound", "2fb8ddf1-1576-4e27-9861-42d770a421b1", Gm2) \
     X(ElGuPS, "Electric Guitar (pedal steel) [GM2]", "e03060c8-4cb4-4753-b5a1-77109b51c5db", Gm2) \
     X(ElGuDC, "Electric Guitar (detuned clean) [GM2]", "34ebb744-c501-41f2-a67d-72925f04f5c5", Gm2) \
-    X(MiTGG2, "Mid Tone Guitar [GM2]", "d710e515-afe8-4de8-ab5d-18b35ac37409", Gm2) \
+    X(MiTGG2, "Mid Tone Guitar", "d710e515-afe8-4de8-ab5d-18b35ac37409", Gm2) \
     X(ElGuFC, "Electric Guitar (funky cutting) [GM2]", "fa5da85a-6614-48be-a794-34f92ed4f6ef", Gm2) \
     X(ElGMVS, "Electric Guitar (muted velo-sw) [GM2]", "2daa11b0-7ed4-4bd6-9691-e39a49cafa3a", Gm2) \
-    X(JaMaG2, "Jazz Man [GM2]", "a981aaad-4388-4200-8601-dd347fe7264c", Gm2) \
-    X(GuPiG2, "Guitar Pinch [GM2]", "ec8c16c5-cccb-4489-8583-72cd1da3958f", Gm2) \
+    X(JaMaG2, "Jazz Man", "a981aaad-4388-4200-8601-dd347fe7264c", Gm2) \
+    X(GuPiG2, "Guitar Pinch", "ec8c16c5-cccb-4489-8583-72cd1da3958f", Gm2) \
     X(DiGuWF, "Distortion Guitar (with feedback) [GM2]", "eed018eb-dbb1-4d67-bfa7-89e3fcad490a", Gm2) \
-    X(DiRGG2, "Distorted Rhythm Guitar [GM2]", "8805547b-bb55-441a-9b2e-bdf54b5c64b4", Gm2) \
-    X(GuFeG2, "Guitar Feedback [GM2]", "f5242707-f703-4f59-8890-f8d6062b4aec", Gm2) \
-    X(FiSBG2, "Finger Slap Bass [GM2]", "7d19e160-4657-4fd2-a7fb-ec92717a622d", Gm2) \
+    X(DiRGG2, "Distorted Rhythm Guitar", "8805547b-bb55-441a-9b2e-bdf54b5c64b4", Gm2) \
+    X(GuFeG2, "Guitar Feedback", "f5242707-f703-4f59-8890-f8d6062b4aec", Gm2) \
+    X(FiSBG2, "Finger Slap Bass", "7d19e160-4657-4fd2-a7fb-ec92717a622d", Gm2) \
     X(SyBaWa, "Synth Bass (warm) [GM2]", "b670c614-762b-49cc-8b54-0f4f3c2875bc", Gm2) \
     X(SyBa3R, "Synth Bass 3 (resonance) [GM2]", "f9338162-a7ee-4680-84af-c93d230f7a04", Gm2) \
-    X(ClBaG2, "Clavi Bass [GM2]", "b3e88f8e-586f-40cf-94ec-719e46a41794", Gm2) \
-    X(HammG2, "Hammer [GM2]", "a5b21488-a2a3-469f-9eeb-10c5473bd0ea", Gm2) \
+    X(ClBaG2, "Clavi Bass", "b3e88f8e-586f-40cf-94ec-719e46a41794", Gm2) \
+    X(HammG2, "Hammer", "a5b21488-a2a3-469f-9eeb-10c5473bd0ea", Gm2) \
     X(SyBa4A, "Synth Bass 4 (attack) [GM2]", "ee2a65d9-4866-4250-ad44-0ca5958aa1a2", Gm2) \
     X(SyBaRu, "Synth Bass (rubber) [GM2]", "d14fe0d5-8764-441c-bb72-067c5f81b91f", Gm2) \
-    X(AtPuG2, "Attack Pulse [GM2]", "588fc14a-b65d-4ca9-bde8-cd0365c64af1", Gm2) \
+    X(AtPuG2, "Attack Pulse", "588fc14a-b65d-4ca9-bde8-cd0365c64af1", Gm2) \
     X(ViSlAt, "Violin (slow attack) [GM2]", "cf9c3c56-6ab7-44e1-8a5e-6ded78b5bcd5", Gm2) \
-    X(YaChG2, "Yang Chin [GM2]", "caf87049-2ee1-4011-a4b0-420d6b7fcd00", Gm2) \
+    X(YaChG2, "Yang Chin", "caf87049-2ee1-4011-a4b0-420d6b7fcd00", Gm2) \
     X(StAnBr, "Strings and Brass [GM2]", "44ed270d-2f2e-4c7c-b878-9f70d2c5e22e", Gm2) \
-    X(St60G2, "60s Strings [GM2]", "906e1d09-b96d-460d-9310-c77d9793ca2e", Gm2) \
-    X(SyS3G2, "Synth Strings 3 [GM2]", "3dd6248a-8a08-41e1-ab66-1111fdbbd33b", Gm2) \
+    X(St60G2, "60s Strings", "906e1d09-b96d-460d-9310-c77d9793ca2e", Gm2) \
+    X(SyS3G2, "Synth Strings 3", "3dd6248a-8a08-41e1-ab66-1111fdbbd33b", Gm2) \
     X(ChAaG2, "Choir Aahs [GM2]", "b0170cfd-d941-4418-9a91-7f7a5bed5d84", Gm2) \
-    X(HummG2, "Humming [GM2]", "48ea5766-f3a7-46db-9dcb-2bcea6d42a52", Gm2) \
-    X(AnVoG2, "Analog Voice [GM2]", "9966fcc5-87e8-4b18-8a13-7e0186b11d5a", Gm2) \
-    X(BaHPG2, "Bass Hit Plus [GM2]", "ce137c12-713e-4014-8b6f-5dba7464a83c", Gm2) \
-    X(Hi6tG2, "6th Hit [GM2]", "f93a59ad-174f-47d8-9005-bb9b233e2277", Gm2) \
-    X(EuHiG2, "Euro Hit [GM2]", "55bae73d-c4e8-4a23-af73-026e0fcd8f31", Gm2) \
-    X(DaTSG2, "Dark Trumpet Soft [GM2]", "5868b2d4-f5d5-4c2d-8e21-325b20c4b5cb", Gm2) \
-    X(Tro2G2, "Trombone 2 [GM2]", "36fd78c0-5b4d-44d9-8855-0334f6c076d9", Gm2) \
-    X(BrTrG2, "Bright Trombone [GM2]", "71f59075-4d8e-4c5d-9ec2-53de9fe94b24", Gm2) \
-    X(MuT2G2, "Muted Trumpet 2 [GM2]", "76283a0a-7451-4ce1-9ef5-f02d7d575c8e", Gm2) \
+    X(HummG2, "Humming", "48ea5766-f3a7-46db-9dcb-2bcea6d42a52", Gm2) \
+    X(AnVoG2, "Analog Voice", "9966fcc5-87e8-4b18-8a13-7e0186b11d5a", Gm2) \
+    X(BaHPG2, "Bass Hit Plus", "ce137c12-713e-4014-8b6f-5dba7464a83c", Gm2) \
+    X(Hi6tG2, "6th Hit", "f93a59ad-174f-47d8-9005-bb9b233e2277", Gm2) \
+    X(EuHiG2, "Euro Hit", "55bae73d-c4e8-4a23-af73-026e0fcd8f31", Gm2) \
+    X(DaTSG2, "Dark Trumpet Soft", "5868b2d4-f5d5-4c2d-8e21-325b20c4b5cb", Gm2) \
+    X(Tro2G2, "Trombone 2", "36fd78c0-5b4d-44d9-8855-0334f6c076d9", Gm2) \
+    X(BrTrG2, "Bright Trombone", "71f59075-4d8e-4c5d-9ec2-53de9fe94b24", Gm2) \
+    X(MuT2G2, "Muted Trumpet 2", "76283a0a-7451-4ce1-9ef5-f02d7d575c8e", Gm2) \
     X(FrHo2W, "French Horn 2 (warm) [GM2]", "61afaef3-5bdf-4f9c-9be9-4e67f6441d19", Gm2) \
     X(BrS2OM, "Brass Section 2 (octave mix) [GM2]", "863d8d7e-1d8f-4414-bb34-8ed4cfcb2020", Gm2) \
-    X(SyB3G2, "Synth Brass 3 [GM2]", "268e05b7-a3ca-4800-b3c0-071e8af0b3f1", Gm2) \
+    X(SyB3G2, "Synth Brass 3", "268e05b7-a3ca-4800-b3c0-071e8af0b3f1", Gm2) \
     X(AnSyB1, "Analog Synth Brass 1 [GM2]", "b706db22-ccae-49a1-9579-4fcb6ef571ce", Gm2) \
-    X(JuBrG2, "Jump Brass [GM2]", "0ccbe22e-ad00-4533-b1f2-61c5a5bf6a5d", Gm2) \
-    X(SyB4G2, "Synth Brass 4 [GM2]", "bdbbf2ea-d181-44af-b257-53cd8353190d", Gm2) \
+    X(JuBrG2, "Jump Brass", "0ccbe22e-ad00-4533-b1f2-61c5a5bf6a5d", Gm2) \
+    X(SyB4G2, "Synth Brass 4", "bdbbf2ea-d181-44af-b257-53cd8353190d", Gm2) \
     X(AnSyB2, "Analog Synth Brass 2 [GM2]", "fb53ca34-fabf-4f5c-884d-259ba5bbd4dd", Gm2) \
     X(Le1AS2, "Lead 1a (square 2) [GM2]", "40c3ea98-27b5-4203-b499-fbadbbbdcd8f", Gm2) \
     X(Le1BSi, "Lead 1b (sine) [GM2]", "66fa7f5d-8fd9-4027-835a-508645ba9221", Gm2) \
@@ -249,45 +251,45 @@
     X(FX7AEB, "FX 7a (echo bell) [GM2]", "92eb6348-b120-4e15-b448-78f0ef64776a", Gm2) \
     X(FX7BEP, "FX 7b (echo pan) [GM2]", "b46203ad-d72f-4bb1-85af-a98207d7590a", Gm2) \
     X(Sit2Be, "Sitar 2 (bend) [GM2]", "cb21cb10-07d6-4d5d-b26d-3c028e0e0e01", Gm2) \
-    X(TaKoG2, "Taisho Koto [GM2]", "26749ecb-8890-4bd4-8b8d-2ef11bca88cb", Gm2) \
-    X(CastG2, "Castanets [GM2]", "0c70c095-9d8a-417f-9d07-518a88e8f96b", Gm2) \
-    X(CoBDG2, "Concert Bass Drum [GM2]", "f7724fba-25e1-4ae2-a4a6-4e643456343b", Gm2) \
+    X(TaKoG2, "Taisho Koto", "26749ecb-8890-4bd4-8b8d-2ef11bca88cb", Gm2) \
+    X(CastG2, "Castanets", "0c70c095-9d8a-417f-9d07-518a88e8f96b", Gm2) \
+    X(CoBDG2, "Concert Bass Drum", "f7724fba-25e1-4ae2-a4a6-4e643456343b", Gm2) \
     X(MeTo2P, "Melodic Tom 2 (power) [GM2]", "cb205d14-f49b-4e6c-a541-15601e054e8b", Gm2) \
     X(RhBoTo, "Rhythm Box Tom [GM2]", "3f8fc41d-09e7-4741-9a6f-0cf4a750e856", Gm2) \
     X(EleDru, "Electric Drum [GM2]", "338b8d65-e671-4f48-b93f-5e34a452550a", Gm2) \
     X(GuCuNo, "Guitar Cutting Noise [GM2]", "6d693343-b370-4868-870f-10f22ff792fa", Gm2) \
     X(AcBaSS, "Acoustic Bass String Slap [GM2]", "d21cbf48-e0ed-4a8d-b091-f31408d09388", Gm2) \
-    X(FlKCG2, "Flute Key Click [GM2]", "6c9acb3d-233a-4ad7-8945-3ba9ba484eb3", Gm2) \
-    X(RainG2, "Rain [GM2]", "a232ce2e-c89c-4206-b406-08f8ada11500", Gm2) \
-    X(ThunG2, "Thunder [GM2]", "92d2f72f-3cf6-47ac-84f2-4afa8305b1c7", Gm2) \
-    X(WindG2, "Wind [GM2]", "26d77bc4-21b2-452d-bc62-bf76cfe0784c", Gm2) \
-    X(StreG2, "Stream [GM2]", "8cffd732-f666-4c92-9ba8-a53a00bf5b04", Gm2) \
-    X(BubbG2, "Bubble [GM2]", "1ecf0046-aa98-448a-868c-f897360094ea", Gm2) \
-    X(DogG2, "Dog [GM2]", "a29fcacf-5df0-48fd-8864-baa63224e2b6", Gm2) \
+    X(FlKCG2, "Flute Key Click", "6c9acb3d-233a-4ad7-8945-3ba9ba484eb3", Gm2) \
+    X(RainG2, "Rain", "a232ce2e-c89c-4206-b406-08f8ada11500", Gm2) \
+    X(ThunG2, "Thunder", "92d2f72f-3cf6-47ac-84f2-4afa8305b1c7", Gm2) \
+    X(WindG2, "Wind", "26d77bc4-21b2-452d-bc62-bf76cfe0784c", Gm2) \
+    X(StreG2, "Stream", "8cffd732-f666-4c92-9ba8-a53a00bf5b04", Gm2) \
+    X(BubbG2, "Bubble", "1ecf0046-aa98-448a-868c-f897360094ea", Gm2) \
+    X(DogG2, "Dog", "a29fcacf-5df0-48fd-8864-baa63224e2b6", Gm2) \
     X(HorGal, "Horse Gallop [GM2]", "9a5b25a2-740a-403d-b5f2-c68972acbae5", Gm2) \
-    X(BiT2G2, "Bird Tweet 2 [GM2]", "34010e37-c33f-4afa-8473-e7df04031601", Gm2) \
-    X(TeR2G2, "Telephone Ring 2 [GM2]", "f019324d-05c6-4d88-a804-f2737b6f57c4", Gm2) \
-    X(DoCrG2, "Door Creaking [GM2]", "845d9edf-e595-4ed6-b315-408361d42712", Gm2) \
-    X(DoorG2, "Door [GM2]", "dab1da6e-2219-4df0-aef1-18f8c61ceb4f", Gm2) \
-    X(ScraG2, "Scratch [GM2]", "83b72964-952d-4f47-ae0c-b7f18e01e4e2", Gm2) \
-    X(WiChG2, "Wind Chime [GM2]", "e2630d5b-1b85-45fa-8827-2a4b1a1f1a2e", Gm2) \
+    X(BiT2G2, "Bird Tweet 2", "34010e37-c33f-4afa-8473-e7df04031601", Gm2) \
+    X(TeR2G2, "Telephone Ring 2", "f019324d-05c6-4d88-a804-f2737b6f57c4", Gm2) \
+    X(DoCrG2, "Door Creaking", "845d9edf-e595-4ed6-b315-408361d42712", Gm2) \
+    X(DoorG2, "Door", "dab1da6e-2219-4df0-aef1-18f8c61ceb4f", Gm2) \
+    X(ScraG2, "Scratch", "83b72964-952d-4f47-ae0c-b7f18e01e4e2", Gm2) \
+    X(WiChG2, "Wind Chime", "e2630d5b-1b85-45fa-8827-2a4b1a1f1a2e", Gm2) \
     X(CarEng, "Car Engine [GM2]", "f2a181cb-bb50-40e1-a0f3-5d491c306ee2", Gm2) \
     X(CarSto, "Car Stop [GM2]", "ee99cbd4-e957-451b-8791-80d04c07b280", Gm2) \
     X(CarPas, "Car Pass [GM2]", "d96c3e1c-27dc-4a29-abf0-fbea1327968f", Gm2) \
-    X(CaCrG2, "Car Crash [GM2]", "f7602dbc-9512-4290-8391-831ee5abceb4", Gm2) \
-    X(SireG2, "Siren [GM2]", "bd171a8d-58b4-486d-bfab-2d26f972de50", Gm2) \
-    X(TraiG2, "Train [GM2]", "10aaa622-c780-4e9f-8bb8-e585f0a2e42f", Gm2) \
-    X(JetpG2, "Jetplane [GM2]", "a682bb64-c77e-4a60-919a-4edea2473fa9", Gm2) \
-    X(StarG2, "Starship [GM2]", "3e4412a9-3d40-4b8f-88b3-c46b401c70d3", Gm2) \
-    X(BuNoG2, "Burst Noise [GM2]", "c21fbc20-f240-4d39-8732-909d96ef6d9f", Gm2) \
-    X(LaugG2, "Laughing [GM2]", "fc1d6a5f-f015-4de7-86e5-39f1f7388e37", Gm2) \
-    X(ScreG2, "Screaming [GM2]", "18d939a6-cc44-49f4-be82-435acc5a4d26", Gm2) \
-    X(PuncG2, "Punch [GM2]", "06c4c0db-d1e2-4ecd-a17a-25f6415cab15", Gm2) \
-    X(HeBeG2, "Heart Beat [GM2]", "72a7d0c2-0e45-4f39-9d9a-5aaded0b8464", Gm2) \
-    X(FootG2, "Footsteps [GM2]", "82b1856f-10c3-427c-b327-72ab3bd01ced", Gm2) \
-    X(MaGuG2, "Machine Gun [GM2]", "6053a166-2fe3-4ee2-8440-8ffcfaa0496d", Gm2) \
-    X(LaseG2, "Lasergun [GM2]", "1e54f76a-1c52-4f30-9a6a-8db93e3b81d2", Gm2) \
-    X(ExplG2, "Explosion [GM2]", "5de74f3b-65d0-46d5-89ea-df13804ec56c", Gm2) \
+    X(CaCrG2, "Car Crash", "f7602dbc-9512-4290-8391-831ee5abceb4", Gm2) \
+    X(SireG2, "Siren", "bd171a8d-58b4-486d-bfab-2d26f972de50", Gm2) \
+    X(TraiG2, "Train", "10aaa622-c780-4e9f-8bb8-e585f0a2e42f", Gm2) \
+    X(JetpG2, "Jetplane", "a682bb64-c77e-4a60-919a-4edea2473fa9", Gm2) \
+    X(StarG2, "Starship", "3e4412a9-3d40-4b8f-88b3-c46b401c70d3", Gm2) \
+    X(BuNoG2, "Burst Noise", "c21fbc20-f240-4d39-8732-909d96ef6d9f", Gm2) \
+    X(LaugG2, "Laughing", "fc1d6a5f-f015-4de7-86e5-39f1f7388e37", Gm2) \
+    X(ScreG2, "Screaming", "18d939a6-cc44-49f4-be82-435acc5a4d26", Gm2) \
+    X(PuncG2, "Punch", "06c4c0db-d1e2-4ecd-a17a-25f6415cab15", Gm2) \
+    X(HeBeG2, "Heart Beat", "72a7d0c2-0e45-4f39-9d9a-5aaded0b8464", Gm2) \
+    X(FootG2, "Footsteps", "82b1856f-10c3-427c-b327-72ab3bd01ced", Gm2) \
+    X(MaGuG2, "Machine Gun", "6053a166-2fe3-4ee2-8440-8ffcfaa0496d", Gm2) \
+    X(LaseG2, "Lasergun", "1e54f76a-1c52-4f30-9a6a-8db93e3b81d2", Gm2) \
+    X(ExplG2, "Explosion", "5de74f3b-65d0-46d5-89ea-df13804ec56c", Gm2) \
     /* GS */ \
     X(UprPia, "Upright Piano [GS]", "6f45b2db-be1f-47c1-b46d-8fed0e076494", Gs) \
     X(MilPia, "Mild Piano [GS]", "b105b734-e841-4bb3-abec-1880c6f9f565", Gs) \
@@ -322,12 +324,12 @@
     X(SyFMEP, "Synth FM Electric Piano [GS]", "303d0faf-48bf-4b5e-bff0-1a506279cf73", Gs) \
     X(HaFMEP, "Hard FM Electric Piano [GS]", "2fe3a76e-f9f2-48a4-8a55-fa10eed6fd01", Gs) \
     X(ElPiPh, "Electric Piano Phase [GS]", "deabd9b1-806e-4afd-b4fc-000c9d6c0e57", Gs) \
-    X(Har2Gs, "Harpsichord 2 [GS]", "df64c1d8-cc02-4615-8898-30839013267f", Gs) \
-    X(Har3Gs, "Harpsichord 3 [GS]", "3b8d73b7-00b9-4665-83f0-1f35285cf590", Gs) \
+    X(Har2Gs, "Harpsichord 2", "df64c1d8-cc02-4615-8898-30839013267f", Gs) \
+    X(Har3Gs, "Harpsichord 3", "3b8d73b7-00b9-4665-83f0-1f35285cf590", Gs) \
     X(CouHar, "Coupled Harpsichord [GS]", "1678e35c-020b-4fd2-935f-72849a083874", Gs) \
     X(HarpWi, "Harpsichord Wide [GS]", "5c2ffb61-2231-47dc-84ac-517986b51fd8", Gs) \
     X(HarOve, "Harpsichord Overdriven [GS]", "e199838a-5f43-4e23-b3cd-44dd2806fcd1", Gs) \
-    X(SyHaGs, "Synth Harpsichord [GS]", "c0e8fa8b-ba3e-49bd-b38e-6ba60439d1d1", Gs) \
+    X(SyHaGs, "Synth Harpsichord", "c0e8fa8b-ba3e-49bd-b38e-6ba60439d1d1", Gs) \
     X(Clavi2, "Clavinet 2 [GS]", "549eac2c-31bd-4d2d-b20f-517e79b8a09c", Gs) \
     X(AttCl1, "Attack Clavinet 1 [GS]", "58371701-fd8b-48d6-8d7b-561bed1e5259", Gs) \
     X(AttCl2, "Attack Clavinet 2 [GS]", "64a3ddf8-f8f3-4957-b1e6-67d1666a8a25", Gs) \
@@ -341,7 +343,7 @@
     X(SyRiCl, "Synth Ring Clavinet [GS]", "10ef7a57-e115-4f63-8680-eb3fc7fb6808", Gs) \
     X(SyDiCl, "Synth Distortion Clavinet [GS]", "8c216ffb-cffd-449e-a197-11e7505c43f5", Gs) \
     X(J8000C, "JP8000 Clavinet [GS]", "d1da1754-cc5c-40c1-9e6b-912471c906e2", Gs) \
-    X(PuClGs, "Pulse Clavinet [GS]", "fed23b17-a4f3-42b6-bcaf-2af2007b1ea3", Gs) \
+    A(PuClG2, "Pulse Clavinet", Gs) \
     X(PopCel, "Pop Celesta [GS]", "7a78598a-466f-4781-8350-2cca9fe2222f", Gs) \
     X(MusBo2, "Music Box 2 [GS]", "08936d97-6577-4d93-bf93-d4772a12e47c", Gs) \
     X(SyMuBo, "Synth Music Box [GS]", "109dbc0f-06f5-43df-bc2a-17021f93e31a", Gs) \
@@ -353,13 +355,13 @@
     X(Baraf2, "Barafon 2 [GS]", "d3168703-6d92-4512-8289-5906275cf9e5", Gs) \
     X(LogDru, "Log drum [GS]", "82b5d239-7252-4167-9487-1762f09cfa16", Gs) \
     X(XylWid, "Xylophone Wide [GS]", "52a1b6b2-6c4e-485c-8a93-53c296325956", Gs) \
-    X(ChBeGs, "Church Bell [GS]", "fe905bfc-d961-4fee-861a-2ed347f6f0b6", Gs) \
-    X(CariGs, "Carillon [GS]", "4b834753-db01-4013-882a-9f6c246d4520", Gs) \
+    A(ChBeG2, "Church Bell", Gs) \
+    A(CariG2, "Carillon", Gs) \
     X(ChuBe2, "Church Bell 2 [GS]", "e210af2c-49cf-45ff-ae29-e28bbd18797c", Gs) \
     X(TuBeWi, "Tubular Bell Wide [GS]", "1f9e354a-c374-40b0-a445-74eeb6e839f1", Gs) \
     X(Santu2, "Santur 2 [GS]", "8f691ea3-9682-4562-af81-038ccc33e110", Gs) \
     X(Santu3, "Santur 3 [GS]", "30b73479-d2ad-4e12-a250-6547ac3be38e", Gs) \
-    X(CimbGs, "Cimbalom [GS]", "8034d2f4-6e78-4a9c-9736-7dc9b43af980", Gs) \
+    X(CimbGs, "Cimbalom", "8034d2f4-6e78-4a9c-9736-7dc9b43af980", Gs) \
     X(Zithe1, "Zither 1 [GS]", "c40e76d4-dbaa-40c1-b565-370e0685d7d7", Gs) \
     X(Zithe2, "Zither 2 [GS]", "da33d1fc-0a39-4c0c-baef-ccf0a177bd94", Gs) \
     X(DulcGs, "Dulcimer [GS]", "230cb6bb-6155-459c-bc9f-190a0dc8a33d", Gs) \
@@ -386,12 +388,12 @@
     X(VSOrga, "VS Organ [GS]", "e47690ca-d852-4210-81b7-737d2451fb8f", Gs) \
     X(DiChOr, "Digital Church Organ [GS]", "9e00a03e-1655-488b-9d37-b47c1c0e8e1a", Gs) \
     X(JX8POr, "JX-8P Organ [GS]", "8e4bef6c-8ed2-499c-ae46-bde4ad065d3e", Gs) \
-    X(FMOrGs, "FM Organ [GS]", "d8d57419-03fd-4f44-a557-6f810acab074", Gs) \
+    X(FMOrGs, "FM Organ", "d8d57419-03fd-4f44-a557-6f810acab074", Gs) \
     X(ElOr70, "70's Electric Organ [GS]", "e7ce038b-e563-4461-aff1-7bac33276897", Gs) \
-    X(EvBOGs, "Even Bar Organ [GS]", "7277073f-a7d7-454c-b30b-fa9c96893ac8", Gs) \
-    X(OrBaGs, "Organ Bass [GS]", "7e0b8013-5d3f-40f3-b67c-c03ab9fb4504", Gs) \
+    X(EvBOGs, "Even Bar Organ", "7277073f-a7d7-454c-b30b-fa9c96893ac8", Gs) \
+    X(OrBaGs, "Organ Bass", "7e0b8013-5d3f-40f3-b67c-c03ab9fb4504", Gs) \
     X(Org5th, "5th Organ [GS]", "3bb4352d-f8e6-4a9b-a099-16d58b1453b3", Gs) \
-    X(JaOrGs, "Jazz Organ [GS]", "3ebcf666-95a4-4c16-8ef0-5c2dd0e67286", Gs) \
+    X(JaOrGs, "Jazz Organ", "3ebcf666-95a4-4c16-8ef0-5c2dd0e67286", Gs) \
     X(ElO162, "Electric Organ 16+2 [GS]", "8c4be5dc-09b7-4f58-a9a2-ceb19fbcfa22", Gs) \
     X(JazOr2, "Jazz Organ 2 [GS]", "2588a6c1-7271-429b-bb30-4f8281e7fec1", Gs) \
     X(JazOr3, "Jazz Organ 3 [GS]", "bdd3b5f8-9bff-4ac8-98a7-625e8be7ef0b", Gs) \
@@ -401,7 +403,7 @@
     X(ChoOr2, "Chorus Organ 2 [GS]", "54616798-3174-455f-a4fc-86e619cf209f", Gs) \
     X(OctOrg, "Octave Organ [GS]", "530b1c36-1e8d-4d94-ad4c-bb194428cf8c", Gs) \
     X(PeOrGs, "Percussive Organ [GS]", "8cc3fae1-874e-46d0-8957-13d44f9177d2", Gs) \
-    X(PeO2Gs, "Percussive Organ 2 [GS]", "49d26813-b3b8-412d-84d0-9268b1c64702", Gs) \
+    A(PeO2G2, "Percussive Organ 2", Gs) \
     X(PerOr3, "Percussive Organ 3 [GS]", "c5f9eb56-71e4-48aa-b22d-ab6b63aa65a2", Gs) \
     X(PerOr4, "Percussive Organ 4 [GS]", "1beb0a62-3626-4407-aa35-dd2b16815d1a", Gs) \
     X(RotOr1, "Rotary Organ 1 [GS]", "659b014b-ffa7-4129-8ae8-9c8da1366ae2", Gs) \
@@ -409,44 +411,44 @@
     X(RocOr1, "Rock Organ 1 [GS]", "1906a6a3-d096-49a1-af3a-338ddec1f854", Gs) \
     X(RocOr2, "Rock Organ 2 [GS]", "2e0032bf-30c1-4e88-aedd-93eb9046c7ef", Gs) \
     X(RoOrFa, "Rotary Organ Fast [GS]", "60cc58a9-3cdf-4a91-8d83-15477a9a2c93", Gs) \
-    X(ChO2Gs, "Church Organ 2 [GS]", "5f9eb26a-3caf-48d6-8646-b107410b4a0e", Gs) \
-    X(ChO3Gs, "Church Organ 3 [GS]", "90648637-d0a8-49ff-9aae-d6997347f55d", Gs) \
-    X(OrFlGs, "Organ Flute [GS]", "ca228007-dce8-47e6-a37c-b24faf6f55c9", Gs) \
+    X(ChO2Gs, "Church Organ 2", "5f9eb26a-3caf-48d6-8646-b107410b4a0e", Gs) \
+    X(ChO3Gs, "Church Organ 3", "90648637-d0a8-49ff-9aae-d6997347f55d", Gs) \
+    X(OrFlGs, "Organ Flute", "ca228007-dce8-47e6-a37c-b24faf6f55c9", Gs) \
     X(TreFlu, "Tremolo Flute [GS]", "749203d0-f409-48e3-a2bd-7fd743ffc255", Gs) \
     X(TheOrg, "Theater Organ [GS]", "f2ac23f6-2ede-44b1-9b42-8dd0b32092c1", Gs) \
     X(WinOrg, "Wind Organ [GS]", "73902f39-4f0d-4a21-ba6b-79fa8814f19c", Gs) \
-    X(PuOrGs, "Puff Organ [GS]", "418f8c56-3bc1-428e-8486-0db6246cf77d", Gs) \
+    A(PuOrG2, "Puff Organ", Gs) \
     X(AccIta, "Accordion Italian [GS]", "c569ff72-8860-4c3b-b13d-bfa0675de012", Gs) \
     X(DisAcc, "Distortion Accordion [GS]", "e2c631bb-ba2d-4d5f-977e-5d2d28fc2453", Gs) \
     X(ChoAcc, "Chorus Accordion [GS]", "855bed7a-cdfc-4d86-97e3-9fcb66c43b20", Gs) \
     X(HarAcc, "Hard Accordion [GS]", "d13afd65-bd39-48af-9f60-9cc5f9364683", Gs) \
     X(SofAcc, "Soft Accordion [GS]", "2ae9f612-5d11-4faa-abc6-808145a2f980", Gs) \
-    X(Haa2Gs, "Harmonica 2 [GS]", "c734fb5b-7dc8-4980-9fb1-4a7cbe26c958", Gs) \
+    X(Haa2Gs, "Harmonica 2", "c734fb5b-7dc8-4980-9fb1-4a7cbe26c958", Gs) \
     X(BHarBa, "B. Harp Basic [GS]", "a3932799-07b9-4eac-b2fd-74030cf0ad0d", Gs) \
     X(BHarSu, "B. Harp Suppl [GS]", "bd163290-675f-4864-b9b4-e010666c8257", Gs) \
     X(Bando2, "Bandoneon 2 [GS]", "10d4afc9-fc27-41ff-b484-2d372ca79ee5", Gs) \
     X(Bando3, "Bandoneon 3 [GS]", "fb51a60f-d9b1-4148-a2ed-d18fe5573a78", Gs) \
-    X(UkulGs, "Ukulele [GS]", "7df2866e-204f-4aa4-806a-914387946955", Gs) \
+    A(UkulG2, "Ukulele", Gs) \
     X(NyStGO, "Nylon String Guitar Overdriven [GS]", "2272f710-a4a8-4ad4-ae76-c705d0499cc6", Gs) \
     X(VelHar, "Velo Harmonics [GS]", "01934b2e-acdd-4c10-acf4-d99f228746d9", Gs) \
     X(NyStG2, "Nylon String Guitar 2 [GS]", "29622f0c-143e-4ad4-b82f-d3ba8bf0b6ab", Gs) \
     X(LeqGui, "Lequint Guitar [GS]", "788562f7-ea62-4ce6-ab0c-95093b493222", Gs) \
-    X(SG12Gs, "12-String Guitar [GS]", "aad8c80c-eb1b-414a-9d6e-42a17e4b35de", Gs) \
+    X(SG12Gs, "12-String Guitar", "aad8c80c-eb1b-414a-9d6e-42a17e4b35de", Gs) \
     X(NyStSG, "Nylon + Steel String Guitar [GS]", "5ce2141f-3372-4d88-9da2-eead3f5e5ef9", Gs) \
     X(AtStSG, "Attack Steel String Guitar [GS]", "f0dcd482-3ca1-45af-beac-2e4f2459df51", Gs) \
-    X(MandGs, "Mandolin [GS]", "d520ef35-3b6d-42ee-ae41-9a516c549722", Gs) \
+    A(MandG2, "Mandolin", Gs) \
     X(Mando2, "Mandolin 2 [GS]", "49185506-5a0c-4b10-8ab0-747847af51e7", Gs) \
     X(ManTre, "Mandolin Tremolo [GS]", "12992dc6-667f-4233-9968-35fa592e1da0", Gs) \
     X(StStG2, "Steel String Guitar 2 [GS]", "6258acc0-de46-466b-8097-02a12563e1b6", Gs) \
     X(StSGBS, "Steel String Guitar with Body Sound [GS]", "64d03a97-b894-4a87-b21e-a7da3efa4136", Gs) \
-    X(MeGuGs, "Mellow Guitar [GS]", "05ed598d-d1bb-4fda-9697-12c593d43b28", Gs) \
-    X(PeSGGs, "Pedal Steel Guitar [GS]", "765fa3cc-6793-4ded-9381-2e631e5830d3", Gs) \
+    X(MeGuGs, "Mellow Guitar", "05ed598d-d1bb-4fda-9697-12c593d43b28", Gs) \
+    X(PeSGGs, "Pedal Steel Guitar", "765fa3cc-6793-4ded-9381-2e631e5830d3", Gs) \
     X(ClHaGu, "Clean Half Guitar [GS]", "61103134-800c-4ead-9a75-6745229e2996", Gs) \
     X(OpHaG1, "Open Hard Guitar 1 [GS]", "82945e62-8807-442d-b380-21a1ab1018c9", Gs) \
     X(OpHaG2, "Open Hard Guitar 2 [GS]", "9c8f28bf-91e2-4881-a196-2cd32bcb54dc", Gs) \
     X(StClGu, "Stratocaster Clean Guitar [GS]", "812be66e-0073-4b0b-9e7c-356577700f3e", Gs) \
     X(AtClGu, "Attack Clean Guitar [GS]", "1ef3ebb3-86ed-4956-afb1-4498e43eee84", Gs) \
-    X(ChGuGs, "Chorus Guitar [GS]", "41241731-6c96-4e4d-b5f2-515a858beb44", Gs) \
+    X(ChGuGs, "Chorus Guitar", "41241731-6c96-4e4d-b5f2-515a858beb44", Gs) \
     X(StChGu, "Stratocaster Chorus Guitar [GS]", "9e32509c-07d0-434d-a7c3-10c59dac67d6", Gs) \
     X(TeFrPi, "Telecaster Front Pick [GS]", "ff5a5809-2a31-48be-b334-96e890a81564", Gs) \
     X(TeRePi, "Telecaster Rear Pick [GS]", "768fd7a5-34e8-4d64-bf59-bb92bdac8eac", Gs) \
@@ -455,38 +457,38 @@
     X(LePaRP, "Les Paul Rear Pick [GS]", "e3f78a9d-6c48-4644-a58a-9a1234901daf", Gs) \
     X(LePaR2, "Les Paul Rear 2 [GS]", "87abd3e9-5c4c-4357-9258-eab2fd46da75", Gs) \
     X(LePaRA, "Les Paul Rear Attack [GS]", "b929aabe-8d72-4958-9f5e-901d5b7d57b5", Gs) \
-    X(MiTGGs, "Mid Tone Guitar [GS]", "47f3647b-16f7-44b0-935f-fdaa42107ac0", Gs) \
+    A(MiTGG2, "Mid Tone Guitar", Gs) \
     X(ChuRua, "Chung Ruan [GS]", "29c5b9a3-9ba9-4b9d-9f05-9343b6174113", Gs) \
     X(ChuRu2, "Chung Ruan 2 [GS]", "5dd212a4-9dbd-40e9-9756-c882617fee65", Gs) \
-    X(MuDGGs, "Muted Distortion Guitar [GS]", "d5867199-051f-4097-8ef6-92c146ba9ac0", Gs) \
+    X(MuDGGs, "Muted Distortion Guitar", "d5867199-051f-4097-8ef6-92c146ba9ac0", Gs) \
     X(TeMuGu, "Telecaster Muted Guitar [GS]", "2d715568-2ea4-4a46-9851-41bcd5eb98d7", Gs) \
     X(FuPoGu, "Funk Pop Guitar [GS]", "7582bf6f-23fa-423f-89da-c2c986a960d2", Gs) \
-    X(FuG2Gs, "Funk Guitar 2 [GS]", "dc7ddbc0-1a62-49ab-bb89-e4d458e33c04", Gs) \
-    X(JaMaGs, "Jazz Man [GS]", "28a6164a-c532-4615-a6fc-360daa2b725d", Gs) \
+    X(FuG2Gs, "Funk Guitar 2", "dc7ddbc0-1a62-49ab-bb89-e4d458e33c04", Gs) \
+    A(JaMaG2, "Jazz Man", Gs) \
     X(OveGu2, "Overdrive Guitar 2 [GS]", "6b03f025-7c07-456b-8267-016a53ef732c", Gs) \
     X(OveGu3, "Overdrive Guitar 3 [GS]", "650aadf1-e5f7-4ba9-b4b7-b50dd17a3994", Gs) \
     X(MoDrGu, "More Drive Guitar [GS]", "0ac7f9de-cd6c-4002-8c33-bad4670548a7", Gs) \
-    X(GuPiGs, "Guitar Pinch [GS]", "d6cc6f23-a763-4d31-ad07-10acb0954961", Gs) \
+    A(GuPiG2, "Guitar Pinch", Gs) \
     X(AtDrGu, "Attack Drive Guitar [GS]", "c3eb61b7-a9ff-4b2c-8e68-a794ea9e1faa", Gs) \
     X(LPOGs1, "Les Paul Overdrive Guitar [GS]", "a00184d0-3733-4d9a-98d3-d5ee61bd094e", Gs) \
     X(LPOGs2, "Les Paul Overdrive Guitar: [GS]", "757948de-cb1a-4cba-be9b-44b2864b9b89", Gs) \
     X(LePaHD, "Les Paul Half Drive [GS]", "3bac96f8-2296-4e31-ab45-7ac5767137d8", Gs) \
     X(LePHD2, "Les Paul Half Drive 2 [GS]", "020b9592-6519-46c1-86b9-3d5e972fd6a2", Gs) \
     X(LePaCh, "Les Paul Chorus [GS]", "14d1c2f4-e90c-4fb7-945b-31f110fbe502", Gs) \
-    X(DiG2Gs, "Distortion Guitar 2 [GS]", "26b9fa66-6617-4d6e-b78c-213e86d4ea49", Gs) \
+    X(DiG2Gs, "Distortion Guitar 2", "26b9fa66-6617-4d6e-b78c-213e86d4ea49", Gs) \
     X(DazGui, "Dazed Guitar [GS]", "7bbc3c6d-7103-481b-99f1-9630347f9cd3", Gs) \
     X(DiGuGs, "Distortion Guitar: [GS]", "fe044b3b-9d23-44dd-b92e-1e076211ce77", Gs) \
     X(DiFaGu, "Distortion Fast Guitar [GS]", "545998de-0d70-4b9f-89a3-2035679f5b58", Gs) \
     X(AttDis, "Attack Dist [GS]", "26d217c4-18a8-4ae2-b5de-55c93751558d", Gs) \
-    X(FeGuGs, "Feedback Guitar [GS]", "c9ec5e48-84d0-4e46-b172-6977907d76f8", Gs) \
-    X(FeG2Gs, "Feedback Guitar 2 [GS]", "5a7a5c79-ff0a-44e8-9218-2b0ca42b4ddc", Gs) \
+    X(FeGuGs, "Feedback Guitar", "c9ec5e48-84d0-4e46-b172-6977907d76f8", Gs) \
+    X(FeG2Gs, "Feedback Guitar 2", "5a7a5c79-ff0a-44e8-9218-2b0ca42b4ddc", Gs) \
     X(PowGui, "Power Guitar [GS]", "fe6b450a-f69f-485e-af2c-19057e8070ec", Gs) \
-    X(PoG2Gs, "Power Guitar 2 [GS]", "1701845d-f806-48d3-8781-39248800328e", Gs) \
+    X(PoG2Gs, "Power Guitar 2", "1701845d-f806-48d3-8781-39248800328e", Gs) \
     X(Dis5th, "5th Distortion [GS]", "3b27dfa0-2cf6-4d0b-93b2-e418de97619d", Gs) \
     X(RoRhGu, "Rock Rhythm Guitar [GS]", "b36c3bb9-1df5-4419-883f-2f8e6ab74231", Gs) \
-    X(RRG2Gs, "Rock Rhythm Guitar 2 [GS]", "df7ae2e5-6d36-4690-b724-958bee785d75", Gs) \
+    X(RRG2Gs, "Rock Rhythm Guitar 2", "df7ae2e5-6d36-4690-b724-958bee785d75", Gs) \
     X(DiRhGu, "Distortion Rhythm Guitar [GS]", "3df70db8-71ef-41bf-a649-a02c3c2f2e43", Gs) \
-    X(GuFeGs, "Guitar Feedback [GS]", "d96295ee-8676-4e13-be91-ccd33bbe8360", Gs) \
+    A(GuFeG2, "Guitar Feedback", Gs) \
     X(GuiFe2, "Guitar Feedback 2 [GS]", "4a6e8c03-af33-420c-87fd-780fa704771f", Gs) \
     X(AcGuHa, "Acoustic Guitar Harmonics [GS]", "b7bffe27-8c83-49f6-9661-9d3889dfd568", Gs) \
     X(ElBaHa, "Electric Bass Harmonics [GS]", "611587e7-a0c2-4a3b-8a88-9f9a58c4d009", Gs) \
@@ -507,26 +509,26 @@
     X(PicBa3, "Picked Bass 3 [GS]", "f7ccce25-fbbc-4ff1-8366-90cbcc314c41", Gs) \
     X(PicBa4, "Picked Bass 4 [GS]", "b4431630-ce17-4aa2-94b4-2c8b233ceb1e", Gs) \
     X(DouPic, "Double Pick [GS]", "304458fc-e81d-4b48-92b6-4eb4e3ccbe6f", Gs) \
-    X(MuPBGs, "Muted Pick Bass [GS]", "7090dfea-2cad-4f0f-bc93-f4bdefa05c65", Gs) \
+    X(MuPBGs, "Muted Pick Bass", "7090dfea-2cad-4f0f-bc93-f4bdefa05c65", Gs) \
     X(PiBaHa, "Picked Bass/Harmonics [GS]", "259115f0-75fe-49b6-87a4-13eb2e9ac0a2", Gs) \
-    X(FrB2Gs, "Fretless Bass 2 [GS]", "7e39a54c-1438-4aad-872b-180a73607cb6", Gs) \
-    X(FrB3Gs, "Fretless Bass 3 [GS]", "b9b41fb6-eafe-459c-9164-1d65a14b2dfe", Gs) \
-    X(FrB4Gs, "Fretless Bass 4 [GS]", "04ec0350-12ca-4c32-a650-17d6b80e0594", Gs) \
-    X(SyFBGs, "Synth Fretless Bass [GS]", "fc90ac4a-da2f-4de6-b9a5-cc3b81a5aaea", Gs) \
+    X(FrB2Gs, "Fretless Bass 2", "7e39a54c-1438-4aad-872b-180a73607cb6", Gs) \
+    X(FrB3Gs, "Fretless Bass 3", "b9b41fb6-eafe-459c-9164-1d65a14b2dfe", Gs) \
+    X(FrB4Gs, "Fretless Bass 4", "04ec0350-12ca-4c32-a650-17d6b80e0594", Gs) \
+    X(SyFBGs, "Synth Fretless Bass", "fc90ac4a-da2f-4de6-b9a5-cc3b81a5aaea", Gs) \
     X(MrSmoo, "Mr.Smooth [GS]", "c7d71821-7380-480d-ac65-a6ca99c6324f", Gs) \
     X(WoFrBa, "Wood+Fretless Bass [GS]", "201c0272-5174-4b78-a383-62a436ca43ed", Gs) \
     X(SlaPop, "Slap Pop [GS]", "abd57cf5-bbf9-4a0c-9d65-4eb4029c3c73", Gs) \
     X(ReSlBa, "Resonant Slap Bass [GS]", "e0de673a-5b21-4ff2-9fa0-fcae89df986d", Gs) \
     X(UniSla, "Unison Slap [GS]", "f3c3d1ec-766c-4fd5-bd80-5165de456dff", Gs) \
     X(SlaBa3, "Slap Bass 3 [GS]", "a9b0578e-176e-4323-8bdc-7284e6b1bf43", Gs) \
-    X(FMSBGs, "FM Slap Bass [GS]", "43ffbd29-fcc2-4442-bb52-30c852eaa817", Gs) \
+    X(FMSBGs, "FM Slap Bass", "43ffbd29-fcc2-4442-bb52-30c852eaa817", Gs) \
     X(SyB101, "Synth Bass 101 [GS]", "6a2cbf0b-4a6b-4848-9181-a7d836383885", Gs) \
     X(CSBass, "CS Bass [GS]", "6ce016db-f480-4f04-b215-6d90bafb587a", Gs) \
     X(JP4Bas, "JP-4 Bass [GS]", "2c54a423-3833-4e7c-bdce-a640af7862fe", Gs) \
     X(JP8Bas, "JP-8 Bass [GS]", "8ace10b3-e644-4a56-a544-b193f799538a", Gs) \
     X(P5Bass, "P5 Bass [GS]", "ae167efd-04f0-4768-97c8-a2affe8d2deb", Gs) \
     X(JpmBas, "JPMG Bass [GS]", "f6acf8a8-90de-4145-8ab8-0e5aeac89dcb", Gs) \
-    X(AcBaGs, "Acid Bass [GS]", "09742817-f989-480a-87dd-ef253b67bcce", Gs) \
+    X(AcBaGs, "Acid Bass", "09742817-f989-480a-87dd-ef253b67bcce", Gs) \
     X(TB303B, "TB303 Bass [GS]", "4fa224f5-7e36-4c2f-b22c-d1629a2d2fe1", Gs) \
     X(TekBas, "Tekno Bass [GS]", "2c96da72-2873-40bd-a57b-6e8722bfbd7c", Gs) \
     X(T303B2, "TB303 Bass 2 [GS]", "38aa4967-0f78-430b-8e41-0522caafe3b3", Gs) \
@@ -537,10 +539,10 @@
     X(ReSHBa, "Resonant SH Bass [GS]", "12e10a68-a4c4-41c8-8af8-ea2256ea94c6", Gs) \
     X(TB303S, "TB303 Square Bass [GS]", "59d53287-b04e-4417-bd11-ad35d7ecbf73", Gs) \
     X(T303DB, "TB303 Distortion Bass [GS]", "d4b0276f-8776-4bd3-9a1a-f7607ad3fd9f", Gs) \
-    X(ClBaGs, "Clavi Bass [GS]", "8aa86722-d2da-4d34-98ca-d88e8ea9c4ad", Gs) \
-    X(HammGs, "Hammer [GS]", "ecaf0702-caf6-480a-b61e-341f7a1cdc12", Gs) \
+    A(ClBaG2, "Clavi Bass", Gs) \
+    A(HammG2, "Hammer", Gs) \
     X(JunBas, "Jungle Bass [GS]", "effee1d9-dd11-4821-bd75-c0d8f2df3f92", Gs) \
-    X(SqBaGs, "Square Bass [GS]", "bbe36dc7-a02c-48fd-a7e5-77718404a2ec", Gs) \
+    X(SqBaGs, "Square Bass", "bbe36dc7-a02c-48fd-a7e5-77718404a2ec", Gs) \
     X(SquBa2, "Square Bass 2 [GS]", "e040d59e-323c-442d-a003-c3c6261af0be", Gs) \
     X(ArpBas, "Arpeggio Bass [GS]", "641b4bb3-dd9b-40cd-986b-eafdf73564ea", Gs) \
     X(HiSaBa, "Hit & Saw Bass [GS]", "14fe3fdb-4161-4315-a1ce-508d55c77302", Gs) \
@@ -562,7 +564,7 @@
     X(MGBlBa, "MG Blip Bass: [GS]", "8a6893b6-067c-492e-8a0a-c8fff7bfde1b", Gs) \
     X(BeFMBa, "Beef FM Bass [GS]", "930486b0-c4ed-4bd2-a49e-f9e2c5724572", Gs) \
     X(DelBas, "Delay Bass [GS]", "5e0abeb5-21c9-441a-ba88-bc8301a63a3f", Gs) \
-    X(XWiBGs, "X Wire Bass [GS]", "1ff4907d-52dd-42f8-96b5-804dac0df5f0", Gs) \
+    X(XWiBGs, "X Wire Bass", "1ff4907d-52dd-42f8-96b5-804dac0df5f0", Gs) \
     X(WirBas, "WireStr Bass [GS]", "2fcac225-ec4d-49ac-90e2-ef4a2bb64cb1", Gs) \
     X(BliBas, "Blip Bass: [GS]", "7652b70b-f06f-4c64-b014-3edceb932cf3", Gs) \
     X(RubBa1, "Rubber Bass 1 [GS]", "10c8db95-9479-4568-9ac6-a701577cf5e9", Gs) \
@@ -571,7 +573,7 @@
     X(RubBa2, "Rubber Bass 2 [GS]", "8c7126d4-acb1-4c09-82f4-23a244362fa4", Gs) \
     X(S101B1, "SH101 Bass 1 [GS]", "b84c68b2-e24e-45b7-b253-911671a28bb6", Gs) \
     X(S101B2, "SH101 Bass 2 [GS]", "517e7137-8e3c-4a39-b711-da2d8c6269f3", Gs) \
-    X(SmBaGs, "Smooth Bass [GS]", "9857e9b1-0857-4bc2-b423-2f72173c0cf6", Gs) \
+    X(SmBaGs, "Smooth Bass", "9857e9b1-0857-4bc2-b423-2f72173c0cf6", Gs) \
     X(S101B3, "SH101 Bass 3 [GS]", "5138ebd7-d6eb-460d-89c6-bff6421a22f3", Gs) \
     X(SpiBas, "Spike Bass [GS]", "7cb8cc16-41f2-4754-9a11-bc1a305dbd67", Gs) \
     X(HouBas, "House Bass: [GS]", "fbb4cd15-1fb8-45a5-858c-73080a5f41aa", Gs) \
@@ -581,7 +583,7 @@
     X(RNDBas, "RND Bass [GS]", "5808b641-fb6d-4236-92b5-1d040ec9ab7d", Gs) \
     X(WoMGBa, "Wow MG Bass [GS]", "2c9cc49f-4dd7-462e-87d3-316ab7f3168b", Gs) \
     X(BubBas, "Bubble Bass [GS]", "6be1e797-d422-40c3-8b9d-185df0e61ff1", Gs) \
-    X(AtPuGs, "Attack Pulse [GS]", "6de18f1a-22cd-49c7-9657-aafb1ed5281a", Gs) \
+    A(AtPuG2, "Attack Pulse", Gs) \
     X(SyBas2, "Sync Bass 2 [GS]", "9ee7dae3-5e0d-44aa-99cc-b13214a7533b", Gs) \
     X(PuMiBa, "Pulse Mix Bass [GS]", "f6487e85-bd44-4ebc-85cc-5b85460a762d", Gs) \
     X(MGDiBa, "MG Distortion Bass [GS]", "a270f154-ae0b-4af3-b2c9-54542f9a13ff", Gs) \
@@ -596,12 +598,12 @@
     X(RisBas, "Rise Bass [GS]", "555bed09-9d94-461f-a2da-97ed9340f8b6", Gs) \
     X(CybBas, "Cyber Bass [GS]", "a4f377c7-bea6-4772-9928-aed7fa7fe5e2", Gs) \
     X(VioAtt, "Violin Attack: [GS]", "4983afe1-2420-47e4-a2a0-46482d3f2f4d", Gs) \
-    X(SlViGs, "Slow Violin [GS]", "81c55058-47e2-44e9-ad0c-4ed159dc6e9b", Gs) \
+    X(SlViGs, "Slow Violin", "81c55058-47e2-44e9-ad0c-4ed159dc6e9b", Gs) \
     X(ViolAt, "Viola Attack: [GS]", "e9246eb7-8659-4551-a895-59478da31146", Gs) \
     X(CelAtt, "Cello Attack: [GS]", "c1fd63e5-58a4-460f-95a0-139b94c48421", Gs) \
     X(TrStSy, "Tremolo Strings Synth [GS]", "f1fa117b-ae76-4f57-a90c-ad7ffe0d7671", Gs) \
-    X(SlTSGs, "Slow Tremolo Strings [GS]", "fb774316-142f-459c-b676-9fb0d92b994b", Gs) \
-    X(SuStGs, "Suspense Strings [GS]", "f425d54b-8ccc-4e14-8e4c-6be0cfeb30e1", Gs) \
+    X(SlTSGs, "Slow Tremolo Strings", "fb774316-142f-459c-b676-9fb0d92b994b", Gs) \
+    X(SuStGs, "Suspense Strings", "f425d54b-8ccc-4e14-8e4c-6be0cfeb30e1", Gs) \
     X(SusSt2, "Suspense Strings 2 [GS]", "9ec51d37-5176-42dc-ae6c-66d4aad36219", Gs) \
     X(VcCoPS, "Vcs & Contrabass Pizzicato Strings [GS]", "5d283d29-b1e4-4e80-aa4b-40f62cad6d6a", Gs) \
     X(ChPiSt, "Chamber Pizzicato Strings [GS]", "abb61b8d-39e0-4729-bb20-930994f7bf46", Gs) \
@@ -613,20 +615,20 @@
     X(HarSyn, "Harp Synth [GS]", "f37f6a74-2b88-4988-873d-0835ce802218", Gs) \
     X(UilHar, "Uilleann Harp [GS]", "9a052ef8-b1ea-4646-8733-857f057a4883", Gs) \
     X(SynHar, "Synth Harp [GS]", "acd672a4-a2e8-48dd-b3ed-be3b9dbb799c", Gs) \
-    X(YaQiGs, "Yang Qin [GS]", "0bae67d7-e438-4449-9376-cac86d22a521", Gs) \
+    X(YaQiGs, "Yang Qin", "0bae67d7-e438-4449-9376-cac86d22a521", Gs) \
     X(YanQi2, "Yang Qin 2 [GS]", "89814371-b368-47a7-bfc4-37f67012c894", Gs) \
     X(SyYaQi, "Synth Yang Qin [GS]", "5a8bc0dd-36b1-4722-86f5-f17c704e5a53", Gs) \
     X(BriStr, "Bright Strings: [GS]", "128e4b24-6e52-491a-b5ff-81f74f7a5399", Gs) \
     X(ChaStr, "Chamber Strings [GS]", "30ed737f-3e13-4e67-88fa-f6f042475628", Gs) \
-    X(CeSeGs, "Cello section [GS]", "3fac620f-dfd8-4ad9-ac37-a5ddbe0c7040", Gs) \
+    X(CeSeGs, "Cello section", "3fac620f-dfd8-4ad9-ac37-a5ddbe0c7040", Gs) \
     X(BriSt2, "Bright Strings 2 [GS]", "d6e03bda-1909-45be-be69-6a33a4df9c88", Gs) \
     X(BriSt3, "Bright Strings 3 [GS]", "d3f930df-ca0f-4bb3-82a3-88373cf80036", Gs) \
     X(QuaStr, "Quad Strings [GS]", "e4505660-e2b4-40d8-9fe6-b3da619a4a21", Gs) \
     X(MilStr, "Mild Strings [GS]", "f8379fbb-0025-4040-9d93-b9d74b1cf066", Gs) \
     X(Orches, "Orchestra [GS]", "f773fda5-fc74-4245-9018-2d56863c7ec5", Gs) \
     X(Orche2, "Orchestra 2 [GS]", "868b33b2-da41-49c3-8249-a1ad1e31c354", Gs) \
-    X(TrOrGs, "Tremolo Orchestra [GS]", "864c40fb-e9f8-422d-809f-5199850dcd71", Gs) \
-    X(ChStGs, "Choir Strings [GS]", "603272e8-7ee7-4336-afe3-72bb7c7fc2b9", Gs) \
+    X(TrOrGs, "Tremolo Orchestra", "864c40fb-e9f8-422d-809f-5199850dcd71", Gs) \
+    X(ChStGs, "Choir Strings", "603272e8-7ee7-4336-afe3-72bb7c7fc2b9", Gs) \
     X(StrHor, "Strings + Horn [GS]", "2c1c2bd8-548d-4704-9e61-047b11cb5afa", Gs) \
     X(StrFlu, "Strings + Flute [GS]", "b61ae100-3070-49b8-a68d-6d16ad016798", Gs) \
     X(ChoSt2, "Choir Strings 2 [GS]", "6a975cf1-1a7c-4fe9-aa1d-f0b1615f3b9f", Gs) \
@@ -639,12 +641,12 @@
     X(VelStr, "Velo Strings [GS]", "92f3418d-4413-4784-8bde-ceab7f7437c1", Gs) \
     X(OctSt1, "Octave Strings 1 [GS]", "7c9688a9-c418-4ac1-93c7-bacfca71bfe3", Gs) \
     X(OctSt2, "Octave Strings 2 [GS]", "8d8b65f5-9719-4265-ad27-1d9e4a2b89bc", Gs) \
-    X(CoSeGs, "Contrabass Section [GS]", "fc392528-3db9-4a60-ab9c-6ed26de2e14f", Gs) \
-    X(St60Gs, "60s Strings [GS]", "e5c1173a-86f2-4213-abe1-2ab5053b8c02", Gs) \
+    X(CoSeGs, "Contrabass Section", "fc392528-3db9-4a60-ab9c-6ed26de2e14f", Gs) \
+    A(St60G2, "60s Strings", Gs) \
     X(SloSt2, "Slow Strings 2 [GS]", "d87c412a-47e8-42b8-b43e-f5b31de255ae", Gs) \
     X(SloSt3, "Slow Strings 3 [GS]", "e203c2d4-b00d-4f39-948b-d259d1a936cd", Gs) \
-    X(LeStGs, "Legato Strings [GS]", "c5621b6b-79e2-4d13-916c-8e72d3bc2982", Gs) \
-    X(WaStGs, "Warm Strings [GS]", "ccb5ed18-6605-4967-acd2-d33b1f789955", Gs) \
+    X(LeStGs, "Legato Strings", "c5621b6b-79e2-4d13-916c-8e72d3bc2982", Gs) \
+    X(WaStGs, "Warm Strings", "ccb5ed18-6605-4967-acd2-d33b1f789955", Gs) \
     X(SySlSt, "Synth Slow Strings [GS]", "bb13c620-6e68-45e4-91fa-922ac811bf18", Gs) \
     X(SySlS2, "Synth Slow Strings 2 [GS]", "88298d74-6812-4acc-976b-07e8ca10e486", Gs) \
     X(SyStCh, "Synth Strings + Choir [GS]", "0560f822-ced1-41a1-9ae3-e0bd8a7a66b0", Gs) \
@@ -654,7 +656,7 @@
     X(JPStri, "JP Strings [GS]", "01982395-88bd-41d2-b860-2353acf7eaa8", Gs) \
     X(ChoStr, "Chorus Strings [GS]", "dfe4ba10-8b34-4d3a-9d11-a1d9bc18df36", Gs) \
     X(SS3Gs2, "Synth Strings 3 [GS 2]", "a75e1051-297e-49d7-aeb7-9cd89683dd4a", Gs) \
-    X(SyS4Gs, "Synth Strings 4 [GS]", "eb6e5611-1cd3-4428-b5f6-cb2319aebb13", Gs) \
+    X(SyS4Gs, "Synth Strings 4", "eb6e5611-1cd3-4428-b5f6-cb2319aebb13", Gs) \
     X(SynSt6, "Synth Strings 6 [GS]", "9d0ece75-c9cb-4921-bcc0-0216cb998134", Gs) \
     X(SynSt7, "Synth Strings 7 [GS]", "0be08d5b-ed31-4444-897c-2767e22f08d7", Gs) \
     X(LofStr, "LoFi Strings [GS]", "8b8fa633-ef61-45b6-9fbe-00a843929b54", Gs) \
@@ -662,7 +664,7 @@
     X(HybStr, "Hybrid Strings [GS]", "ac8ca595-0369-4ae3-a7d5-82ba49e99630", Gs) \
     X(TroStr, "Tron Strings [GS]", "ea5ea270-0c4f-43fc-a28e-a4ba36fea14a", Gs) \
     X(NoiStr, "Noiz Strings [GS]", "20b25f80-ddcf-4626-90c2-e5305c5fa798", Gs) \
-    X(SyS5Gs, "Synth Strings 5 [GS]", "81fb9c0b-8bb4-4bb7-aa68-8f6af17ca391", Gs) \
+    X(SyS5Gs, "Synth Strings 5", "81fb9c0b-8bb4-4bb7-aa68-8f6af17ca391", Gs) \
     X(JunStr, "JUNO Strings [GS]", "79010561-305d-481d-aaba-18ffeb772d62", Gs) \
     X(FilOrc, "Filtered Orch [GS]", "d4ec48ad-ff2f-49a0-b40a-ea3cae7fb337", Gs) \
     X(JPSaSt, "JP Saw Strings [GS]", "0a69ff6b-0d17-475b-83ee-1948723803fe", Gs) \
@@ -709,22 +711,22 @@
     X(ChWoMa, "Chorus Woh Male [GS]", "91380361-4e90-4749-8d1e-904e74f92801", Gs) \
     X(VoAaMa, "Voice Aah Male [GS]", "a556d776-d9df-4875-b15b-717ee8bf07bd", Gs) \
     X(VoOoMa, "Voice Ooh Male [GS]", "5ebbfe88-ac06-48a5-9411-fd630a1b3f62", Gs) \
-    X(HummGs, "Humming [GS]", "8ff5ffea-10b5-4583-8f57-bad1e1a0c407", Gs) \
+    A(HummG2, "Humming", Gs) \
     X(SynVo2, "Synth Vox 2 [GS]", "23b8d13c-11f1-442b-9148-a61637d60ec0", Gs) \
     X(SynVo3, "Synth Vox 3 [GS]", "00ee0fc0-3990-4680-9c35-58322610a775", Gs) \
     X(SynVoi, "Synth Voice [GS]", "b6549911-4062-4d62-9f7c-26ae3eb7fe9b", Gs) \
     X(SilNig, "Silent Night [GS]", "db1dcf9e-c578-4b91-8eb7-e125aadfe606", Gs) \
-    X(SyV2Gs, "Synth Voice 2 [GS]", "f05826f5-7e6a-431b-8e23-5386a2e76c5b", Gs) \
+    X(SyV2Gs, "Synth Voice 2", "f05826f5-7e6a-431b-8e23-5386a2e76c5b", Gs) \
     X(VP330C, "VP330 Choir [GS]", "ead33ae9-e564-43e5-9869-49f1910183c2", Gs) \
     X(VinCho, "Vinyl Choir [GS]", "a43c0dff-9eb5-4a4f-9b90-e695c141aae6", Gs) \
     X(JX8PVo, "JX8P Vox [GS]", "2b731f8b-a467-4e21-a2d2-76cc9aad95ec", Gs) \
-    X(AnVoGs, "Analog Voice [GS]", "cc7f36b0-591e-49b0-acd4-8600f59a914f", Gs) \
-    X(BaHiGs, "Bass Hit [GS]", "0b524ac0-fdf0-479a-aaad-1b71ef982bd8", Gs) \
-    X(Hi6tGs, "6th Hit [GS]", "33d4c245-4d97-4717-bf25-4925ebeb4a7b", Gs) \
-    X(EuHiGs, "Euro Hit [GS]", "ad19f621-e9a1-4eb8-8372-fa2d22bfef6b", Gs) \
+    A(AnVoG2, "Analog Voice", Gs) \
+    X(BaHiGs, "Bass Hit", "0b524ac0-fdf0-479a-aaad-1b71ef982bd8", Gs) \
+    A(Hi6tG2, "6th Hit", Gs) \
+    A(EuHiG2, "Euro Hit", Gs) \
     X(ImpHit, "Impact Hit [GS]", "b20dd8db-deec-44cc-b936-8e1e58681a7b", Gs) \
     X(PhiHit, "Philly Hit [GS]", "7230bcb5-b48a-438f-833b-efa3a552420f", Gs) \
-    X(DoHiGs, "Double Hit [GS]", "0801006d-3ce8-4469-a8f2-4eaa33916be7", Gs) \
+    X(DoHiGs, "Double Hit", "0801006d-3ce8-4469-a8f2-4eaa33916be7", Gs) \
     X(PerHit, "Percussion Hit [GS]", "ce037e07-3fe1-4dd4-8e21-629f95db6e8e", Gs) \
     X(ShoWav, "Shock Wave [GS]", "e33291ca-f0bb-4e03-9f1b-71aad97762e2", Gs) \
     X(BouHit, "Bounce Hit [GS]", "05881b19-bf19-48ca-bbe4-2b35c68ef581", Gs) \
@@ -742,35 +744,35 @@
     X(StaHit, "Stack Hit [GS]", "9b9e5365-8790-44e7-8cf8-799e73f92483", Gs) \
     X(IndHit, "Industry Hit [GS]", "99c48638-338a-4bdf-96ca-a06bbbe52dd3", Gs) \
     X(ClaHit, "Clap Hit [GS]", "b8d6e7fc-616a-49d2-a2e9-71269a99cfaf", Gs) \
-    X(Tru2Gs, "Trumpet 2 [GS]", "68da9695-e848-49c5-98db-5393529aa631", Gs) \
+    X(Tru2Gs, "Trumpet 2", "68da9695-e848-49c5-98db-5393529aa631", Gs) \
     X(TrumGs, "Trumpet: [GS]", "00ebbadf-54b0-44c4-9a48-416a1a1ff56c", Gs) \
-    X(DaTrGs, "Dark Trumpet [GS]", "0ca77c6a-d5d6-4c8f-ae9f-b3ce4fdc323a", Gs) \
+    X(DaTrGs, "Dark Trumpet", "0ca77c6a-d5d6-4c8f-ae9f-b3ce4fdc323a", Gs) \
     X(TruNoi, "Trumpet & Noise [GS]", "0fddffdf-84cc-4c6c-9c09-846a944face4", Gs) \
-    X(FlHoGs, "Flugel Horn [GS]", "781b0217-14f6-4891-9d1f-41685051bfa0", Gs) \
+    X(FlHoGs, "Flugel Horn", "781b0217-14f6-4891-9d1f-41685051bfa0", Gs) \
     X(Tru4th, "4th Trumpets [GS]", "5a0963c4-65d9-4b0c-85c2-5b45b1776960", Gs) \
-    X(BrTrGs, "Bright Trumpet [GS]", "18614b7d-368a-4cbf-820d-640fbad49124", Gs) \
-    X(WaTrGs, "Warm Trumpet [GS]", "f1c89cf7-ba88-4d3b-ac56-96a2d51e50ef", Gs) \
+    X(BrTrGs, "Bright Trumpet", "18614b7d-368a-4cbf-820d-640fbad49124", Gs) \
+    X(WaTrGs, "Warm Trumpet", "f1c89cf7-ba88-4d3b-ac56-96a2d51e50ef", Gs) \
     X(WarTr2, "Warm Trumpet 2 [GS]", "35f3c47b-c7f2-4687-9994-85dc4e07367e", Gs) \
     X(TwiTru, "Twin Trumpet [GS]", "21c4e72b-fde6-4772-bd24-675d605dda6c", Gs) \
-    X(SyTrGs, "Synth Trumpet [GS]", "09cba527-23f1-4ae6-b913-3282f57c3238", Gs) \
-    X(Tro2Gs, "Trombone 2 [GS]", "8eec5c2e-c613-4935-86ff-df6bc1a58b74", Gs) \
+    X(SyTrGs, "Synth Trumpet", "09cba527-23f1-4ae6-b913-3282f57c3238", Gs) \
+    A(Tro2G2, "Trombone 2", Gs) \
     X(TwiTro, "Twin Trombones [GS]", "5559eafc-cdb2-4302-b825-879b88292230", Gs) \
     X(TroTub, "Trombones & Tuba [GS]", "e2e70ba5-f437-474a-a07c-5afd36e240e1", Gs) \
-    X(BriTGs, "Bright Trombone [GS]", "f6559f67-b8db-4daf-88a7-b31d7aa3f421", Gs) \
+    A(BrTrG2, "Bright Trombone", Gs) \
     X(BasTro, "Bass Trombone [GS]", "4a105da7-8acd-41a4-8c24-c3d94ee10691", Gs) \
-    X(EuphGs, "Euphonium [GS]", "167b5bc2-48cd-49ad-a265-d8030de8a849", Gs) \
-    X(Tub2Gs, "Tuba 2 [GS]", "88e50517-2ebc-4e57-8baf-95ef1556a964", Gs) \
+    X(EuphGs, "Euphonium", "167b5bc2-48cd-49ad-a265-d8030de8a849", Gs) \
+    X(Tub2Gs, "Tuba 2", "88e50517-2ebc-4e57-8baf-95ef1556a964", Gs) \
     X(TubHor, "Tuba + Horn [GS]", "8002f386-db12-4a88-b052-f59898ca6ab8", Gs) \
     X(CuMuTr, "Cup Muted Trumpet [GS]", "1904a014-11d9-4005-affd-74f9b096bb49", Gs) \
-    X(MuT2Gs, "Muted Trumpet 2 [GS]", "d8c03ba8-7d92-4f6c-84c7-77d6038bef9c", Gs) \
+    A(MuT2G2, "Muted Trumpet 2", Gs) \
     X(MutTr3, "Muted Trumpet 3 [GS]", "7873a750-371a-426c-b276-ff1634bf8025", Gs) \
     X(MutHor, "Muted Horns [GS]", "c720cd5f-853d-4591-867b-7ddd86e976f8", Gs) \
-    X(FrH2Gs, "French Horn 2 [GS]", "b4994c26-e68d-430a-89e2-c712b3a4fe27", Gs) \
+    X(FrH2Gs, "French Horn 2", "b4994c26-e68d-430a-89e2-c712b3a4fe27", Gs) \
     X(HorOrc, "Horn + Orchestra [GS]", "c4101d5c-bc80-467c-8c51-92a430960af3", Gs) \
     X(WiFrHo, "Wide French Horns [GS]", "bc8c2571-f0b3-4c97-9103-6914cda9c539", Gs) \
     X(FrHoSl, "French Horn Slow: [GS]", "9469c1a1-7863-475e-bf41-db19ec801bfc", Gs) \
     X(DuaHor, "Dual Horns [GS]", "028b7f53-bd79-4f1d-ad2d-c865bb64a7e7", Gs) \
-    X(SyHoGs, "Synth Horn [GS]", "c8bbbb07-d9d6-4492-afa7-2f99d02862bf", Gs) \
+    X(SyHoGs, "Synth Horn", "c8bbbb07-d9d6-4492-afa7-2f99d02862bf", Gs) \
     X(FrHoRi, "French Horn Rip [GS]", "65fffbba-4e37-4a8e-990f-61494d0e0f74", Gs) \
     X(BraFor, "Brass Fortissimo [GS]", "fce116a7-f1a9-4bcc-a111-1dc7868cea91", Gs) \
     X(BonSec, "Bones Section [GS]", "c5099213-1a41-4935-bf67-2dfb3d31a93c", Gs) \
@@ -782,9 +784,9 @@
     X(BraSfo, "Brass Sforzando [GS]", "472e8634-0d64-4095-a8c1-bd3d2cea8968", Gs) \
     X(BraSf2, "Brass Sforzando 2 [GS]", "973b8149-bea1-472d-bf58-8d02391dff9b", Gs) \
     X(FaPoBr, "Fat Pop Brass [GS]", "afe759e0-d68d-4091-abb0-aea9422e1a0e", Gs) \
-    X(BrFaGs, "Brass Fall [GS]", "e270ca17-6dba-43f8-89ec-0d275aa22358", Gs) \
+    X(BrFaGs, "Brass Fall", "e270ca17-6dba-43f8-89ec-0d275aa22358", Gs) \
     X(TruFal, "Trumpet Fall [GS]", "0ad67ad0-c305-4e31-81ee-4a144991c93f", Gs) \
-    X(OcBrGs, "Octave Brass [GS]", "660808db-687e-4fe1-a757-a115a422a6eb", Gs) \
+    X(OcBrGs, "Octave Brass", "660808db-687e-4fe1-a757-a115a422a6eb", Gs) \
     X(BraRee, "Brass + Reed [GS]", "802cfb33-837e-4cc9-a98d-5b38cdeaad40", Gs) \
     X(FatRee, "Fat + Reed [GS]", "5e7b809c-3781-4c93-9153-95bb651e0a5b", Gs) \
     X(OrcBra, "Orchestra Brass [GS]", "7dbf6116-71f3-4f95-8d6e-fca98e888431", Gs) \
@@ -797,7 +799,7 @@
     X(StaBra, "Stack Brass [GS]", "3700084e-c716-401c-9cd4-18532ec87a44", Gs) \
     X(SH5Bra, "SH-5 Brass [GS]", "6571676b-1a36-4dfe-801f-ce92e132df41", Gs) \
     X(MKSBra, "MKS Brass [GS]", "4669aab9-d869-49bd-a3ee-33076d4b8a0c", Gs) \
-    X(JuBrGs, "Jump Brass [GS]", "8fb73971-a6df-4c73-a9a7-7748c294cb9b", Gs) \
+    A(JuBrG2, "Jump Brass", Gs) \
     X(ProBra, "Pro Brass [GS]", "914ce514-e6b4-4cbb-baa3-712c730a304f", Gs) \
     X(P5Bras, "P5 Brass [GS]", "6a37cfac-260f-4e87-b482-ec71ec6358d0", Gs) \
     X(OrSyBr, "Orchestra Synth Brass [GS]", "4c74dc07-a2fa-41e5-86b8-4b868131d674", Gs) \
@@ -805,10 +807,10 @@
     X(HybBra, "Hybrid Brass [GS]", "b80b7d04-d2ea-4069-8d77-b424dbc8dabd", Gs) \
     X(OcSyB2, "Octave Synth Brass 2 [GS]", "d79a06a0-c928-449c-9747-98470b179433", Gs) \
     X(BPFBra, "BPF Brass [GS]", "3894d497-901a-41b2-9252-9450b582b412", Gs) \
-    X(SoBrGs, "Soft Brass [GS]", "5d5920d7-c9dc-4268-8b90-5f4c4ec2cc2f", Gs) \
+    X(SoBrGs, "Soft Brass", "5d5920d7-c9dc-4268-8b90-5f4c4ec2cc2f", Gs) \
     X(WarBra, "Warm Brass [GS]", "5f9349e2-f3ca-40b1-9213-90ca1e385935", Gs) \
-    X(SyB3Gs, "Synth Brass 3 [GS]", "8bcdd94b-6d4a-4086-8eea-b0507f4bca54", Gs) \
-    X(SyBrGs, "Sync Brass [GS]", "b5e9323f-5d4d-4a08-b19e-eb6ed9cf88c7", Gs) \
+    A(SyB3G2, "Synth Brass 3", Gs) \
+    X(SyBrGs, "Sync Brass", "b5e9323f-5d4d-4a08-b19e-eb6ed9cf88c7", Gs) \
     X(FaSyBr, "Fat Synth Brass [GS]", "d93ab1b9-29ae-4fb0-bea2-e956d49568b7", Gs) \
     X(DeSyBr, "Deep Synth Brass [GS]", "04f81a62-b3cd-432c-b87e-a3fffb2de0c6", Gs) \
     X(SyBrSf, "Synth Brass sfz [GS]", "0660d113-0a5a-46f1-a380-2eb594c2b7ed", Gs) \
@@ -822,13 +824,13 @@
     X(AlSaEx, "Alto Sax Expressive [GS]", "bdc249a4-b8b0-419a-93d2-760f482959c3", Gs) \
     X(GroSax, "Grow Sax [GS]", "5662c1d6-8f82-45c9-aa39-276bdff6db71", Gs) \
     X(AlSaTr, "Alto Sax + Trumpet [GS]", "dd0221c5-9d50-4354-8b42-3f07271eb93a", Gs) \
-    X(SaSeGs, "Sax Section [GS]", "002ac10b-d1a6-4320-a9f5-9ebedc71aa9e", Gs) \
+    X(SaSeGs, "Sax Section", "002ac10b-d1a6-4320-a9f5-9ebedc71aa9e", Gs) \
     X(TeSaGs, "Tenor Sax: [GS]", "ee06123a-7733-4010-894e-db67706972f4", Gs) \
     X(BrTSGs, "Breathy Tenor Sax: [GS]", "85728442-a910-4d71-b5f1-c88d1d32c1d9", Gs) \
     X(SyTeSa, "Synth Tenor Sax [GS]", "cd5f18d5-fbdc-4682-a1e2-27e177f4cbb8", Gs) \
     X(BaSaGs, "Baritone Sax: [GS]", "b9cb5deb-fbb3-41f5-bf5e-7e5e109df1dc", Gs) \
     X(BaTeSa, "Baritone & Tenor Sax [GS]", "b97b8836-e55c-4429-afaf-85ad16b35a89", Gs) \
-    X(ObExGs, "Oboe Expressive [GS]", "2f2e7425-7029-4d10-98ce-6d435170755d", Gs) \
+    X(ObExGs, "Oboe Expressive", "2f2e7425-7029-4d10-98ce-6d435170755d", Gs) \
     X(MulRee, "Multi Reed [GS]", "68c676d1-e80e-4dec-b214-fb6a18d1c66c", Gs) \
     X(BsClar, "Bs Clarinet [GS]", "2d68b58b-50aa-4d33-9487-e335fa323892", Gs) \
     X(MulWin, "Multi Wind [GS]", "fa08c6d7-a978-416f-91c9-505d18f5d178", Gs) \
@@ -844,7 +846,7 @@
     X(PipRee, "Pipe & Reed [GS]", "685d5b41-ff93-4c8f-b304-db3c08f6ca24", Gs) \
     X(TroFlu, "Tron Flute [GS]", "079b5f14-8ccf-4d7c-b1b0-f4161f980b4a", Gs) \
     X(IndFlu, "Indian Flute [GS]", "d059c24f-414c-48c6-adc9-e7d6cd8804d6", Gs) \
-    X(KawaGs, "Kawala [GS]", "5c2baf9b-726a-4171-aa21-6817a562f04c", Gs) \
+    X(KawaGs, "Kawala", "5c2baf9b-726a-4171-aa21-6817a562f04c", Gs) \
     X(Zampon, "Zampona [GS]", "de5c5cb8-975b-49b2-9739-87c07c94a666", Gs) \
     X(ZamAtt, "Zampona Attack [GS]", "7122a8f9-bb06-4bae-a65c-a66ddba38a12", Gs) \
     X(TinWhi, "Tin Whistle [GS]", "ee7aeb7a-0950-42df-8e8f-675ebe3a05c1", Gs) \
@@ -857,10 +859,10 @@
     X(MellFM, "Mellow FM [GS]", "6b5df502-2792-4b8a-9bbe-5a7fa662b8ac", Gs) \
     X(CCSolo, "CC Solo [GS]", "08e01766-8fb1-4b16-a8e9-16844eecc823", Gs) \
     X(Shmoog, "Shmoog [GS]", "1359e82a-39f1-4b20-b880-a7567176cd69", Gs) \
-    X(LMSqGs, "LM Square [GS]", "dae7d043-7a45-4929-bfe4-7b6ded63065e", Gs) \
+    X(LMSqGs, "LM Square", "dae7d043-7a45-4929-bfe4-7b6ded63065e", Gs) \
     X(J8000T, "JP8000 TWM [GS]", "6f5e923d-0fd8-43ba-9d44-f273cd0cf81d", Gs) \
     X(Si2600, "2600 Sine [GS]", "2154a01f-e178-48bd-bd71-96b7e51ee127", Gs) \
-    X(SiLeGs, "Sine Lead [GS]", "b7ed1ceb-79df-496a-bcdc-f3e8ffee32d5", Gs) \
+    X(SiLeGs, "Sine Lead", "b7ed1ceb-79df-496a-bcdc-f3e8ffee32d5", Gs) \
     X(KGLead, "KG Lead [GS]", "3bea94f5-0553-4e98-a8a9-3de1ec0e079e", Gs) \
     X(TwiSin, "Twin Sine [GS]", "8c8a0450-92f8-46ca-88cc-4c65c9799960", Gs) \
     X(P5Squa, "P5 Square [GS]", "87464302-e316-4c81-afd7-c22cff3abecb", Gs) \
@@ -871,7 +873,7 @@
     X(Di3032, "303 Square Distortion 2 [GS]", "e99a078f-97da-4f53-a24e-f928ba2df2de", Gs) \
     X(MiS303, "303 Mix Square [GS]", "83d0fcec-0f0f-449c-a414-c525da77e3d2", Gs) \
     X(DuSqSa, "Dual Square & Saw [GS]", "ae0c566d-c386-4aa9-9b35-4f4bf8c8c7d3", Gs) \
-    X(PuLeGs, "Pulse Lead [GS]", "e3ae1875-8889-41f8-9942-e2fb13ff49f7", Gs) \
+    X(PuLeGs, "Pulse Lead", "e3ae1875-8889-41f8-9942-e2fb13ff49f7", Gs) \
     X(JP8PL1, "JP8 Pulse Lead 1 [GS]", "022a7eae-aa6f-4737-90d1-03b8f6687807", Gs) \
     X(JP8PL2, "JP8 Pulse Lead 2 [GS]", "913d3247-863e-4bd5-add0-6c54f5a8c6e7", Gs) \
     X(MGRePu, "MG Resonant Pulse [GS]", "1f590ab1-2eea-4a89-9b56-8cd01259f9eb", Gs) \
@@ -886,19 +888,19 @@
     X(OB2Saw, "OB2 Saw [GS]", "96fd07bb-3030-41ef-a5ad-ec787e7cd402", Gs) \
     X(PulSaw, "Pulse Saw [GS]", "a0625781-9b99-4086-a9d8-c57795d319d5", Gs) \
     X(FeliGR, "Feline GR [GS]", "d17a6cd1-1f75-4cf7-a94e-65bacc5f9c1c", Gs) \
-    X(BiLeGs, "Big Lead [GS]", "ba65356f-ac8b-4450-ba29-b239c6202ec6", Gs) \
+    X(BiLeGs, "Big Lead", "ba65356f-ac8b-4450-ba29-b239c6202ec6", Gs) \
     X(VelLea, "Velo Lead [GS]", "d23abac2-31ec-44a0-ad7e-d4ccc35b2210", Gs) \
     X(GR300, "GR-300 [GS]", "1e312120-c6b6-4cfe-ab16-495c030b064c", Gs) \
     X(LASaw, "LA Saw [GS]", "b25aaee1-80ed-4ad0-8dfc-a78bf0093894", Gs) \
     X(DocSol, "Doctor Solo [GS]", "218ccf23-bfc1-494f-9be7-203edd5dc3c6", Gs) \
-    X(FaSLGs, "Fat Saw Lead [GS]", "fab38dc3-7327-4455-91ff-1dff33265c5a", Gs) \
+    X(FaSLGs, "Fat Saw Lead", "fab38dc3-7327-4455-91ff-1dff33265c5a", Gs) \
     X(JP8000, "JP8000 Saw [GS]", "804b8bcc-45da-47a6-9cbd-05702116c8b8", Gs) \
     X(D50FaS, "D-50 Fat Saw [GS]", "66f28ab6-9658-4bf8-85b5-e46c856c1bf5", Gs) \
     X(OBDoSa, "OB Double Saw [GS]", "65d43805-8ad8-47f7-996e-02f8b398745c", Gs) \
     X(JPDoSa, "JP Double Saw [GS]", "8bf1b0bb-2921-4a10-b972-ef3357316201", Gs) \
     X(FaSaL2, "Fat Saw Lead 2 [GS]", "1e131ef3-74a3-4c78-b1c9-b5222f37de41", Gs) \
     X(JPSuSa, "JP Super Saw [GS]", "016802b1-491e-44df-9184-3f1ca63a6683", Gs) \
-    X(WaSyGs, "Waspy Synth [GS]", "ba9916ca-0ab2-4cec-a2e1-62cc498f2500", Gs) \
+    X(WaSyGs, "Waspy Synth", "ba9916ca-0ab2-4cec-a2e1-62cc498f2500", Gs) \
     X(PMLead, "PM Lead [GS]", "27af7867-8740-463b-883a-0e03de487faa", Gs) \
     X(CSSaLe, "CS Saw Lead [GS]", "675fe21f-105f-4f6f-8689-85aa226c56d4", Gs) \
     X(MGSaw1, "MG Saw 1 [GS]", "ba38a46a-a3b5-4449-a0bb-67020a550f92", Gs) \
@@ -912,7 +914,7 @@
     X(OBSaLe, "OB Saw Lead [GS]", "5381dc2a-3dbc-4bb0-b412-d4e47744125d", Gs) \
     X(P5SaLe, "P5 Saw Lead [GS]", "42508515-2183-40c9-bb5f-973f85627d3b", Gs) \
     X(MGUnis, "MG unison [GS]", "35fda808-4f5a-4f8a-a9fd-5ff80a717785", Gs) \
-    X(OcSLGs, "Octave Saw Lead [GS]", "36a03548-6bd8-49a3-94aa-f59be52ba065", Gs) \
+    X(OcSLGs, "Octave Saw Lead", "36a03548-6bd8-49a3-94aa-f59be52ba065", Gs) \
     X(NatLea, "Natural Lead [GS]", "9d54e2a6-9aa4-4bd5-b55d-f842b8fb6915", Gs) \
     X(SeqSa1, "Sequence Saw 1 [GS]", "81e46285-7846-4d3a-98b2-3d9c30b134e5", Gs) \
     X(SeqSa2, "Sequence Saw 2 [GS]", "77216046-a232-4434-ad2f-83f822823ab8", Gs) \
@@ -922,7 +924,7 @@
     X(RhySaw, "Rhythmic Saw [GS]", "ec85451c-d5fb-4e87-b3e6-bf8a4b133924", Gs) \
     X(SeqSaw, "Sequenced Saw [GS]", "eab0d467-f163-4a3a-81a8-1740dc9be9b5", Gs) \
     X(TecSaw, "Techno Saw [GS]", "32622423-3659-4eeb-8165-5bfd16e43d42", Gs) \
-    X(VeSyGs, "Vent Synth [GS]", "24092ac4-3cea-4e76-a4ef-fcb1d0c635c9", Gs) \
+    X(VeSyGs, "Vent Synth", "24092ac4-3cea-4e76-a4ef-fcb1d0c635c9", Gs) \
     X(PuPaLe, "Pure Pan Lead [GS]", "42d1d202-660d-4dda-8f00-d314153dc79d", Gs) \
     X(LMPuLe, "LM Pure Lead [GS]", "b060ffdb-16f8-492c-afc9-6a6c9842eb76", Gs) \
     X(LMBlLe, "LM Blow Lead [GS]", "932f2b1e-1059-4b18-8dab-29ff3acd882d", Gs) \
@@ -936,7 +938,7 @@
     X(MadLea, "Mad Lead [GS]", "5be37cdd-d57b-4fe6-85df-f9f24721170d", Gs) \
     X(CroLea, "Crowding Lead [GS]", "07b9d12e-3ef0-4684-8f16-a4782c2b6a01", Gs) \
     X(DouSqu, "Double Square [GS]", "355ddc8c-72f1-4001-bd8f-a0f82b91c794", Gs) \
-    X(WiLeGs, "Wire Lead [GS]", "48f90b6d-1861-416a-8294-f2f9f9a6590f", Gs) \
+    X(WiLeGs, "Wire Lead", "48f90b6d-1861-416a-8294-f2f9f9a6590f", Gs) \
     X(FBChar, "FB. Charang [GS]", "7bf0f8ab-a2b9-49db-85ee-dae5621dcc32", Gs) \
     X(FaGRLe, "Fat GR Lead [GS]", "d1f51cc2-0bd0-4e72-98d3-e7230acb81da", Gs) \
     X(WiGRLe, "Windy GR Lead [GS]", "e6c4d589-18b5-4ac9-9f3f-5cba28d9fd04", Gs) \
@@ -958,7 +960,7 @@
     X(SO2600, "2600 Sub Oscillator [GS]", "37c2e336-37dc-4b29-b2dd-7f0ccd0421db", Gs) \
     X(J8000F, "JP8000 Fd Oscillator [GS]", "dae721de-c766-4ac9-b8d3-8f1c754c438f", Gs) \
     X(SolVo2, "Solo Vox 2 [GS]", "d7b14dc5-8f7e-4198-8850-7fc345cbec8d", Gs) \
-    X(VoLeGs, "Vox Lead [GS]", "5f224331-5d6c-4d39-b7f9-5203988d3d8d", Gs) \
+    X(VoLeGs, "Vox Lead", "5f224331-5d6c-4d39-b7f9-5203988d3d8d", Gs) \
     X(LFOVox, "LFO Vox [GS]", "16991e79-4040-4c02-ac62-a7eee84eeaf8", Gs) \
     X(VoxLe2, "Vox Lead 2 [GS]", "ac9004eb-8bcd-4d33-b5bc-22ae10e8fcc9", Gs) \
     X(BigFiv, "Big Fives [GS]", "ff91eaec-4e80-475f-9e34-0a2178999194", Gs) \
@@ -969,7 +971,7 @@
     X(J80005, "JP8000 5th FB [GS]", "a4c94ab8-14b4-43e0-940e-7d765a4017ab", Gs) \
     X(Lea4th, "4th Lead [GS]", "3ff63b64-3c6c-4d9a-b3ae-0a8c04338402", Gs) \
     X(BigRaw, "Big & Raw [GS]", "3a2a4176-a8ac-442a-9d8e-2eb64cab09f0", Gs) \
-    X(FaPeGs, "Fat & Perky [GS]", "1d510b66-ed8f-4d25-bcae-c02cafef2675", Gs) \
+    X(FaPeGs, "Fat & Perky", "1d510b66-ed8f-4d25-bcae-c02cafef2675", Gs) \
     X(JunRav, "JUNO Rave [GS]", "8e6f9910-b392-4f4b-8965-4a4b1bb5f20b", Gs) \
     X(JP8BL1, "JP8 Bass Lead 1 [GS]", "11020ec7-ec61-4e41-ad6c-955711f30f3b", Gs) \
     X(JP8BL2, "JP8 Bass Lead 2 [GS]", "4265dfce-bd93-4576-bbf3-b7effa034550", Gs) \
@@ -983,10 +985,10 @@
     X(AfterD, "After D ! [GS]", "6637e8b8-8fdb-43dc-a220-26235f199f57", Gs) \
     X(HaP260, "260 Harm Pad [GS]", "369b22f2-4a3a-473e-b231-6fb94c2ada6b", Gs) \
     X(ThiMat, "Thick Matrix [GS]", "12ec2d91-b0b1-4ccd-94c8-1573975a83b3", Gs) \
-    X(HoPaGs, "Horn Pad [GS]", "66e8526f-d0bd-4634-9ee5-8b7452ce87c5", Gs) \
+    X(HoPaGs, "Horn Pad", "66e8526f-d0bd-4634-9ee5-8b7452ce87c5", Gs) \
     X(RotStr, "Rotary Strng [GS]", "43eb67bc-985c-42de-ace2-84426dbe26ee", Gs) \
     X(OBSoPa, "OB Soft Pad [GS]", "d7dbd188-bea9-4a07-b835-a37c67b39c26", Gs) \
-    X(SiPaGs, "Sine Pad [GS]", "bb1864db-de39-4884-a51a-1a3b44f348be", Gs) \
+    X(SiPaGs, "Sine Pad", "bb1864db-de39-4884-a51a-1a3b44f348be", Gs) \
     X(OBSoP2, "OB Soft Pad2 [GS]", "11a6c4fe-66c7-4ad3-aeb4-54b72381717c", Gs) \
     X(OctPad, "Octave Pad [GS]", "e33dba9f-4c43-4827-b9ee-0747bd79497f", Gs) \
     X(StaPad, "Stack Pad [GS]", "ccb332e9-06ea-4080-afbd-460b26a5c5af", Gs) \
@@ -1011,7 +1013,7 @@
     X(MinRav, "Minor Rave [GS]", "a522b142-bdd5-4218-a2e5-2482b774d7be", Gs) \
     X(HeavII, "Heaven II [GS]", "03762e69-31cd-477d-8704-671f3948d561", Gs) \
     X(SCHeav, "SC Heaven [GS]", "a633be14-219c-47c1-9fc1-2f0ef6310e6c", Gs) \
-    X(ItopGs, "Itopia [GS]", "c44d5b1a-ab4f-4dc4-944f-9ed70727ac54", Gs) \
+    X(ItopGs, "Itopia", "c44d5b1a-ab4f-4dc4-944f-9ed70727ac54", Gs) \
     X(WatSpa, "Water Space [GS]", "0498bd00-273c-40be-beca-b54261094ce2", Gs) \
     X(ColSpa, "Cold Space [GS]", "05007287-dbae-4c71-8621-3e903df3a780", Gs) \
     X(NoiPea, "Noise Peaker [GS]", "62d6bd68-7c94-4de2-bf6c-216df0de494e", Gs) \
@@ -1025,7 +1027,7 @@
     X(BePa7t, "7th Bell Pad [GS]", "ad4b1b66-0a6a-48d9-a91b-539688f28953", Gs) \
     X(SteGla, "Steel Glass [GS]", "4d2b82b8-f4d5-4d12-9034-e104f2216b6d", Gs) \
     X(BotSta, "Bottle Stack [GS]", "fbc54c1e-11a7-4b5e-87d2-ba40bd42ebe9", Gs) \
-    X(TiPaGs, "Tine Pad [GS]", "8fe45fd4-ac37-4481-bb48-e61418b2f468", Gs) \
+    X(TiPaGs, "Tine Pad", "8fe45fd4-ac37-4481-bb48-e61418b2f468", Gs) \
     X(PanPad, "Panner Pad [GS]", "39bda6d2-b36f-4275-a62c-e6ccc8ffd6c6", Gs) \
     X(StePad, "Steel Pad [GS]", "f9773053-ca9b-42a3-b093-3aced2d13116", Gs) \
     X(SpeRav, "Special Rave [GS]", "3cdb3fcc-d492-477c-b1c8-9e087a63f9b0", Gs) \
@@ -1037,42 +1039,42 @@
     X(SynPa2, "SynVox Pad 2 [GS]", "e5aa3726-0a65-466f-b527-a254ca83edb9", Gs) \
     X(BreRis, "Breath & Rise [GS]", "4245fb83-31f2-45a0-97bb-c5111fce2791", Gs) \
     X(TeaVoi, "Tears Voices [GS]", "f1d46753-b69e-4da2-b6de-ad4a43c344d6", Gs) \
-    X(PoPaGs, "Polar Pad [GS]", "58addd0f-756f-4637-8dc1-7dab398f4d1f", Gs) \
+    X(PoPaGs, "Polar Pad", "58addd0f-756f-4637-8dc1-7dab398f4d1f", Gs) \
     X(AmbBPF, "Ambient BPF [GS]", "a0d94ea9-e414-4314-8ce5-c0cd6756489d", Gs) \
     X(SyncPa, "Sync Pad [GS]", "43975851-4b52-4f59-a419-581786c40b57", Gs) \
     X(Warrio, "Warriors [GS]", "1b06999f-02f6-424a-883a-f1ad3c52a14b", Gs) \
-    X(ConvGs, "Converge [GS]", "9d52e737-64b1-45b1-9b58-65879d928555", Gs) \
-    X(ShwiGs, "Shwimmer [GS]", "c3484d5f-293f-4bea-8ec7-ffb31787227d", Gs) \
+    X(ConvGs, "Converge", "9d52e737-64b1-45b1-9b58-65879d928555", Gs) \
+    X(ShwiGs, "Shwimmer", "c3484d5f-293f-4bea-8ec7-ffb31787227d", Gs) \
     X(CelPad, "Celestial Pad [GS]", "8e9cabe5-b35a-4ab3-bf2b-36a95b63d9b6", Gs) \
     X(BagSwe, "Bag Sweep [GS]", "131d6a18-3d6a-4d24-841f-900ddee472c4", Gs) \
     X(SwePip, "Sweep Pipe [GS]", "f71c2fa1-e150-41e2-a35c-d17c99e26e17", Gs) \
     X(SweSta, "Sweep Stack [GS]", "be79a3d3-c9f0-4793-a48f-e13f9205aa29", Gs) \
     X(DeeSwe, "Deep Sweep [GS]", "d52f6afa-5410-4e87-97c5-0131d12d73ea", Gs) \
     X(StrPad, "Stray Pad [GS]", "64830695-5dd9-48eb-841c-2a30821df1dc", Gs) \
-    X(HaRaGs, "Harmo Rain [GS]", "dc88b2f9-7352-4921-9dbe-24056d488a78", Gs) \
+    X(HaRaGs, "Harmo Rain", "dc88b2f9-7352-4921-9dbe-24056d488a78", Gs) \
     X(AfrWoo, "African wood [GS]", "6786076c-b6fc-4df8-bccc-bb2a49ce461c", Gs) \
     X(AnkPad, "Anklung Pad [GS]", "6582902b-11c0-453c-821b-c54659b7516f", Gs) \
     X(RatPad, "Rattle Pad [GS]", "a370b899-37a4-43e6-acea-e455c1555579", Gs) \
     X(SawImp, "Saw Impulse [GS]", "6e56d76b-2d97-4a2a-8240-5757fbabad49", Gs) \
     X(StraSt, "Strange Str. [GS]", "0e57b25a-a1c8-4c9e-ac63-85790a4bf7c6", Gs) \
     X(FasPad, "FastFWD Pad [GS]", "e26753d7-8551-4cc4-a736-a2c9b2845b7f", Gs) \
-    X(ClPaGs, "Clavi Pad [GS]", "79130f00-912c-485b-bdff-07ec259d5b57", Gs) \
+    X(ClPaGs, "Clavi Pad", "79130f00-912c-485b-bdff-07ec259d5b57", Gs) \
     X(EPPad, "EP Pad [GS]", "fd6d8e25-b8ed-499f-934d-56bc0a5ce9b7", Gs) \
     X(TamPad, "Tambra Pad [GS]", "3580b802-4d8f-402f-a495-c4654b9b4bce", Gs) \
     X(CPPad, "CP Pad [GS]", "8d905a1d-aea5-4e76-8ed1-337e9745f3da", Gs) \
-    X(AnceGs, "Ancestral [GS]", "819bd2b7-0ded-48a5-bef9-e85c02b49d13", Gs) \
-    X(ProlGs, "Prologue [GS]", "abf43ef7-f958-4027-befa-e98c9f5663b0", Gs) \
+    X(AnceGs, "Ancestral", "819bd2b7-0ded-48a5-bef9-e85c02b49d13", Gs) \
+    X(ProlGs, "Prologue", "abf43ef7-f958-4027-befa-e98c9f5663b0", Gs) \
     X(Prolo2, "Prologue 2 [GS]", "c789e55c-f20c-424a-ab81-b03f0f1e593e", Gs) \
     X(HolStr, "Hols Strings [GS]", "bc1de0c4-7b0e-4168-9f04-f91ce296185d", Gs) \
     X(HisWav, "History Wave [GS]", "143c063a-0d64-4d0e-8c28-cafdce4933ee", Gs) \
-    X(RaveGs, "Rave [GS]", "ad470453-c0fe-4281-b3e6-972f041933d5", Gs) \
-    X(SyMaGs, "Synth Mallet [GS]", "a8e2c5c8-dc68-4b25-8dca-bf286de7d5f0", Gs) \
-    X(SoCrGs, "Soft Crystal [GS]", "23ec5ce2-7cb3-42fa-91b7-ba8226555de8", Gs) \
+    X(RaveGs, "Rave", "ad470453-c0fe-4281-b3e6-972f041933d5", Gs) \
+    X(SyMaGs, "Synth Mallet", "a8e2c5c8-dc68-4b25-8dca-bf286de7d5f0", Gs) \
+    X(SoCrGs, "Soft Crystal", "23ec5ce2-7cb3-42fa-91b7-ba8226555de8", Gs) \
     X(RouGlo, "Round Glock [GS]", "cbb94e3f-0432-4719-9ae6-824751154ca0", Gs) \
     X(LouGlo, "Loud Glock [GS]", "9e58a0ec-9e55-4e7e-bd53-5de33af3ff3b", Gs) \
     X(GloChi, "Glocken Chime [GS]", "03acecc6-de5b-4c13-ae70-db99dfe748e1", Gs) \
-    X(ClBeGs, "Clear Bells [GS]", "52e31f02-4abe-4e06-84f0-be56aebba99c", Gs) \
-    X(ChrBGs, "Christmas Bells [GS]", "c489bf6b-9b67-483d-b3cd-1753843df19a", Gs) \
+    X(ClBeGs, "Clear Bells", "52e31f02-4abe-4e06-84f0-be56aebba99c", Gs) \
+    X(ChrBGs, "Christmas Bells", "c489bf6b-9b67-483d-b3cd-1753843df19a", Gs) \
     X(VibBel, "Vibra Bells [GS]", "99963f20-5063-49d5-b5cc-738c8c43e6a5", Gs) \
     X(DigBel, "Digi Bells [GS]", "4966a7b5-37b9-4a17-8ac1-4571d69691e9", Gs) \
     X(MusBel, "Music Bells [GS]", "49303b99-986d-4af2-abad-114cf7ce90e8", Gs) \
@@ -1080,25 +1082,25 @@
     X(BloBel, "Blow Bells [GS]", "cf7c604d-d170-41fd-bcc3-a4134ea9deb8", Gs) \
     X(HypBel, "Hyper Bells [GS]", "283dbe67-c844-446d-bd49-9397854bea05", Gs) \
     X(ChoBel, "Choral Bells [GS]", "9c2c9a77-f86c-4fea-861e-8e352adba2f6", Gs) \
-    X(AiBeGs, "Air Bells [GS]", "d46af3ee-0a4b-4430-8a44-d068a0e6510e", Gs) \
-    X(BeHaGs, "Bell Harp [GS]", "45ade68e-a0c3-4339-9d1a-117627eaabbd", Gs) \
-    X(GameGs, "Gamelimba [GS]", "f948a32b-9b28-4fe4-bb7d-87af54bbcae4", Gs) \
+    X(AiBeGs, "Air Bells", "d46af3ee-0a4b-4430-8a44-d068a0e6510e", Gs) \
+    X(BeHaGs, "Bell Harp", "45ade68e-a0c3-4339-9d1a-117627eaabbd", Gs) \
+    X(GameGs, "Gamelimba", "f948a32b-9b28-4fe4-bb7d-87af54bbcae4", Gs) \
     X(JunBel, "JUNO Bells [GS]", "239786d9-ffff-43d8-99e6-74f28719ad52", Gs) \
     X(JPBell, "JP Bells [GS]", "c3f946ea-e4e3-468c-97d3-69f2b54e1065", Gs) \
     X(PizBel, "Pizz Bells [GS]", "8d23c06d-c5a8-4a5f-9032-6316a25731e2", Gs) \
     X(BotBel, "Bottom Bells [GS]", "90ee7a48-bd67-4fc8-b9d0-80a2af2c6567", Gs) \
-    X(WaAtGs, "Warm Atmosphere [GS]", "0f98e7df-7ddf-4406-b6ea-7d57f3b9416f", Gs) \
-    X(NyHaGs, "Nylon Harp [GS]", "1a58b150-868a-4875-aa09-a0214edbf443", Gs) \
+    X(WaAtGs, "Warm Atmosphere", "0f98e7df-7ddf-4406-b6ea-7d57f3b9416f", Gs) \
+    X(NyHaGs, "Nylon Harp", "1a58b150-868a-4875-aa09-a0214edbf443", Gs) \
     X(Harpvo, "Harpvox [GS]", "3def0235-ad30-4e3c-a1fd-faa60236ec64", Gs) \
     X(HolRel, "Hollow Releas [GS]", "208a1b26-35c2-4b4d-b5cd-523193429c42", Gs) \
     X(NylRho, "Nylon + Rhodes [GS]", "f20eedc4-f13c-4a00-a584-6deabee5a73c", Gs) \
     X(AmbPad, "Ambient Pad [GS]", "7222a8d6-7027-4bf0-a4cb-e3e6dd795992", Gs) \
     X(Invisi, "Invisible [GS]", "f66a127d-f998-40e7-948a-892cc8d1046e", Gs) \
     X(PulKey, "Pulsey Key [GS]", "c7306c90-2276-4823-a8cf-1f026fdc3735", Gs) \
-    X(NoPiGs, "Noise Piano [GS]", "a4223ec3-e71c-43bd-96ce-5dc140c20af9", Gs) \
+    X(NoPiGs, "Noise Piano", "a4223ec3-e71c-43bd-96ce-5dc140c20af9", Gs) \
     X(HeaAtm, "Heaven Atmosphere [GS]", "9cf7728d-b67c-41cd-a8d2-ef2a5d6eaf88", Gs) \
     X(TamAtm, "Tambra Atmosphere [GS]", "3b3b8ba8-e838-4f70-8bd1-ec79c7b7f010", Gs) \
-    X(ShStGs, "Shining Star [GS]", "11c87382-9241-44a9-aad7-883c466a16f3", Gs) \
+    X(ShStGs, "Shining Star", "11c87382-9241-44a9-aad7-883c466a16f3", Gs) \
     X(OBStab, "OB Stab [GS]", "1ff3705c-6fad-4c42-954e-70758428e1e3", Gs) \
     X(BraSta, "Brass Star [GS]", "ca5d1d52-fb62-41a1-8d31-567ac80dfbd4", Gs) \
     X(ChoSta, "Choir Stab [GS]", "339090a7-ea38-42f7-8428-0364443ea30a", Gs) \
@@ -1139,7 +1141,7 @@
     X(AtMoFX, "Atl. Mod. FX [GS]", "47f9ff68-2a6e-4bdb-bdd3-754b0c73254c", Gs) \
     X(AciCop, "Acid Copter [GS]", "fe9371ed-7e68-424f-97c8-f58e7bbc7810", Gs) \
     X(EchBel, "Echo Bell [GS]", "aeed2a94-d03e-48f0-9d62-4e8100680de8", Gs) \
-    X(EcPaGs, "Echo Pan [GS]", "5fadb645-45f0-4695-93d2-5a0cf7c395f3", Gs) \
+    X(EcPaGs, "Echo Pan", "5fadb645-45f0-4695-93d2-5a0cf7c395f3", Gs) \
     X(EchPa2, "Echo Pan 2 [GS]", "ebaefb50-8990-4380-8c01-cb661b60ef1e", Gs) \
     X(BigPan, "Big Panner [GS]", "aba4acfb-30a3-4bd9-97a6-0a9d13dbb2cb", Gs) \
     X(ResPan, "Resonant Panner [GS]", "a68f25e7-50ad-4992-956d-58c1de0f5bc7", Gs) \
@@ -1151,7 +1153,7 @@
     X(PanBra, "Panning Brass [GS]", "f3d49aad-f220-4efc-ae35-9a1bd47190a7", Gs) \
     X(StaTh2, "Star Theme 2 [GS]", "1871dd69-e0a9-4f6b-81a4-dff919a91f30", Gs) \
     X(StaMin, "Star Mind [GS]", "01576674-c70c-418c-a329-65f116909dc0", Gs) \
-    X(StDuGs, "Star Dust [GS]", "2ca6ad2a-0946-4614-ba45-a7ea7572d8d5", Gs) \
+    X(StDuGs, "Star Dust", "2ca6ad2a-0946-4614-ba45-a7ea7572d8d5", Gs) \
     X(RepTra, "Rep. Trance [GS]", "a1e9d916-a85f-4e75-a97f-829a1edb332e", Gs) \
     X(Ethera, "Etherality [GS]", "aadf9e95-6140-4f47-94a7-9fd90b8a6363", Gs) \
     X(MysPad, "Mystic Pad [GS]", "24eeec5f-870c-44e8-b971-5d4440d1e199", Gs) \
@@ -1163,25 +1165,25 @@
     X(Atm7th, "7th Atmosphere [GS]", "a8023a72-33c6-445f-a9b6-4bbf71b11c75", Gs) \
     X(GalWay, "Galaxy Way [GS]", "ea7774de-b627-4ac2-bb4e-c930214280a1", Gs) \
     X(RisOsc, "Rising Oscillator [GS]", "5c73e52a-9102-41e4-80fb-2e26db0229cb", Gs) \
-    X(Sit2Gs, "Sitar 2 [GS]", "2fcfdbb5-898d-4fda-abc7-9f2cb991126b", Gs) \
+    X(Sit2Gs, "Sitar 2", "2fcfdbb5-898d-4fda-abc7-9f2cb991126b", Gs) \
     X(DetSit, "Detune Sitar [GS]", "566a14f7-f242-494b-a2df-7854d69521d8", Gs) \
     X(Sitar3, "Sitar 3 [GS]", "fc8783c5-f131-4db9-8434-5cb5d0cb5f2d", Gs) \
     X(SitDro, "Sitar/Drone [GS]", "581c1397-232f-4ebc-a5ee-516671bb9018", Gs) \
     X(Sitar4, "Sitar 4 [GS]", "2f50bc29-2132-4ff1-991d-81cd581cc4cd", Gs) \
-    X(TambGs, "Tambra [GS]", "27f879bb-4d4b-4bb3-b6d9-a207644c9cb8", Gs) \
-    X(TamaGs, "Tamboura [GS]", "0a3e7ec2-85b3-4ff0-ae33-3458afb0a6b8", Gs) \
-    X(MuBaGs, "Muted Banjo [GS]", "5791680b-347f-45c4-b379-35bef039096d", Gs) \
-    X(RabaGs, "Rabab [GS]", "dffb41ea-17ff-4b18-a480-7ddf7c69374b", Gs) \
+    X(TambGs, "Tambra", "27f879bb-4d4b-4bb3-b6d9-a207644c9cb8", Gs) \
+    X(TamaGs, "Tamboura", "0a3e7ec2-85b3-4ff0-ae33-3458afb0a6b8", Gs) \
+    X(MuBaGs, "Muted Banjo", "5791680b-347f-45c4-b379-35bef039096d", Gs) \
+    X(RabaGs, "Rabab", "dffb41ea-17ff-4b18-a480-7ddf7c69374b", Gs) \
     X(SanXia, "San Xian [GS]", "adce97a4-a04f-4c3b-a562-c3926b8a1cff", Gs) \
-    X(GopiGs, "Gopichant [GS]", "8b786971-20b5-40d8-bb2b-b0cd5522b849", Gs) \
-    X(OudGs, "Oud [GS]", "6aab0e55-a4c4-4999-82b1-e7a9ef11bb00", Gs) \
+    X(GopiGs, "Gopichant", "8b786971-20b5-40d8-bb2b-b0cd5522b849", Gs) \
+    X(OudGs, "Oud", "6aab0e55-a4c4-4999-82b1-e7a9ef11bb00", Gs) \
     X(OudStr, "Oud + Strings [GS]", "5cab4cf3-5b91-4df7-b88d-11114f9ec7ae", Gs) \
-    X(PiPaGs, "Pi Pa [GS]", "0deedcc8-980d-4efe-a6f7-0122480b8d08", Gs) \
-    X(TsugGs, "Tsugaru [GS]", "6472dd42-abfb-44a3-b5de-3e169038bca2", Gs) \
+    X(PiPaGs, "Pi Pa", "0deedcc8-980d-4efe-a6f7-0122480b8d08", Gs) \
+    X(TsugGs, "Tsugaru", "6472dd42-abfb-44a3-b5de-3e169038bca2", Gs) \
     X(SynSha, "Synth Shamisen [GS]", "ac409503-55ba-4965-b625-47e61bc6f899", Gs) \
     X(GuZhen, "Gu Zheng [GS]", "9d9ae1c2-698b-4a28-96bf-249e80a1b902", Gs) \
-    X(TaKoGs, "Taisho Koto [GS]", "1861dbf7-332b-435d-adb0-f46cf79b43f9", Gs) \
-    X(KanoGs, "Kanoon [GS]", "c64e0203-c4f6-4518-aa8d-847cd9d028e9", Gs) \
+    A(TaKoG2, "Taisho Koto", Gs) \
+    X(KanoGs, "Kanoon", "c64e0203-c4f6-4518-aa8d-847cd9d028e9", Gs) \
     X(KanCho, "Kanoon + Choir [GS]", "e85f6932-1464-468c-9b44-f50ba4d54164", Gs) \
     X(OctHar, "Octave Harp [GS]", "4277138a-978e-403f-ac34-e6c9b613f032", Gs) \
     X(Sanza, "Sanza [GS]", "276b6e83-53f2-4489-baa7-86d6d93910cc", Gs) \
@@ -1191,15 +1193,15 @@
     X(UilPip, "Uilleann Pipe [GS]", "7719b30a-49be-47b7-a6a0-4dc9e6dca85f", Gs) \
     X(UiPiNm, "Uilleann Pipe Nm [GS]", "f5b3e8ed-4306-4d79-ab79-12b2830ccf8b", Gs) \
     X(UiPiOr, "Uilleann Pipe Or [GS]", "fda8b7d9-00d9-4d8d-8120-a88f2d1da21f", Gs) \
-    X(ErHuGs, "Er Hu [GS]", "6d96d410-9cdb-4bcf-b09d-da6fb973c894", Gs) \
+    X(ErHuGs, "Er Hu", "6d96d410-9cdb-4bcf-b09d-da6fb973c894", Gs) \
     X(GaoHu, "Gao Hu [GS]", "c23d9d3a-55e9-4c7d-a1e8-70c07c8174c6", Gs) \
-    X(Sha2Gs, "Shanai 2 [GS]", "591718db-276c-4fc7-99fe-3e3a19432c29", Gs) \
-    X(PungGs, "Pungi [GS]", "50834cd0-1f0c-4e92-a165-8584fb1d9000", Gs) \
-    X(HichGs, "Hichiriki [GS]", "f375042a-725f-496d-884c-d3cbabb15d28", Gs) \
+    X(Sha2Gs, "Shanai 2", "591718db-276c-4fc7-99fe-3e3a19432c29", Gs) \
+    X(PungGs, "Pungi", "50834cd0-1f0c-4e92-a165-8584fb1d9000", Gs) \
+    X(HichGs, "Hichiriki", "f375042a-725f-496d-884c-d3cbabb15d28", Gs) \
     X(Mizmar, "Mizmar [GS]", "f25b4205-0dfd-4c12-bcff-6e2335edec18", Gs) \
     X(Suona, "Suona [GS]", "6069c31a-1e9b-4e17-82a7-fe8428c1f79e", Gs) \
     X(Suona2, "Suona 2 [GS]", "4d0e05d5-7029-45fb-acbe-3bbd42821222", Gs) \
-    X(BonaGs, "Bonang [GS]", "345149f7-1c9f-41fa-9ec4-9b4717f1eae9", Gs) \
+    X(BonaGs, "Bonang", "345149f7-1c9f-41fa-9ec4-9b4717f1eae9", Gs) \
     X(Gender, "Gender [GS]", "9e0049c3-c757-4f00-b92c-89a34cdfbdc2", Gs) \
     X(GamGon, "Gamelan Gong [GS]", "28521802-c6de-41a4-911f-d7aee8e26db0", Gs) \
     X(SynGam, "Synth Gamelan [GS]", "a09a5f42-fc0b-410c-8a15-770657ce68f5", Gs) \
@@ -1207,7 +1209,7 @@
     X(Jegoga, "Jegogan [GS]", "0a6c9981-57db-4c9e-a48e-fbdab9d01210", Gs) \
     X(Jublag, "Jublag [GS]", "328b0201-5465-4a97-ad38-bde7948aa6b1", Gs) \
     X(Pemade, "Pemade [GS]", "233979b1-d50b-4be5-bb21-abf14f352024", Gs) \
-    X(RaCyGs, "RAMA Cymbal [GS]", "1f740358-7843-4ed1-91e3-90eccdb78662", Gs) \
+    X(RaCyGs, "RAMA Cymbal", "1f740358-7843-4ed1-91e3-90eccdb78662", Gs) \
     X(Kajar, "Kajar [GS]", "2ac6af85-43ea-44c3-8186-a7e99b01196e", Gs) \
     X(Kelont, "Kelontuk [GS]", "bdbf6045-54b0-4b2c-a284-53365be30d53", Gs) \
     X(KeloMt, "Kelontuk Mt [GS]", "6fb716f2-db59-4647-a1aa-593e2a4049d0", Gs) \
@@ -1221,21 +1223,21 @@
     X(CraMen, "Crash Menu [GS]", "109b8cc0-3a66-4b39-a339-590280f31324", Gs) \
     X(RiCyMe, "Ride Cymbal Menu [GS]", "de75e0bb-8dee-478b-b10d-957b77818967", Gs) \
     X(RiBeMe, "Ride Bell Menu [GS]", "5185e5fb-4c8c-455c-9fa5-c6b7d7a28ad3", Gs) \
-    X(AtarGs, "Atarigane [GS]", "6452d69c-dd60-415f-8934-00c0c14d1d67", Gs) \
+    X(AtarGs, "Atarigane", "6452d69c-dd60-415f-8934-00c0c14d1d67", Gs) \
     X(Tambou, "Tambourine [GS]", "432034ab-f6c8-47e1-84a7-0c6fe6f628d6", Gs) \
     X(IslMlt, "Island Mlt [GS]", "b28985a7-a6ad-44d0-828b-4a175edec79e", Gs) \
-    X(CastGs, "Castanets [GS]", "01369a34-241f-4ca4-93a8-d00748eebf91", Gs) \
+    A(CastG2, "Castanets", Gs) \
     X(Angklu, "Angklung [GS]", "f5d3392e-79eb-4847-83fb-44b326945660", Gs) \
     X(AngRhy, "Angklung Rhythm [GS]", "d0d50204-a7f8-4b7f-909b-8ef677627498", Gs) \
     X(FinSna, "Finger Snaps [GS]", "8b7f723d-b9dc-4d58-b596-46f2f93d5997", Gs) \
     X(HaC909, "909 Hand Clap [GS]", "a1d2b171-68f8-460e-952b-060d7b8a4031", Gs) \
     X(HaClMe, "Hand Clap Menu [GS]", "a74a6389-9ac3-42a0-8b48-b62849703d39", Gs) \
     X(SmaTai, "Small Taiko [GS]", "c34c751b-c640-434b-9706-eb4b66d855ca", Gs) \
-    X(CoBDGs, "Concert Bass Drum [GS]", "cb78aff9-7118-4814-b768-a1377c6d26e4", Gs) \
+    A(CoBDG2, "Concert Bass Drum", Gs) \
     X(CoBaDM, "Concert Bass Drum Mt [GS]", "adc665d1-6754-432a-a11d-31fd703f9bdd", Gs) \
     X(JuBaDr, "Jungle Bass Drum [GS]", "8573ce45-dae7-438d-907e-4b1d5bc251cc", Gs) \
     X(TeBaDr, "Techno Bass Drum [GS]", "f276239a-a04d-4321-8d30-c8cdfcb0b118", Gs) \
-    X(BounGs, "Bounce [GS]", "13455730-8a4b-4759-8aee-293ccb41d1d0", Gs) \
+    X(BounGs, "Bounce", "13455730-8a4b-4759-8aee-293ccb41d1d0", Gs) \
     X(KenWad, "Kendang Wadon [GS]", "a7fcfb92-63fc-4cb2-b2a2-3972e04f9779", Gs) \
     X(Bebaro, "Bebarongan [GS]", "5db1ce5f-c815-474d-80cc-6d1ad98cbd26", Gs) \
     X(Pelego, "Pelegongan [GS]", "544618c6-6d6a-40f2-ae70-1f7d803d9994", Gs) \
@@ -1246,12 +1248,12 @@
     X(KicMe2, "Kick Menu 2 [GS]", "c783d9fb-f5c9-4a4c-81d5-95163b782d53", Gs) \
     X(KicMe3, "Kick Menu 3 [GS]", "88b2fd02-057f-45e2-a87d-582da7028541", Gs) \
     X(KicMe4, "Kick Menu 4 [GS]", "c54249f6-e88c-4f9f-9a21-487bef87baaf", Gs) \
-    X(ReToGs, "Real Tom [GS]", "6be924de-5922-497a-b730-ce55e34108b8", Gs) \
+    X(ReToGs, "Real Tom", "6be924de-5922-497a-b730-ce55e34108b8", Gs) \
     X(ReaTo2, "Real Tom 2 [GS]", "24cc4f88-78bc-42e5-9a9d-b11572d04b7b", Gs) \
     X(JazTom, "Jazz Tom [GS]", "4a9916ef-3f07-4991-aa92-4196d0664a60", Gs) \
     X(BruTom, "Brush Tom [GS]", "86884179-7daa-4cce-804d-432630e8dc07", Gs) \
-    X(MeT2Gs, "Melodic Tom 2 [GS]", "4a847620-5143-4c5c-8a2f-05a4b5e206c1", Gs) \
-    X(RoToGs, "Rock Tom [GS]", "9e3918a8-759f-4b6b-b9fb-9731232073bc", Gs) \
+    X(MeT2Gs, "Melodic Tom 2", "4a847620-5143-4c5c-8a2f-05a4b5e206c1", Gs) \
+    X(RoToGs, "Rock Tom", "9e3918a8-759f-4b6b-b9fb-9731232073bc", Gs) \
     X(RaSnDr, "Rash Snare Drum [GS]", "459bf7de-07f2-47dd-9517-f990d0225824", Gs) \
     X(HoSnDr, "House Snare Drum [GS]", "dd3f1324-7de2-4fae-a7e9-9f94e9f51aef", Gs) \
     X(JuSnDr, "Jungle Snare Drum [GS]", "56bbda60-4011-4d80-a654-d85f33889826", Gs) \
@@ -1268,15 +1270,15 @@
     X(Tom606, "606 Tom [GS]", "9b3305f5-405b-4dc2-b642-b2d8fc67a1f1", Gs) \
     X(Tom909, "909 Tom [GS]", "b7425b5a-5e79-4daa-b4f3-a4850416d3ae", Gs) \
     X(DiT606, "606 Distortion Tom [GS]", "3e236615-a1d6-46a2-a435-a3f511c281bc", Gs) \
-    X(ReC2Gs, "Reverse Cymbal 2 [GS]", "882b2dbb-9616-426c-ae05-b77d645a13b8", Gs) \
-    X(ReC3Gs, "Reverse Cymbal 3 [GS]", "6e69808b-622d-430e-8a7e-d1b2388d3920", Gs) \
+    X(ReC2Gs, "Reverse Cymbal 2", "882b2dbb-9616-426c-ae05-b77d645a13b8", Gs) \
+    X(ReC3Gs, "Reverse Cymbal 3", "6e69808b-622d-430e-8a7e-d1b2388d3920", Gs) \
     X(RevCy4, "Reverse Cymbal 4 [GS]", "2e776d10-792d-4088-b919-eb11751777b1", Gs) \
-    X(ReS1Gs, "Reverse Snare 1 [GS]", "a1d417ad-706c-4d17-a0a7-6041bcd9e553", Gs) \
-    X(ReS2Gs, "Reverse Snare 2 [GS]", "cb78cf04-f978-424f-b1b4-6503f917f3e3", Gs) \
-    X(ReK1Gs, "Reverse Kick 1 [GS]", "5e470de3-ce4a-4855-9779-3c0e14576f96", Gs) \
+    X(ReS1Gs, "Reverse Snare 1", "a1d417ad-706c-4d17-a0a7-6041bcd9e553", Gs) \
+    X(ReS2Gs, "Reverse Snare 2", "cb78cf04-f978-424f-b1b4-6503f917f3e3", Gs) \
+    X(ReK1Gs, "Reverse Kick 1", "5e470de3-ce4a-4855-9779-3c0e14576f96", Gs) \
     X(ReCoBD, "Reverse Con Bass Drum [GS]", "45963559-1c60-4af5-a8ce-ebea48fc6fa2", Gs) \
-    X(ReT1Gs, "Reverse Tom 1 [GS]", "cadd34fe-0071-4dd5-8283-b9d5927a2a55", Gs) \
-    X(ReT2Gs, "Reverse Tom 2 [GS]", "750bdd48-53be-4e03-84e1-1cf92e190d0b", Gs) \
+    X(ReT1Gs, "Reverse Tom 1", "cadd34fe-0071-4dd5-8283-b9d5927a2a55", Gs) \
+    X(ReT2Gs, "Reverse Tom 2", "750bdd48-53be-4e03-84e1-1cf92e190d0b", Gs) \
     X(RevTo3, "Reverse Tom 3 [GS]", "93f8a47f-f1e3-479c-9fcb-13ce5a7e9303", Gs) \
     X(RevTo4, "Reverse Tom 4 [GS]", "a5c070ac-bd9f-40a9-ac76-991d833311a2", Gs) \
     X(ReSDM1, "Reverse Snare Drum Menu1 [GS]", "8bb35948-35d3-4a8f-a9e4-45b1335eaf10", Gs) \
@@ -1287,11 +1289,11 @@
     X(ReBDM3, "Reverse Bass Drum Menu3 [GS]", "fcdf0557-d679-4e53-921b-4af34a6a83d3", Gs) \
     X(ReClMe, "Reverse Clap Menu [GS]", "141dad7b-f15a-4ebe-b5a5-cb535a780f29", Gs) \
     X(GuiCuN, "Guitar Cut Noise [GS]", "bf643368-f566-4140-b658-986f68ec8a8a", Gs) \
-    X(StSlGs, "String Slap [GS]", "451911a0-3b7c-4e69-9d3f-cdb8e7a2bbf2", Gs) \
+    X(StSlGs, "String Slap", "451911a0-3b7c-4e69-9d3f-cdb8e7a2bbf2", Gs) \
     X(GuCuN2, "Guitar Cut Noise 2 [GS]", "838333e6-f6d8-426b-bd0c-6b54efcff747", Gs) \
     X(DiCuNo, "Distortion Cut Noise [GS]", "87421400-b170-433a-bc00-4c0f86ea5dd2", Gs) \
-    X(BaSlGs, "Bass Slide [GS]", "accb499f-17a5-4791-bf52-738297340084", Gs) \
-    X(PiScGs, "Pick Scrape [GS]", "11f998bf-f12e-4eb7-8857-d7ea7ff9212f", Gs) \
+    X(BaSlGs, "Bass Slide", "accb499f-17a5-4791-bf52-738297340084", Gs) \
+    X(PiScGs, "Pick Scrape", "11f998bf-f12e-4eb7-8857-d7ea7ff9212f", Gs) \
     X(GuFXMe, "Guitar FX Menu [GS]", "d9bc2876-49cd-4b69-81e3-0ef556a048b9", Gs) \
     X(BarPiz, "Bartok Pizzicato [GS]", "7cb3bffa-e8f9-49e9-8234-ac64d157a2fc", Gs) \
     X(GuiSla, "Guitar Slap [GS]", "f4df270a-3f44-4d36-a90e-4311ebcb70a9", Gs) \
@@ -1324,7 +1326,7 @@
     X(GuStN2, "Guitar Stroke Noise 2 [GS]", "f574c6a1-712f-4564-b1d3-9a9736ba8b2a", Gs) \
     X(GuStN3, "Guitar Stroke Noise 3 [GS]", "c052b47b-2c15-44ce-9bb5-128f23350a5f", Gs) \
     X(GuStN4, "Guitar Stroke Noise 4 [GS]", "75eda7d0-658d-4b41-878c-76edd5a88948", Gs) \
-    X(FlKCGs, "Flute Key Click [GS]", "b0010bee-77d6-4b73-8dd0-0ad116408f6c", Gs) \
+    A(FlKCG2, "Flute Key Click", Gs) \
     X(BrNoMe, "Breath Noise Menu [GS]", "fc4f9ee0-6abd-4121-90e6-7e20d23863e4", Gs) \
     X(FluBr1, "Flute Breath 1 [GS]", "f58fcd80-6d52-4ee1-8ce4-63f7b57cf0bc", Gs) \
     X(FluBr2, "Flute Breath 2 [GS]", "160b027a-292d-4049-b70e-8aeb7ce4e858", Gs) \
@@ -1333,27 +1335,27 @@
     X(VoxBr2, "Vox Breath 2 [GS]", "3025ed69-0f41-4f5c-a619-1d3dc6e4c9c6", Gs) \
     X(TroNoi, "Trombone Noise [GS]", "ebc1cf54-8f58-494f-857c-5ececc65e5b7", Gs) \
     X(TrumNo, "Trumpet Noise [GS]", "b423a8c5-5443-43c3-bec3-d5e46ac1ee98", Gs) \
-    X(RainGs, "Rain [GS]", "a21af920-9b87-45fa-99cc-cca71f3a32e7", Gs) \
-    X(ThunGs, "Thunder [GS]", "59936536-6835-47fe-89fb-2d306a5ccdd9", Gs) \
-    X(WindGs, "Wind [GS]", "99b13cb3-56a1-4612-aad9-388eec1fa5b6", Gs) \
-    X(StreGs, "Stream [GS]", "d50d3700-35ec-48be-89f7-68187e6bcdce", Gs) \
-    X(BubbGs, "Bubble [GS]", "4a95479c-e19b-49a4-aae3-3a4ab879cbe0", Gs) \
+    A(RainG2, "Rain", Gs) \
+    A(ThunG2, "Thunder", Gs) \
+    A(WindG2, "Wind", Gs) \
+    A(StreG2, "Stream", Gs) \
+    A(BubbG2, "Bubble", Gs) \
     X(Wind2, "Wind 2 [GS]", "655a90c3-3606-41c3-8db3-d97880634e37", Gs) \
     X(Cricke, "Cricket [GS]", "98c3210e-a2b9-4def-93d0-24bf268af76e", Gs) \
     X(PinNoi, "Pink Noise [GS]", "4f27d970-f99f-440f-8086-6ec461756d46", Gs) \
     X(WhiNoi, "White Noise [GS]", "6dc51750-aae5-4ab5-b519-1c757211d611", Gs) \
-    X(DogGs, "Dog [GS]", "f8f9d218-fa36-4a8b-b716-c38528837edc", Gs) \
+    A(DogG2, "Dog", Gs) \
     X(HorsGa, "Horse-Gallop [GS]", "4f8d3a2e-6ac6-443e-ade3-e7e26a02b10a", Gs) \
     X(Bird2, "Bird 2 [GS]", "86dee2d8-de1f-4fcb-b614-a803944501cb", Gs) \
-    X(KittGs, "Kitty [GS]", "6fae5911-5247-42f2-bd62-1eda0f2ccb76", Gs) \
-    X(GrowGs, "Growl [GS]", "ac7ed922-58e6-492e-9cd6-b3f700e7a5bb", Gs) \
+    X(KittGs, "Kitty", "6fae5911-5247-42f2-bd62-1eda0f2ccb76", Gs) \
+    X(GrowGs, "Growl", "ac7ed922-58e6-492e-9cd6-b3f700e7a5bb", Gs) \
     X(Growl2, "Growl 2 [GS]", "1fad60d3-fbc5-4c61-a1b6-5542c7545ac1", Gs) \
     X(FanAni, "Fancy Animal [GS]", "bcf17cfb-deb2-4169-bf3b-f3cd25fd267c", Gs) \
     X(Seal, "Seal [GS]", "ceb546d3-f891-4140-ae08-5f99a04bf421", Gs) \
     X(Telep2, "Telephone 2 [GS]", "24b86f25-8072-4131-8e4a-899b18da88de", Gs) \
-    X(DoCrGs, "Door Creaking [GS]", "eda7c191-cf91-423a-8711-e89569a8254c", Gs) \
-    X(DoorGs, "Door [GS]", "74bd5c36-aad4-414d-9bf3-65ab29d6fc51", Gs) \
-    X(ScraGs, "Scratch [GS]", "2164924b-609d-4ccb-8296-2262fd36f7e1", Gs) \
+    A(DoCrG2, "Door Creaking", Gs) \
+    A(DoorG2, "Door", Gs) \
+    A(ScraG2, "Scratch", Gs) \
     X(WinChi, "Wind Chimes [GS]", "c5f27eba-b918-4b24-8cd4-013b553f60ff", Gs) \
     X(Scrat2, "Scratch 2 [GS]", "f572bbfc-b2d3-4bc3-b76f-c1c5d43c969d", Gs) \
     X(ScrKey, "Scratch Key [GS]", "46227492-b02e-44e4-a6ba-0c7aae4bdab2", Gs) \
@@ -1369,11 +1371,11 @@
     X(CaStop, "Car-Stop [GS]", "55dfafbb-9092-4775-8e70-5201c0529d9e", Gs) \
     X(CaPass, "Car-Pass [GS]", "97b00753-4fdf-4860-8663-b5a09f152a65", Gs) \
     X(CarCra, "Car-Crash [GS]", "119992c0-0775-47d8-8c3c-123ce36ce0c2", Gs) \
-    X(SireGs, "Siren [GS]", "3bca0851-c702-4dd2-b847-a97825c0a4c5", Gs) \
-    X(TraiGs, "Train [GS]", "f5398ed3-c4ec-4b74-9684-0e126169fd44", Gs) \
-    X(JetpGs, "Jetplane [GS]", "b51014b0-0482-40d2-9f02-687af5592fbc", Gs) \
-    X(StarGs, "Starship [GS]", "821b93c2-949b-4ac0-abc8-db883feba8fc", Gs) \
-    X(BuNoGs, "Burst Noise [GS]", "4601159f-4d09-48b8-835f-82d8ecc4cbe7", Gs) \
+    A(SireG2, "Siren", Gs) \
+    A(TraiG2, "Train", Gs) \
+    A(JetpG2, "Jetplane", Gs) \
+    A(StarG2, "Starship", Gs) \
+    A(BuNoG2, "Burst Noise", Gs) \
     X(Calcul, "Calculating [GS]", "74aa0705-f2d1-40f4-bd4d-5e67eb493c51", Gs) \
     X(PerBan, "Percussion Bang [GS]", "2d88ad0e-d68c-4139-b008-eb74b5273b79", Gs) \
     X(Burner, "Burner [GS]", "34e831e6-6cec-469f-b444-1b1fb1ca4215", Gs) \
@@ -1397,12 +1399,12 @@
     X(SwoCro, "Sword Cross [GS]", "c38ce7ac-36f7-42dc-954c-d04086c05e9f", Gs) \
     X(Stab1, "Stab! 1 [GS]", "902b43f7-455b-46f2-8190-77e6e00b2d52", Gs) \
     X(Stab2, "Stab! 2 [GS]", "9174f906-cc98-492b-9814-c23a7a170576", Gs) \
-    X(LaugGs, "Laughing [GS]", "a4bf9151-6558-4f37-829d-30f846bfd37f", Gs) \
-    X(ScreGs, "Screaming [GS]", "70d3d5a0-d444-4d12-97bd-12a527d495fd", Gs) \
-    X(PuncGs, "Punch [GS]", "91ca4be9-0e04-478e-8030-d65e4c6261d9", Gs) \
-    X(HeBeGs, "Heart Beat [GS]", "101a11d4-8e0b-426c-a851-d8cb07086e8f", Gs) \
-    X(FootGs, "Footsteps [GS]", "696ed4f5-5605-4313-b04f-980bd72de9e7", Gs) \
-    X(App2Gs, "Applause 2 [GS]", "c2b6af1c-5ac5-46b4-9220-d03e6745455a", Gs) \
+    A(LaugG2, "Laughing", Gs) \
+    A(ScreG2, "Screaming", Gs) \
+    A(PuncG2, "Punch", Gs) \
+    A(HeBeG2, "Heart Beat", Gs) \
+    A(FootG2, "Footsteps", Gs) \
+    X(App2Gs, "Applause 2", "c2b6af1c-5ac5-46b4-9220-d03e6745455a", Gs) \
     X(SmaClu, "Small Club [GS]", "88e098c8-7648-424b-a5ac-288b54f94df7", Gs) \
     X(AppWav, "Applause Wave [GS]", "d9c1ae7f-22bf-4c83-9303-99b6a3b6a82b", Gs) \
     X(BabLau, "Baby Laughing [GS]", "0be3e6d8-9807-4155-9702-89e5f9f65c43", Gs) \
@@ -1416,9 +1418,9 @@
     X(VoiAou, "Voice Aou [GS]", "9e43b271-8dad-4ac5-8ba4-be06d7455fe2", Gs) \
     X(VoiOou, "Voice Oou [GS]", "998cb137-a878-4b2a-8002-11f7fab82716", Gs) \
     X(VoiHie, "Voice Hie [GS]", "a1f60390-081c-4d00-8bfc-70baa6b25454", Gs) \
-    X(MaGuGs, "Machine Gun [GS]", "64c2693d-8620-4765-9869-53d7c95428d0", Gs) \
-    X(LaseGs, "Lasergun [GS]", "9df0bf92-144e-4ab8-8907-ca3232b9ef27", Gs) \
-    X(ExplGs, "Explosion [GS]", "c5408d0e-1a37-4ca9-8d0d-d2ea435266b5", Gs) \
+    A(MaGuG2, "Machine Gun", Gs) \
+    A(LaseG2, "Lasergun", Gs) \
+    A(ExplG2, "Explosion", Gs) \
     X(Erupti, "Eruption [GS]", "90000b7c-8736-412c-a032-58c8c2ac0dde", Gs) \
     X(BigSho, "Big Shot [GS]", "f259cf7d-7b74-447d-9eb9-d01ba42e8df2", Gs) \
     X(Explo2, "Explosion 2 [GS]", "f391b2e7-1473-4dff-9399-5be9981261e9", Gs) \
@@ -1507,11 +1509,11 @@
     X(TinkDX, "Tinker DX [XG]", "d401379b-eb0d-4e72-a80a-41dc7db89d22", Xg) \
     X(TiDXPl, "Tinker DX Plus [XG]", "f8b0ac86-7fc7-4f45-b19f-09f18d490235", Xg) \
     X(HarKSP, "Harpsichord KSP [XG]", "cbf86597-a847-441f-ac74-21d1cfbde1b7", Xg) \
-    X(Har2Xg, "Harpsichord 2 [XG]", "a5d583ce-6573-4a1f-8408-1f8cef9ed898", Xg) \
+    A(Har2Gs, "Harpsichord 2", Xg) \
     X(HarDet, "Harpsichord Detune [XG]", "000b79da-bc98-4fb7-b41a-af49261863a9", Xg) \
-    X(Har3Xg, "Harpsichord 3 [XG]", "eb56ca0f-0297-44f4-82c7-0a42848b6e28", Xg) \
+    A(Har3Gs, "Harpsichord 3", Xg) \
     X(EleHar, "Electric Harpsichord [XG]", "a8742884-9bbf-4490-a0b9-1ecfc6d0f7ae", Xg) \
-    X(SyHaXg, "Synth Harpsichord [XG]", "dcf7ece8-3c68-4e26-be0b-3f4b82576213", Xg) \
+    A(SyHaGs, "Synth Harpsichord", Xg) \
     X(ClaKSP, "Clavi KSP [XG]", "d89de54a-1ca6-4a5b-a31a-982ea442e467", Xg) \
     X(ClaWah, "Clavi Wah [XG]", "74b7ddf7-92cd-4966-9c82-b417249f7cd7", Xg) \
     X(CosCla, "Cosmic Clavi [XG]", "1d2450d5-1447-429f-93e9-0e28bf230a6e", Xg) \
@@ -1537,21 +1539,21 @@
     X(Balimb, "Balimba [XG]", "cc22b163-4271-41ae-818c-ac436fd62103", Xg) \
     X(LoDrum, "Log Drums [XG]", "03bfc335-07bb-447a-8e06-22846ce41f7d", Xg) \
     X(ChuBel, "Church Bells [XG]", "f8de8aa7-9d02-4910-8f78-9be31db563fc", Xg) \
-    X(CariXg, "Carillon [XG]", "853bd5f7-c28a-4621-bdbe-1991653a8b12", Xg) \
+    A(CariG2, "Carillon", Xg) \
     X(Dulci2, "Dulcimer 2 [XG]", "84a7b5de-d857-4613-8700-4685ad3cc5ef", Xg) \
-    X(CimbXg, "Cimbalom [XG]", "3be14189-519d-4798-8354-527a4f332f5b", Xg) \
+    A(CimbGs, "Cimbalom", Xg) \
     X(Santur, "Santur [XG]", "c650b221-f915-41bb-bca9-ca8b16836962", Xg) \
-    X(YaQiXg, "Yang Qin [XG]", "b5f458b7-6f94-4ad5-8e93-81a5eaa2e79d", Xg) \
+    A(YaQiGs, "Yang Qin", Xg) \
     X(StDrOr, "Stereo Drawbar Organ [XG]", "f363513a-4481-4bcb-982a-d08c63e8e067", Xg) \
-    X(DeDOXg, "Detuned Drawbar Organ [XG]", "07aa2540-6896-4335-8d3c-8f970ad0acdd", Xg) \
+    A(DeDOG2, "Detuned Drawbar Organ", Xg) \
     X(DrO601, "60's Drawbar Organ 1 [XG]", "19134813-c127-4575-baa8-7db4977be4d0", Xg) \
     X(DrO602, "60's Drawbar Organ 2 [XG]", "7c495800-61ce-4a08-b6b9-1b04e15aff5f", Xg) \
     X(DrO701, "70's Drawbar Organ 1 [XG]", "99657377-1f25-438b-8be8-55b74f239984", Xg) \
-    X(DrO2Xg, "Drawbar Organ 2 [XG]", "488fd786-6779-49b7-bd1a-b74eb735878c", Xg) \
+    A(DrO2G2, "Drawbar Organ 2", Xg) \
     X(DrO603, "60's Drawbar Organ 3 [XG]", "85a48dad-5754-42c8-96f4-8c49f5d91438", Xg) \
-    X(EvBOXg, "Even Bar Organ [XG]", "87f3f15f-a74d-46f6-aa34-acffed9a40a7", Xg) \
+    A(EvBOGs, "Even Bar Organ", Xg) \
     X(N23O16, "16+2\"2/3 Organ [XG]", "b916e0f6-4799-492e-9fba-350314791279", Xg) \
-    X(OrBaXg, "Organ Bass [XG]", "746f622b-7915-4eef-81d4-fffd17f7fd77", Xg) \
+    A(OrBaGs, "Organ Bass", Xg) \
     X(DrOr70, "70's Drawbar Organ [XG]", "40ca990c-40fd-4550-8a35-3f793bc4427b", Xg) \
     X(CheeOr, "Cheezy Organ [XG]", "3fbd538c-1ca2-49d7-a431-fda541de6169", Xg) \
     X(DraOr3, "Drawbar Organ 3 [XG]", "d98808b6-c226-4894-9fe2-9ec9eb047718", Xg) \
@@ -1564,14 +1566,14 @@
     X(DawOrg, "Dawn Organ [XG]", "94964cb3-7a7a-4996-bebb-1f7b1071781a", Xg) \
     X(Mellor, "Mellorgan [XG]", "7213d476-a6e8-4955-9c85-e2d5a6d163ab", Xg) \
     X(Fuzzor, "Fuzzorgan [XG]", "4c0799d1-5d81-4b51-be0e-9157597c6b28", Xg) \
-    X(FMOrXg, "FM Organ [XG]", "9387085a-d2bc-4f64-8d24-3ca3b380f171", Xg) \
+    A(FMOrGs, "FM Organ", Xg) \
     X(DrO703, "70's Drawbar Organ 3 [XG]", "aef9c84b-6469-4081-ac6f-2842494c0f2d", Xg) \
     X(MooOrg, "Mood Organ [XG]", "1e3b5776-c5cd-4176-ab7f-0b8039a0452b", Xg) \
     X(PeO701, "70's Percussive Organ 1 [XG]", "859645d0-cdbe-4814-9c29-a83dcb258e1b", Xg) \
-    X(DePOXg, "Detuned Percussive Organ [XG]", "65ca71e6-0615-434d-97ea-efef5a26360e", Xg) \
+    A(DePOG2, "Detuned Percussive Organ", Xg) \
     X(LigOrg, "Light Organ [XG]", "a7cea116-6ebc-4a93-8a6d-4fe23add2a39", Xg) \
-    X(PeO2Xg, "Percussive Organ 2 [XG]", "4d0b00b9-1019-4c3b-91e5-0c18e2ac435d", Xg) \
-    X(JaOrXg, "Jazz Organ [XG]", "52628c13-8b16-4d14-9a37-08538e7d6f4a", Xg) \
+    A(PeO2G2, "Percussive Organ 2", Xg) \
+    A(JaOrGs, "Jazz Organ", Xg) \
     X(WaJaOr, "Warm Jazz Organ [XG]", "d271ab61-ef58-45b3-bac8-a05643ef6c8d", Xg) \
     X(CliOrg, "Click Organ [XG]", "330f117f-0228-455d-9472-b0d98b3e53e6", Xg) \
     X(GraOrg, "Grace Organ [XG]", "86d49946-2a33-4c69-a401-e8abd61d0ab6", Xg) \
@@ -1589,16 +1591,16 @@
     X(SlRoOr, "Slow Rotary Organ [XG]", "fbb97698-0a05-4402-8145-80077cbe6ee6", Xg) \
     X(FaRoOr, "Fast Rotary Organ [XG]", "4e00c658-5490-41c7-8b5c-e3f51b044909", Xg) \
     X(GlRoOr, "Glacial Rotary Organ [XG]", "aee1b959-63b9-47ce-a272-2fb712239ccc", Xg) \
-    X(ChO3Xg, "Church Organ 3 [XG]", "4ff45c23-f972-4490-a406-1c2b745560c0", Xg) \
-    X(ChO2Xg, "Church Organ 2 [XG]", "8b0e3e01-894b-4741-9846-bdac93e2b455", Xg) \
+    A(ChO3Gs, "Church Organ 3", Xg) \
+    A(ChO2Gs, "Church Organ 2", Xg) \
     X(NoDaOr, "Notre Dame Organ [XG]", "e01e944b-5634-4aba-9c45-496fb2fd0493", Xg) \
-    X(OrFlXg, "Organ Flute [XG]", "611d3061-ba03-4415-a5f4-0887cadd3f46", Xg) \
+    A(OrFlGs, "Organ Flute", Xg) \
     X(TrOrFl, "Tremolo Organ Flute [XG]", "bd0f7a68-74b7-407d-b1e3-f4a91b9429c4", Xg) \
     X(ReOrDe, "Reed Organ Detuned [XG]", "2a73bc95-6831-468f-9985-8018e2c486e1", Xg) \
-    X(PuOrXg, "Puff Organ [XG]", "ee4218a7-ab48-4835-a142-cc647bec13e8", Xg) \
+    A(PuOrG2, "Puff Organ", Xg) \
     X(SyReDO, "Synth Reed Dark Organ [XG]", "f86177d6-ca49-42ee-9bc8-3a8019a0ec9e", Xg) \
     X(AccoIt, "Accord It [XG]", "a4f1fb25-2571-4c4f-950b-07517eae11ea", Xg) \
-    X(Haa2Xg, "Harmonica 2 [XG]", "b935d3ed-b4d4-4872-a160-e67a855f0b7b", Xg) \
+    A(Haa2Gs, "Harmonica 2", Xg) \
     X(TanAc2, "Tango Accordion 2 [XG]", "0246673f-934f-4ffd-8acd-1cde6d31f16e", Xg) \
     X(TigAcc, "Tight Accordion [XG]", "e9dbe709-1813-43f9-b140-2647f2805483", Xg) \
     X(TiAcDe, "Tight Accordion Detuned [XG]", "3d931a5c-7c70-4a21-be97-9b1799a1402c", Xg) \
@@ -1611,19 +1613,19 @@
     X(SpGuHa, "Spanish Guitar Hard [XG]", "49e21507-03b5-436b-b97a-ccb3a5948be7", Xg) \
     X(SpGuMe, "Spanish Guitar Mellow [XG]", "9e4fe48a-e2f4-4fa4-b824-1e11de20299e", Xg) \
     X(SpGuDe, "Spanish Guitar Decay [XG]", "cf8fd19a-4f96-4641-ae73-2d916b1068d7", Xg) \
-    X(UkulXg, "Ukulele [XG]", "cc3a842a-e352-4f28-bafc-f870f314feac", Xg) \
+    A(UkulG2, "Ukulele", Xg) \
     X(SteGu2, "Steel Guitar 2 [XG]", "b02b6c84-b351-4346-b07f-af4819de46f5", Xg) \
     X(StGuDe, "Steel Guitar Detuned [XG]", "3e5374a4-90df-4622-a7b1-547327f053e4", Xg) \
-    X(SG12Xg, "12-string Guitar [XG]", "3f834bbe-9d01-44bb-a333-7e9e3f091f48", Xg) \
+    A(SG12Gs, "12-string Guitar", Xg) \
     X(NyStGu, "Nylon & Steel Guitar [XG]", "d894eac4-18fc-4a53-ba11-f9cdfe795c3b", Xg) \
-    X(SGBSXg, "Steel Guitar with Body Sound [XG]", "23cc4471-11f2-4d27-ac24-0601769b1111", Xg) \
+    A(SGBSG2, "Steel Guitar with Body Sound", Xg) \
     X(NasGui, "Nashville Guitar [XG]", "8dc09242-dfaf-4f03-9832-d3f4c4e25c92", Xg) \
     X(NaReGu, "Nashville Resonant Guitar [XG]", "9226500c-afa8-4b94-bbba-09415fba2c44", Xg) \
     X(Na12Gu, "Nashville 12 Guitar [XG]", "9baecde5-6c7d-4241-8998-de7da348594a", Xg) \
     X(OlSaGu, "Old Sample Guitar [XG]", "d358bc4d-16eb-4576-9242-461c4695b69b", Xg) \
-    X(MandXg, "Mandolin [XG]", "532cb118-c51d-4c31-b20f-aa49b4cc4727", Xg) \
+    A(MandG2, "Mandolin", Xg) \
     X(ManEns, "Mandolin Ensemble [XG]", "31f96105-5a68-4ef1-8532-93c14362630d", Xg) \
-    X(MeGuXg, "Mellow Guitar [XG]", "cbfbc39b-0aa0-45c7-979f-f04c2643568a", Xg) \
+    A(MeGuGs, "Mellow Guitar", Xg) \
     X(JaAmGu, "Jazz Amp Guitar [XG]", "d006e5b8-fc1e-426b-b099-f836f4e1d0ec", Xg) \
     X(OrgGui, "Organ Guitar [XG]", "170781a6-bbd7-443c-9a83-8d2856f44db2", Xg) \
     X(OctPla, "Octave Plate [XG]", "c8b6d2d4-7a64-4b4b-b505-de71405bed29", Xg) \
@@ -1636,11 +1638,11 @@
     X(PuJaGu, "Pulse Jazz Guitar [XG]", "ab9e26d5-00cd-42bc-9ee3-ff2f830028a2", Xg) \
     X(RoNeGu, "Roughcaster Neck Guitar [XG]", "e6726c56-e228-4a74-ace5-3a3590493d56", Xg) \
     X(RoMiGu, "Roughcaster Middle Guitar [XG]", "4ce9b690-e76f-4439-8848-26a1bb411160", Xg) \
-    X(PeSGXg, "Pedal Steel Guitar [XG]", "fe29b6f4-73b2-44ef-8d0c-7066832f2b03", Xg) \
-    X(ChGuXg, "Chorus Guitar [XG]", "df974b50-1a06-4669-a36a-ecba960b4a55", Xg) \
+    A(PeSGGs, "Pedal Steel Guitar", Xg) \
+    A(ChGuGs, "Chorus Guitar", Xg) \
     X(ChGuLi, "Chorus Guitar Light [XG]", "479fe045-ce4b-4cf8-a17d-cbfca6bacce8", Xg) \
     X(CleGu2, "Clean Guitar 2 [XG]", "138cf17a-58c6-455d-a593-a49e507a2d32", Xg) \
-    X(MiTGXg, "Mid Tone Guitar [XG]", "f53364f8-754f-456c-9774-6bef9a47e7e6", Xg) \
+    A(MiTGG2, "Mid Tone Guitar", Xg) \
     X(MiToGS, "Mid Tone Guitar Stereo [XG]", "6a4ace21-c6e5-4bfb-92de-262ac029c02f", Xg) \
     X(NasaGu, "Nasal Guitar [XG]", "0061cb83-4195-4ab1-b25f-0646f2e1243d", Xg) \
     X(NaGuSt, "Nasal Guitar Stereo [XG]", "6fead491-5380-49ce-913b-070f795e7435", Xg) \
@@ -1654,31 +1656,31 @@
     X(ClaGui, "Clavi Guitar [XG]", "8d63bce9-ea85-41a1-8009-062400ce240b", Xg) \
     X(FunGu1, "Funk Guitar 1 [XG]", "df4dde24-6317-4887-84a9-74822c7988e8", Xg) \
     X(MuStGu, "Muted Steel Guitar [XG]", "1c435ff9-cf1e-4650-9284-381d3d91b5f2", Xg) \
-    X(FuG2Xg, "Funk Guitar 2 [XG]", "4516b70c-b0ab-4d6f-9044-ef8033b5d34a", Xg) \
+    A(FuG2Gs, "Funk Guitar 2", Xg) \
     X(JaMaGu, "Jazz Man Guitar [XG]", "baf05dd7-ccb0-4b7a-8100-20c76f17ed37", Xg) \
     X(WreGui, "Wrench Guitar [XG]", "ef421473-f442-4f28-89f9-abc21661af95", Xg) \
     X(WrHeGu, "Wrench Heavy Guitar [XG]", "33e3898d-1736-4eb1-b541-51c207b600b0", Xg) \
     X(WrDoGu, "Wrench Double Guitar [XG]", "70b8d015-0ada-456a-9aa9-d154a617f568", Xg) \
     X(TinGui, "Tin Guitar [XG]", "4c302f81-fb6f-4b46-81db-5043d373dd5c", Xg) \
     X(GrMuGu, "Groovey Muted Guitar [XG]", "c7c39ef1-5829-4c3b-90f8-6d662bd8690f", Xg) \
-    X(MuDGXg, "Muted Distortion Guitar [XG]", "6811ebfd-c9c5-42f0-bea5-5b3723fd9c09", Xg) \
+    A(MuDGGs, "Muted Distortion Guitar", Xg) \
     X(OvGuDe, "Overdriven Guitar Detuned [XG]", "f2370a4d-c84a-4de4-8369-c1534b9505a7", Xg) \
     X(ParGui, "Parallel Guitar [XG]", "7a0608ee-7724-4367-a0ab-b234695f7162", Xg) \
-    X(GuPiXg, "Guitar Pinch [XG]", "c175932d-7bbc-4d88-b32d-092613271a7d", Xg) \
+    A(GuPiG2, "Guitar Pinch", Xg) \
     X(MaMiGu, "Manhattan Middle Guitar [XG]", "70e52ec1-3144-4a21-9dec-a694a46d42b6", Xg) \
     X(MaBrGu, "Manhattan Bridge Guitar [XG]", "26cdd21c-5d00-4679-953a-dd0a0b660e41", Xg) \
     X(MaDeGu, "Manhattan Detuned Guitar [XG]", "ea5cc9e8-11ba-42a7-87fa-0102d5559d97", Xg) \
     X(MaPoGu, "Manhattan Powered Guitar [XG]", "059d048e-fb45-42ff-b554-dd25e5385348", Xg) \
-    X(DiRGXg, "Distorted Rhythm Guitar [XG]", "2166724d-570c-44a6-9bbd-034c08122073", Xg) \
-    X(DiG2Xg, "Distortion Guitar 2 [XG]", "2e376186-09d7-414a-a538-738866ff442e", Xg) \
+    A(DiRGG2, "Distorted Rhythm Guitar", Xg) \
+    A(DiG2Gs, "Distortion Guitar 2", Xg) \
     X(DisGu3, "Distortion Guitar 3 [XG]", "415064e7-15ef-4dc0-a1fe-54c214821de3", Xg) \
-    X(PoG2Xg, "Power Guitar 2 [XG]", "a942c6e0-c0cc-4f39-a6fb-5e672a25c51c", Xg) \
+    A(PoG2Gs, "Power Guitar 2", Xg) \
     X(PowGu1, "Power Guitar 1 [XG]", "6920630e-1bfa-4ef4-bb7c-255a55d5be63", Xg) \
     X(DiFiGu, "Distorted Fifths Guitar [XG]", "e2b54356-e64f-47f9-a858-9e6aadbbe90a", Xg) \
-    X(FeGuXg, "Feedback Guitar [XG]", "c188060f-dec8-49cf-ab53-7c6dbc414900", Xg) \
-    X(FeG2Xg, "Feedback Guitar 2 [XG]", "406330f8-55db-45f8-81a3-f00e87130363", Xg) \
+    A(FeGuGs, "Feedback Guitar", Xg) \
+    A(FeG2Gs, "Feedback Guitar 2", Xg) \
     X(TwDiGu, "Twin Distortion Guitar [XG]", "baba64bd-8b04-4597-a8c5-dfe1e4f36dae", Xg) \
-    X(RRG2Xg, "Rock Rhythm Guitar 2 [XG]", "3366d844-5a8e-4837-8c9a-ada2f48dfe26", Xg) \
+    A(RRG2Gs, "Rock Rhythm Guitar 2", Xg) \
     X(RoRhG1, "Rock Rhythm Guitar 1 [XG]", "a690884f-611a-4f2c-a489-b59eed8a5688", Xg) \
     X(BitGui, "Bite Guitar [XG]", "ec7c8ee3-c3ce-4bc4-9048-ade5989237c4", Xg) \
     X(BiReGu, "Bite Resonant Guitar [XG]", "7a44cd06-46df-47ba-afc2-c57eedbba896", Xg) \
@@ -1689,7 +1691,7 @@
     X(BoSuGu, "Bombay Sustained Guitar [XG]", "9fc71a68-8f0c-49f2-84c4-ba98328695f6", Xg) \
     X(Jaipur, "Jaipur [XG]", "e46faa2c-f090-43fe-bd99-a2ccb573d2b5", Xg) \
     X(AcoHar, "Acoustic Harmonics [XG]", "e25a9a0b-991d-4421-898f-bcbe30e25151", Xg) \
-    X(GuFeXg, "Guitar Feedback [XG]", "b1d667e5-ca58-435f-ae65-114d35e71ade", Xg) \
+    A(GuFeG2, "Guitar Feedback", Xg) \
     X(GuiHa2, "Guitar Harmonics 2 [XG]", "a3a49b01-1fa4-4d36-9275-243ea28f5ebb", Xg) \
     X(Shimla, "Shimla [XG]", "8c512198-3581-4591-8fbc-6648f1e77fda", Xg) \
     X(JazRhy, "Jazz Rhythm [XG]", "de0ef1b1-db3b-4e5f-950f-977338886c65", Xg) \
@@ -1706,7 +1708,7 @@
     X(FlaBas, "Flange Bass [XG]", "81c7e816-67bc-44ba-a728-b5206e453cbb", Xg) \
     X(FiBaDe, "Finger Bass Detuned [XG]", "f3d57d2a-96b1-4d4a-b958-f214c706f796", Xg) \
     X(BaDiEG, "Bass & Distorted Electric Guitar [XG]", "9bac5186-3ca8-4d48-9c96-e49dbe807cae", Xg) \
-    X(FiSBXg, "Finger Slap Bass [XG]", "ba5d2368-f12c-4cb8-9dc4-cec4e774a022", Xg) \
+    A(FiSBG2, "Finger Slap Bass", Xg) \
     X(FiBas2, "Finger Bass 2 [XG]", "82764f61-4309-4e82-9cfa-ea38d518d465", Xg) \
     X(JazzBa, "Jazzy Bass [XG]", "96d21578-eaba-427c-8e9e-573255d398bf", Xg) \
     X(ModuBa, "Modulated Bass [XG]", "360596a5-6a33-4763-809d-227f2786ec8f", Xg) \
@@ -1715,20 +1717,20 @@
     X(BluBas, "Blue Bass [XG]", "beec4763-842f-4f3e-a499-8c3ef9f65739", Xg) \
     X(JaBas2, "Jazzy Bass 2 [XG]", "9e7f7647-2dea-4c44-b5c3-4863997bfe78", Xg) \
     X(PiBas2, "Pick Bass 2 [XG]", "af9fc033-2c56-40fb-9a7c-7eeaaf829411", Xg) \
-    X(MuPBXg, "Muted Pick Bass [XG]", "9cbef23b-5577-43bf-8484-14242c8fc433", Xg) \
+    A(MuPBGs, "Muted Pick Bass", Xg) \
     X(PiBaMG, "Pick Bass & Muted Guitar [XG]", "141e4a28-b677-4010-8be2-3943ff917e79", Xg) \
     X(HaPiBa, "Hard Pick Bass [XG]", "265ea2c3-de48-4d37-9abb-efe7c37e9b8d", Xg) \
     X(HaPiRB, "Hard Pick Resonant Bass [XG]", "cc03cc3d-301c-4f82-b64c-4f21c118f99c", Xg) \
     X(PiBaPl, "Pick Bass Plus [XG]", "f0187cc1-dcb5-477a-998f-11ffda635a77", Xg) \
     X(PiBas4, "Pick Bass 4 [XG]", "670f7ba2-5519-4127-afff-2e0273ae2aee", Xg) \
-    X(FrB2Xg, "Fretless Bass 2 [XG]", "0d8294ed-2cde-4d92-99fa-8591d9949e47", Xg) \
-    X(FrB3Xg, "Fretless Bass 3 [XG]", "c7fbda9f-23b1-42cb-937d-8a92c6bd6cf2", Xg) \
-    X(FrB4Xg, "Fretless Bass 4 [XG]", "e7bb1ba1-b5e6-4db4-9b7b-acb108288b29", Xg) \
+    A(FrB2Gs, "Fretless Bass 2", Xg) \
+    A(FrB3Gs, "Fretless Bass 3", Xg) \
+    A(FrB4Gs, "Fretless Bass 4", Xg) \
     X(PoFrBa, "Powered Fretless Bass [XG]", "f3e3a72a-382d-4012-b521-60c741259ece", Xg) \
     X(PoFrRB, "Powered Fretless Resonant Bass [XG]", "81884bbe-356a-4cde-9b4c-72dc34c30c7d", Xg) \
     X(TalBas, "Talking Bass [XG]", "1ff1dce0-a2df-4c78-b41e-d82d2d82f759", Xg) \
     X(NoFrBa, "Noisy Fretless Bass [XG]", "5b24263e-5f1a-4168-8e36-1d0775eaabd8", Xg) \
-    X(SyFBXg, "Synth Fretless Bass [XG]", "023f59c4-83fe-4499-a587-6f5d4ecde344", Xg) \
+    A(SyFBGs, "Synth Fretless Bass", Xg) \
     X(SmFrBa, "Smooth Fretless Bass [XG]", "2dee1af9-1a5a-4a6e-8e98-b52377541a21", Xg) \
     X(CosSla, "Cosmic Slap [XG]", "36a63767-dca2-42a4-ae60-ba7da3674b15", Xg) \
     X(ResSla, "Resonant Slap [XG]", "824eb8ae-20aa-45f1-8967-946458d732b0", Xg) \
@@ -1736,7 +1738,7 @@
     X(SlaBas, "Slapper Bass [XG]", "1886a0ed-9813-4900-b351-a771eb537033", Xg) \
     X(ThSlBa, "Thumb & Slap Bass [XG]", "eb811474-39f2-4531-8cde-b8b618f5d344", Xg) \
     X(GlSlBa, "Glitzy Slap Bass [XG]", "529952cd-fa27-44a5-a2a4-22168f33cc95", Xg) \
-    X(FMSBXg, "FM Slap Bass [XG]", "fb5c0daa-ef37-4a48-bb4a-b550560fbabd", Xg) \
+    A(FMSBGs, "FM Slap Bass", Xg) \
     X(FMSlDB, "FM Slap Detuned Bass [XG]", "6b7723c3-2b69-4171-b4cd-94acc7613879", Xg) \
     X(BrSlSB, "Bright Slap Split Bass [XG]", "b78e8eea-0264-4727-a5b6-38cab2fc2273", Xg) \
     X(WaSlBa, "Wah Slap Bass [XG]", "68083de1-1746-45c6-bf4c-335b74bea98c", Xg) \
@@ -1744,16 +1746,16 @@
     X(SyBa1D, "Synth Bass 1 Dark [XG]", "3f08ad0a-d203-446e-8cc4-445955530926", Xg) \
     X(FaReBa, "Fast Resonant Bass [XG]", "7bf04dac-c881-4a58-8390-0bd27cdedf8b", Xg) \
     X(TL66, "TL66 [XG]", "b4401701-245b-4d7e-8a96-9387b12b1379", Xg) \
-    X(AcBaXg, "Acid Bass [XG]", "a53ca8a3-6d09-41c7-85d2-ead6414390f6", Xg) \
+    A(AcBaGs, "Acid Bass", Xg) \
     X(ResBas, "Resonant Bass [XG]", "0b687936-d1fa-48c3-a405-1f3e9635b065", Xg) \
     X(MuPuBa, "Muted Pulse Bass [XG]", "a4fceec7-cb2a-4a25-82a5-281c9c230efb", Xg) \
     X(SloAtt, "Slow Attack [XG]", "14ae1e7e-e474-4a15-8ae4-b858a484b4e2", Xg) \
-    X(ClBaXg, "Clavi Bass [XG]", "79a23ac3-1f7d-477c-a8ef-7aa3cfe1183f", Xg) \
+    A(ClBaG2, "Clavi Bass", Xg) \
     X(TeSyBa, "Techno Synth Bass [XG]", "1f84096e-589a-4792-8245-4193e0f057ed", Xg) \
     X(KicNBa, "Kick'n'Bass [XG]", "1da71a89-e1df-44a0-af98-eab0806a693f", Xg) \
     X(NEP, "NEP [XG]", "876b3fb2-ed37-4dab-a936-3bc9b970bf45", Xg) \
     X(Orbite, "Orbiter [XG]", "199a3bc5-9a29-4da6-aba6-d9dbc3e72862", Xg) \
-    X(SqBaXg, "Square Bass [XG]", "cc8dd7a7-c7ac-4d23-a07d-396032bb72f5", Xg) \
+    A(SqBaGs, "Square Bass", Xg) \
     X(RubBas, "Rubber Bass [XG]", "c929a164-3f18-48f3-88d8-174fd8e85a4f", Xg) \
     X(Fish, "Fish [XG]", "b2f1ca04-37f2-428e-8f35-0151e5d6eae9", Xg) \
     X(HarRes, "Hard Resonance [XG]", "8fedb081-c5c4-4ba7-88bc-bbe02207391f", Xg) \
@@ -1783,7 +1785,7 @@
     X(MinBas, "Minneapolis Bass [XG]", "bb6b1194-944e-4972-9d81-a3a90afea152", Xg) \
     X(MiaBas, "Miami Bass [XG]", "648a7ef8-3e4b-4a61-bc77-ad8b24f1e8c6", Xg) \
     X(ReTaBo, "Resonace Talking Box [XG]", "6520742e-7ce3-4bd7-8940-46d04e33acbd", Xg) \
-    X(HammXg, "Hammer [XG]", "2cfeac58-579f-41b5-9f59-f6c76b8a0215", Xg) \
+    A(HammG2, "Hammer", Xg) \
     X(MeSyBa, "Mellow Synth Bass [XG]", "b58b8f1a-9154-4ad8-8b91-de32d3415df1", Xg) \
     X(SequBa, "Sequenced Bass [XG]", "b553952b-ea66-4b43-9b18-3439a6f715c4", Xg) \
     X(ClSyBa, "Click Synth Bass [XG]", "10152839-e22f-4eb8-aa4b-04631708ff44", Xg) \
@@ -1793,8 +1795,8 @@
     X(MoSyBa, "Modular Synth Bass [XG]", "7a1c7155-7460-490e-8417-593fe34f16e4", Xg) \
     X(DXBass, "DX Bass [XG]", "1c574cc8-1a10-493b-bf8d-549b1ea393ed", Xg) \
     X(DXBaBr, "DX Bass Bright [XG]", "0f66417f-acdc-47ba-ae17-7f6f4f7a10ff", Xg) \
-    X(XWiBXg, "X Wire Bass [XG]", "017c25e6-6ed5-49b1-b58d-f061c3ccc89a", Xg) \
-    X(AtPuXg, "Attack Pulse [XG]", "a1c761fe-5941-4af7-b2d9-6baab5357196", Xg) \
+    A(XWiBGs, "X Wire Bass", Xg) \
+    A(AtPuG2, "Attack Pulse", Xg) \
     X(CSLigh, "CS Light [XG]", "c20a25fa-2167-4d45-bfc6-31c188c84819", Xg) \
     X(MetBas, "Metal Bass [XG]", "2e46c55f-29b5-4486-8aec-5264f80b25d5", Xg) \
     X(FoOsBa, "Forced Oscillation Bass [XG]", "564f9dcf-1a38-46f8-8e99-090c3406b3f7", Xg) \
@@ -1806,9 +1808,9 @@
     X(PowPul, "Powered Pulse [XG]", "b866d97d-76a7-42b4-900a-dd5e28eba532", Xg) \
     X(PoPuBr, "Powered Pulse Bright [XG]", "a7f69bed-2c1e-4c0f-8b00-a2cd3298e14c", Xg) \
     X(PowSaw, "Powered Sawtooth [XG]", "fb9fde78-c8fd-4e7e-bff7-a03a25707d3a", Xg) \
-    X(SmBaXg, "Smooth Bass [XG]", "4b82b071-6e2d-41ba-91aa-95e4edd69586", Xg) \
+    A(SmBaGs, "Smooth Bass", Xg) \
     X(SynAtt, "Synth Attack [XG]", "3c23ef61-4666-48f6-8f85-254d85a4661f", Xg) \
-    X(SlViXg, "Slow Violin [XG]", "0cba3d9b-2eaa-4b07-ae51-f3674b42a718", Xg) \
+    A(SlViGs, "Slow Violin", Xg) \
     X(UniVio, "Unison Violin [XG]", "b58f348b-4db4-4758-8123-e36a87e4457b", Xg) \
     X(CadVio, "Cadenza Violin [XG]", "248f6a62-9660-4923-bb78-7aacfb63faaa", Xg) \
     X(CaDaVi, "Cadenza Dark Violin [XG]", "26132b31-bbf4-424b-850e-5b077c4a4c60", Xg) \
@@ -1820,14 +1822,14 @@
     X(ViolSe, "Viola Section [XG]", "298ebb61-fd19-46cb-8275-3eb21212e5b4", Xg) \
     X(HaAViS, "Hard Attack Viola Section [XG]", "3544c2fc-5bbb-4fc2-9fdd-b43d874269ba", Xg) \
     X(SlAViS, "Slow Attack Viola Section [XG]", "97282f6a-0dab-46d1-adf2-23176b05e4d4", Xg) \
-    X(CeSeXg, "Cello Section [XG]", "0946a502-00d8-4d7b-bbac-26990e159e6c", Xg) \
+    A(CeSeGs, "Cello Section", Xg) \
     X(HaAtCS, "Hard Attack Cello Section [XG]", "9ec686ae-9b44-4e05-9cd5-f3e39ab7b2bb", Xg) \
     X(SlAtCS, "Slow Attack Cello Section [XG]", "434c50d9-e747-4d9a-94c0-be3007470579", Xg) \
-    X(CoSeXg, "Contrabass Section [XG]", "dcbb4aad-e4eb-4153-8018-d4d24ea1c7a2", Xg) \
+    A(CoSeGs, "Contrabass Section", Xg) \
     X(HaACoS, "Hard Attack Contrabass Section [XG]", "6d0101e8-a344-469d-a427-cd968376cfa1", Xg) \
     X(SlACoS, "Slow Attack Contrabass Section [XG]", "487d3c2f-e46d-4a88-9d46-b3d1f00e3c12", Xg) \
-    X(SlTSXg, "Slow Tremolo Strings [XG]", "5660c211-1998-4159-91dd-b5cc4e932a16", Xg) \
-    X(SuStXg, "Suspense Strings [XG]", "b6e70929-428b-47eb-a45d-1270508e6b8e", Xg) \
+    A(SlTSGs, "Slow Tremolo Strings", Xg) \
+    A(SuStGs, "Suspense Strings", Xg) \
     X(FeaStr, "Fear Strings [XG]", "80133d3c-52c6-4d58-b71e-967bc39858d5", Xg) \
     X(FeDeSt, "Fear Detuned Strings [XG]", "d858d84b-4149-4130-a507-8c1c56d5e9d0", Xg) \
     X(ApoStr, "Apocalypse Strings [XG]", "eecc3674-2be9-4af5-b504-11db988efd95", Xg) \
@@ -1835,7 +1837,7 @@
     X(PizOct, "Pizzicato Octave [XG]", "3ef10715-b102-4bbe-bf1b-3618e58eb204", Xg) \
     X(Sleep, "Sleep [XG]", "8adf7c46-9b5b-4640-8eb1-700a310c8e5b", Xg) \
     X(Colleg, "Collegno [XG]", "de07f509-3f6a-44cc-b9bc-623325a21427", Xg) \
-    X(YaChXg, "Yang Chin [XG]", "66bff2a4-cde1-4b72-9122-90edc972abf1", Xg) \
+    A(YaChG2, "Yang Chin", Xg) \
     X(ElecHa, "Electric Harp [XG]", "1c7fdcfe-1c00-490a-874f-04065195aefc", Xg) \
     X(VioHar, "Violin Harp [XG]", "80ba5898-b5fb-4d48-a168-b1f429fa5ee8", Xg) \
     X(ViHaDe, "Violin Harp Detuned [XG]", "4a28b6ff-4208-41c4-908b-5e761d2ae0aa", Xg) \
@@ -1847,7 +1849,7 @@
     X(Str60s, "60's Strings [XG]", "4ac65c26-9b2a-4910-b171-c305a3d279fe", Xg) \
     X(OrcStr, "Orchestra Strings [XG]", "d8b49454-4501-41e0-b5a3-302534a56ff2", Xg) \
     X(OrcSt2, "Orchestra Strings 2 [XG]", "9779ca79-222b-47ab-8bfe-49e1518d04ad", Xg) \
-    X(TrOrXg, "Tremolo Orchestra [XG]", "b6f07a8c-5c69-44e0-814c-b1eb85aaab37", Xg) \
+    A(TrOrGs, "Tremolo Orchestra", Xg) \
     X(VeloSt, "Velocity Strings [XG]", "d8dd23a1-6794-48a1-98ac-6c87feaf58b5", Xg) \
     X(LenStr, "Lento Strings [XG]", "5ba04e6b-6081-4b03-998a-f05bbc626c3d", Xg) \
     X(SupStr, "Super Strings [XG]", "4258195d-8e21-4bdf-b9cb-2aa0d0babf9a", Xg) \
@@ -1864,21 +1866,21 @@
     X(OctSt3, "3 Octave Strings [XG]", "bedf0bc3-74a1-4d6d-8af8-c50806c35f9b", Xg) \
     X(ParSt5, "5 Part Strings [XG]", "051b7c0c-2717-4bc1-8668-2f3a66fc2f6d", Xg) \
     X(StSlSt, "Stereo Slow Strings [XG]", "a6cc86c0-0739-42d2-a591-ff18bb5696e3", Xg) \
-    X(LeStXg, "Legato Strings [XG]", "2f14457e-898c-4709-9d62-3798293fa419", Xg) \
-    X(WaStXg, "Warm Strings [XG]", "07d7c732-821d-4f61-a8eb-d860c17a8e33", Xg) \
+    A(LeStGs, "Legato Strings", Xg) \
+    A(WaStGs, "Warm Strings", Xg) \
     X(KinStr, "Kingdom Strings [XG]", "b615c4d5-560a-4bb5-8c30-c81a8f37f04a", Xg) \
     X(Str70s, "70's Strings [XG]", "5f5798e8-c40f-46e3-a8bf-62a8e1a77614", Xg) \
     X(StrEn3, "String Ensemble 3 [XG]", "97223ebf-3c56-4f65-8746-26e09b389e0f", Xg) \
     X(Memory, "Memory [XG]", "cb6f4c03-27ef-41d4-83f5-b816843e5ed4", Xg) \
     X(Zephyr, "Zephyr [XG]", "2dd80c37-3216-490d-974c-59ef2255703f", Xg) \
     X(ResStr, "Resonant Strings [XG]", "1f794e17-8873-4445-b537-454bd32e3542", Xg) \
-    X(SyS3Xg, "Synth Strings 3 [XG]", "91408688-6237-4a00-a816-0fe950cb4c73", Xg) \
+    A(SyS3G2, "Synth Strings 3", Xg) \
     X(Monarc, "Monarchy [XG]", "6e41ff93-4684-418a-b688-ace240bc699d", Xg) \
     X(GraPad, "Grand Pad [XG]", "afd7e612-1637-4aa1-a15d-8a7d428ddef1", Xg) \
     X(SweeSt, "Sweep Strings [XG]", "86a4e3d2-b7e8-4250-9bc5-ec88958ccb73", Xg) \
     X(SwStOc, "Sweep Strings Octave [XG]", "cadad7b3-deb7-49cd-b726-d124d22a48c1", Xg) \
-    X(SyS4Xg, "Synth Strings 4 [XG]", "c96a9e4f-0f2d-4deb-9c10-1925df707511", Xg) \
-    X(SyS5Xg, "Synth Strings 5 [XG]", "72b50454-f74b-491f-a712-0d1ae83e9025", Xg) \
+    A(SyS4Gs, "Synth Strings 4", Xg) \
+    A(SyS5Gs, "Synth Strings 5", Xg) \
     X(Solitu, "Solitude [XG]", "3dcf237d-8067-4e18-acf6-44d9b1b49f5d", Xg) \
     X(Fate, "Fate [XG]", "e7896c03-5a36-49fd-bf55-47237396288d", Xg) \
     X(Thuliu, "Thulium [XG]", "9d36ccc8-6c9f-4616-96fd-4d05ca03407f", Xg) \
@@ -1900,7 +1902,7 @@
     X(ChAah2, "Choir Aahs 2 [XG]", "31aded83-5718-4736-bcc5-ac815e580ba5", Xg) \
     X(MellCh, "Mellow Choir [XG]", "0d772619-7ae8-43ab-8956-a3897beb0fd2", Xg) \
     X(Gasp, "Gasp [XG]", "636e666c-4c13-45d4-95cc-ce95a3a01598", Xg) \
-    X(ChStXg, "Choir Strings [XG]", "b321ce0a-7786-45b9-9fac-1ea7a7815974", Xg) \
+    A(ChStGs, "Choir Strings", Xg) \
     X(DeaSea, "Dead Sea [XG]", "c04f97f3-278c-4eef-9a4e-543977da1697", Xg) \
     X(StChAa, "Strings & Choir Aahs [XG]", "44ff6ba2-30ea-43fa-a30f-4cb954043415", Xg) \
     X(MaChAa, "Male Choir Aahs [XG]", "4cd08bcd-4311-430e-bd54-78b7d0dacff7", Xg) \
@@ -1914,9 +1916,9 @@
     X(WhiCho, "Whirl Choir [XG]", "878b9b4c-81ad-4d03-a55d-f8f3f7c70a4a", Xg) \
     X(OohSte, "Ooh Stereo [XG]", "27526aa8-9d92-46b3-8d24-c52caeaee02d", Xg) \
     X(VoiHum, "Voice Humming [XG]", "bfe83d61-5349-4fa1-bfc6-05816cf87bc4", Xg) \
-    X(SyV2Xg, "Synth Voice 2 [XG]", "d1a0011d-6572-4b05-97a0-645761875448", Xg) \
+    A(SyV2Gs, "Synth Voice 2", Xg) \
     X(Choral, "Choral [XG]", "45aae114-a110-4933-8ecc-809a0ddc2708", Xg) \
-    X(AnVoXg, "Analog Voice [XG]", "18b99ddf-e507-41b9-b87f-f67340716647", Xg) \
+    A(AnVoG2, "Analog Voice", Xg) \
     X(Aspira, "Aspirate [XG]", "b4d3eea7-08e2-4cba-8cd9-b0eaa358dc17", Xg) \
     X(AspDet, "Aspirate Detuned [XG]", "78e326d8-a424-4a51-af12-3c49c6d5ddbd", Xg) \
     X(Facula, "Facula [XG]", "1bb09ead-eca0-4dd8-9336-31b269dee65c", Xg) \
@@ -1925,52 +1927,52 @@
     X(Throne, "Throne [XG]", "499d9b57-69c9-4d71-87f1-ff58cdf8f60c", Xg) \
     X(Impact, "Impact [XG]", "d8bd53bc-27d3-455f-9dd7-f4ecd14e5fb5", Xg) \
     X(BrasSt, "Brass Stab [XG]", "0660ea8a-7497-43f5-b51b-e124dda10618", Xg) \
-    X(DoHiXg, "Double Hit [XG]", "5dd504c9-5e3c-4869-ab7c-63440b88ee25", Xg) \
+    A(DoHiGs, "Double Hit", Xg) \
     X(BrSt80, "Brass Stab 80 [XG]", "634e00f5-00e6-490d-b80b-88de57b8fc9c", Xg) \
-    X(BaHiXg, "Bass Hit [XG]", "c3bece4e-7922-4423-b44d-98618988426f", Xg) \
-    X(BaHPXg, "Bass Hit Plus [XG]", "7c2aaa01-8ba9-4b2a-9c4d-06a662ba9a9d", Xg) \
-    X(Hi6tXg, "6th Hit [XG]", "e5aac4eb-4368-4ccb-be5b-ebe1166c75f5", Xg) \
+    A(BaHiGs, "Bass Hit", Xg) \
+    A(BaHPG2, "Bass Hit Plus", Xg) \
+    A(Hi6tG2, "6th Hit", Xg) \
     X(HiPl6t, "6th Hit Plus [XG]", "4144dc4a-22a9-4df1-aeb8-1708e046056e", Xg) \
-    X(EuHiXg, "Euro Hit [XG]", "6145a91b-1a08-4665-b129-4dead6d3bfa5", Xg) \
+    A(EuHiG2, "Euro Hit", Xg) \
     X(EuHiPl, "Euro Hit Plus [XG]", "1a871673-3a27-4479-9071-98d44d635b03", Xg) \
     X(Blowou, "Blowout [XG]", "7e11945d-6c00-4e5d-8a8c-fc54365a02d0", Xg) \
     X(Tricer, "Triceratops [XG]", "6dd17f66-543f-4082-80cf-538a6da3b5cf", Xg) \
-    X(Tru2Xg, "Trumpet 2 [XG]", "39686d23-3a19-4c15-8cf0-459deedafc5a", Xg) \
-    X(BrTrXg, "Bright Trumpet [XG]", "12027653-3e7c-4a18-a43e-72f07f0f674b", Xg) \
-    X(WaTrXg, "Warm Trumpet [XG]", "8b6a4fbc-1a95-4079-9045-b2524b8a2a34", Xg) \
-    X(DaTrXg, "Dark Trumpet [XG]", "82e82ec1-15e5-417f-94b7-654d4298aa28", Xg) \
-    X(DaTSXg, "Dark Trumpet Soft [XG]", "a4691579-cbb0-449b-9b1b-98e286244670", Xg) \
+    A(Tru2Gs, "Trumpet 2", Xg) \
+    A(BrTrGs, "Bright Trumpet", Xg) \
+    A(WaTrGs, "Warm Trumpet", Xg) \
+    A(DaTrGs, "Dark Trumpet", Xg) \
+    A(DaTSG2, "Dark Trumpet Soft", Xg) \
     X(SofTru, "Soft Trumpet [XG]", "f2a1529f-220b-4dcd-b7b9-2d3426f07f34", Xg) \
     X(Blow, "Blow [XG]", "1bcf096a-bd2c-4fe9-8b38-f1012b54f236", Xg) \
     X(BloDou, "Blow Double [XG]", "7184e592-1e33-4dcc-ba95-151b442e43f2", Xg) \
     X(Trum4t, "4th Trumpet [XG]", "f4f08a31-e2ba-4675-8b06-0251357e36ef", Xg) \
-    X(SyTrXg, "Synth Trumpet [XG]", "1feaa5cd-5b88-4c42-a7e0-c7671690dbd3", Xg) \
+    A(SyTrGs, "Synth Trumpet", Xg) \
     X(SweTru, "Sweet Trumpet [XG]", "88de9a34-67e3-4cd2-bcd1-726b0eb7bae7", Xg) \
     X(MeSwTr, "Mewllow Sweet Trumpet [XG]", "5e868ce9-16bd-4276-bb5a-4f8ee270623c", Xg) \
     X(NorTru, "Normal Trumpets [XG]", "6b789652-b644-4a50-8594-266258781fca", Xg) \
     X(BriTru, "Brilliant Trumpet [XG]", "2f260dbb-010e-4823-b978-b34639cf077b", Xg) \
     X(Fanfar, "Fanfare [XG]", "93dc4dd2-c6d7-4565-ab99-d251aa97a1a3", Xg) \
-    X(FlHoXg, "Flugel Horn [XG]", "e4d157c7-890d-462d-aa21-9e7280ca881b", Xg) \
+    A(FlHoGs, "Flugel Horn", Xg) \
     X(Cornet, "Cornet [XG]", "a5fc74ca-e361-4da6-976f-e203f5e21e9d", Xg) \
-    X(Tro2Xg, "Trombone 2 [XG]", "4bccde0c-5653-4475-8665-90490d7532d2", Xg) \
-    X(BriTXg, "Bright Trombone [XG]", "b924dc80-9a67-4807-9aee-3db4c0a3e554", Xg) \
+    A(Tro2G2, "Trombone 2", Xg) \
+    A(BrTrG2, "Bright Trombone", Xg) \
     X(MelTro, "Mellow Trombone [XG]", "62d6be36-e6f1-421e-879f-94d013b837fc", Xg) \
     X(JJJ, "JJJ [XG]", "06ee3ec7-f717-4b3f-8d02-0cfbbecf951b", Xg) \
     X(BriTro, "Brilliant Trombone [XG]", "e6190b1a-74ee-46d3-a342-d481960528b7", Xg) \
     X(HaAtTr, "Hard Attack Trombone [XG]", "146e1c41-e98b-4131-b84d-152002602247", Xg) \
     X(BrBaTr, "Bright Bass Trombone [XG]", "44b88bbc-7048-4804-a513-e41c2cfb8ad8", Xg) \
     X(HaAtBT, "Hard Attack Bass Trombone [XG]", "f63d5e28-0154-4c30-bc90-0dc95db227e0", Xg) \
-    X(Tub2Xg, "Tuba 2 [XG]", "d5b1bb47-7352-43a4-b6d4-a12d48d57ad0", Xg) \
+    A(Tub2Gs, "Tuba 2", Xg) \
     X(HaAtTu, "Hard Attack Tuba [XG]", "3b58a3aa-2f66-4ed2-8f44-71b6441b9b41", Xg) \
     X(SlAtTu, "Slow Attack Tuba [XG]", "1ec6b4d9-85c7-4360-9c09-2086f3e605a8", Xg) \
-    X(EuphXg, "Euphonium [XG]", "d5141395-c78a-4f5c-b1ce-be561d75f5ec", Xg) \
+    A(EuphGs, "Euphonium", Xg) \
     X(Backya, "Backyard [XG]", "6faa55ae-7e5a-4730-bf34-dc6c1ffe426e", Xg) \
-    X(MuT2Xg, "Muted Trumpet 2 [XG]", "621a884a-c20d-4ded-96a6-38a7c3ef7fdf", Xg) \
+    A(MuT2G2, "Muted Trumpet 2", Xg) \
     X(Backst, "Backstairs [XG]", "890b1df9-667a-485d-9c43-60eb3847153f", Xg) \
     X(FrHoSo, "French Horn Solo [XG]", "3a00e1d6-648a-441a-94fd-aade85b05dc7", Xg) \
-    X(FrH2Xg, "French Horn 2 [XG]", "97bbec49-f2ae-4be1-b76d-a063c73cb3dd", Xg) \
+    A(FrH2Gs, "French Horn 2", Xg) \
     X(HornOr, "Horn Orchestra [XG]", "8bca94f6-3ff9-4ade-9d2f-abd0a793e44b", Xg) \
-    X(SyHoXg, "Synth Horn [XG]", "16c2764e-14d1-455e-9a3b-ae2160c7ae1c", Xg) \
+    A(SyHoGs, "Synth Horn", Xg) \
     X(HorOr2, "Horn Orchestra 2 [XG]", "a8058d8f-f1dd-4212-b522-76470e3df70d", Xg) \
     X(BrFrHo, "Bright French Horn [XG]", "37840e0f-9171-4617-91f7-cffc08d6ea90", Xg) \
     X(HaAtFH, "Hard Attack French Horn [XG]", "3ee478c2-6cc7-4bc7-9ed7-afaeffae19ab", Xg) \
@@ -1979,7 +1981,7 @@
     X(MilBra, "Mild Brass [XG]", "86d7fb40-405e-4f66-9fcf-03d51969ba2a", Xg) \
     X(TrTrSe, "Trumpet & Trombone Section [XG]", "55540ab3-bc1b-44ec-9c13-7ec6718bb5d0", Xg) \
     X(TrTrS2, "Trumpet & Trombone Section 2 [XG]", "9d4344da-f1b6-4b38-9192-f1f35df04753", Xg) \
-    X(BrFaXg, "Brass Fall [XG]", "2ac4f48c-93a4-44e9-b2cc-d67c5be73584", Xg) \
+    A(BrFaGs, "Brass Fall", Xg) \
     X(BraSe2, "Brass Section 2 [XG]", "a257531e-b73d-421a-adc5-25cc064f9c6b", Xg) \
     X(HigBra, "High Brass [XG]", "8290500e-2f71-4f22-9627-83a79a9cc1e1", Xg) \
     X(MelBra, "Mellow Brass [XG]", "1abc093d-273d-4ec6-b405-3ac0e5083361", Xg) \
@@ -1997,28 +1999,28 @@
     X(VagBro, "Vague Brothers [XG]", "e81f0bb0-4efc-4563-baa4-b565ee8491a4", Xg) \
     X(BraSe3, "Brass Section 3 [XG]", "6e0ef1a4-2404-494a-856c-2892b840f608", Xg) \
     X(SfoBr2, "Sforzando Brass 2 [XG]", "661673c4-7742-47a8-b697-94b17ad0b990", Xg) \
-    X(OcBrXg, "Octave Brass [XG]", "9226211b-4b61-4556-9bd1-27a62805e658", Xg) \
+    A(OcBrGs, "Octave Brass", Xg) \
     X(Alps, "Alps [XG]", "b6d999c1-bc84-491f-8752-76ce664d1532", Xg) \
     X(SyBrEn, "Symphonic Brass Ensemble [XG]", "e2e71311-82e3-425a-9643-19151b00c19c", Xg) \
     X(Phoeni, "Phoenix [XG]", "467bcfc9-833b-4dcc-a9d4-e64afdaa1090", Xg) \
     X(QuaBra, "Quack Brass [XG]", "482cf919-5534-4a08-a788-1f00bc06ae5a", Xg) \
     X(ReSyBr, "Resonant Synth Brass [XG]", "a9280970-78c6-44ec-9418-613c946d790a", Xg) \
-    X(SyB3Xg, "Synth Brass 3 [XG]", "342f5be4-8e17-4c93-9914-364425c890bc", Xg) \
+    A(SyB3G2, "Synth Brass 3", Xg) \
     X(AnaSfo, "Analog Sforzando [XG]", "716514f6-bfe7-4d8d-b10c-34df7459a121", Xg) \
-    X(JuBrXg, "Jump Brass [XG]", "b76cc723-d29b-4371-8af5-2d52d44952d6", Xg) \
+    A(JuBrG2, "Jump Brass", Xg) \
     X(SyBrSO, "Synth Brass with Sub Oscillator [XG]", "6183843c-12fc-4b80-9083-3e5e899a294c", Xg) \
     X(AnVeB1, "Analog Velocity Brass 1 [XG]", "6f360c69-8959-42b3-acb1-47ad75636351", Xg) \
     X(AnaBr1, "Analog Brass 1 [XG]", "54e73cde-7b4b-4827-b0e4-43a4c31747ab", Xg) \
     X(SynThe, "Synth Then [XG]", "faa10e15-81d1-4ca2-a73e-04d3978f70ab", Xg) \
-    X(SyBrXg, "Sync Brass [XG]", "2e3bd4f3-e211-4a1a-aa9f-d10c5ed8a49b", Xg) \
+    A(SyBrGs, "Sync Brass", Xg) \
     X(SyBrSt, "Sync Brass Stereo [XG]", "cdb0ae66-1bd5-4d45-8339-ab175c47ed27", Xg) \
     X(AnaHo1, "Analog Horns 1 [XG]", "2277a2a4-1ac0-4984-bb24-7f6a710a0605", Xg) \
     X(AnaHo2, "Analog Horns 2 [XG]", "7a75fa6c-3bee-4abb-95c8-88df0ccb588c", Xg) \
     X(AnHoOc, "Analog Horns Octave [XG]", "ba832536-939c-4e16-90c0-327afb74e6eb", Xg) \
     X(SaBrPo, "Sawtooth Brass Powered [XG]", "1943cd53-3e82-4663-b58b-69ac5feb2f71", Xg) \
-    X(SoBrXg, "Soft Brass [XG]", "e4d287c2-e01b-4a61-89f3-b75a1daafe2c", Xg) \
+    A(SoBrGs, "Soft Brass", Xg) \
     X(PolBra, "Poly Brass [XG]", "d7d4d144-8fd4-4b64-8d04-e75e74ae8b22", Xg) \
-    X(SyB4Xg, "Synth Brass 4 [XG]", "622c81dd-35d9-4896-9fa4-d6930b1cbf31", Xg) \
+    A(SyB4G2, "Synth Brass 4", Xg) \
     X(ChoBra, "Choir Brass [XG]", "e9e42fba-10d7-4326-9e25-61d2c7920566", Xg) \
     X(AnHoRi, "Analog Horns Rich [XG]", "d981d688-41fa-4a99-abdd-443e543367bc", Xg) \
     X(AnVeB2, "Analog Velocity Brass 2 [XG]", "d850a387-8812-442f-b98d-a0d6b5446c37", Xg) \
@@ -2029,7 +2031,7 @@
     X(Medita, "Meditation [XG]", "cc8f0661-122a-4414-942e-948498301cf9", Xg) \
     X(MedRes, "Meditation Resonant [XG]", "0a766565-c04d-4109-8bdf-32438a6d62b9", Xg) \
     X(AlSaLe, "Alto Sax Legato [XG]", "8f4ecd72-ec26-4389-93ac-3759a300b692", Xg) \
-    X(SaSeXg, "Sax Section [XG]", "05800080-6dae-4887-9ab3-1f893cab9d6c", Xg) \
+    A(SaSeGs, "Sax Section", Xg) \
     X(HyAlSa, "Hyper Alto Sax [XG]", "7b40e7e8-7d8e-49af-bb85-c4c0987cc3a2", Xg) \
     X(AlSaPo, "Alto Sax Powered [XG]", "50ec72d1-be6f-4338-a7c6-79def7b56084", Xg) \
     X(FakAlt, "Fake Alto [XG]", "6e2e0962-9662-448d-849c-96d70a96d345", Xg) \
@@ -2044,7 +2046,7 @@
     X(TenAlt, "Tenor & Alto [XG]", "9b88660b-9d4f-436e-b18b-37cab898a4f2", Xg) \
     X(Heinz, "Heinz [XG]", "e483fcea-4d5f-4f49-a80a-e252d369e890", Xg) \
     X(HeiUni, "Heinz Unison [XG]", "626106eb-4425-4350-bd69-5fb61133e29d", Xg) \
-    X(ObExXg, "Oboe Expressive [XG]", "9ae58d19-eb22-432b-a22f-a0ca44e6d343", Xg) \
+    A(ObExGs, "Oboe Expressive", Xg) \
     X(SyntCl, "Synth & Clarinet [XG]", "1630683c-e348-47bb-93a6-3dac545208ce", Xg) \
     X(BasCla, "Bass Clarinet [XG]", "c6178d41-8cf0-438b-a8c9-bde6964859ec", Xg) \
     X(BangDi, "Bang Di [XG]", "a726ccbd-d975-4cf3-95a8-7eb8ba545d1f", Xg) \
@@ -2058,19 +2060,19 @@
     X(Home, "Home [XG]", "fbdd6146-9f15-4bf7-b177-db28d25c8908", Xg) \
     X(PanFl2, "Pan Flute 2 [XG]", "46cada5f-f30b-4303-b6ad-281b5830b00f", Xg) \
     X(Meadow, "Meadow [XG]", "09d0dfd0-6143-407d-b72f-868466fb1c9b", Xg) \
-    X(KawaXg, "Kawala [XG]", "062e54b5-8412-4388-84de-bf7f3fb6bb32", Xg) \
+    A(KawaGs, "Kawala", Xg) \
     X(BotLeg, "Bottle Legato [XG]", "ad7ba3ca-a2a7-4fe3-a9b5-fee97e1612df", Xg) \
     X(Reveri, "Reverie [XG]", "8e2e0135-95d7-454e-9014-61599251a526", Xg) \
     X(Opalin, "Opalina [XG]", "65f2d0da-268c-429c-bf98-2d509c631829", Xg) \
     X(SquLe2, "Square Lead 2 [XG]", "4755bcef-1c38-4be5-8ab5-ffd6a71c8c7a", Xg) \
-    X(LMSqXg, "LM Square [XG]", "c2b29ef6-eea1-439a-bd8a-6f774e178072", Xg) \
+    A(LMSqGs, "LM Square", Xg) \
     X(Hollow, "Hollow [XG]", "03e20d11-d966-4227-9da1-6507356be326", Xg) \
     X(Shroud, "Shroud [XG]", "2921e24e-34e5-4467-8dc8-c4ee0ad71f13", Xg) \
     X(Oscil2, "2 Oscillators [XG]", "f0d5f9ac-7886-47a0-8381-930410d853ca", Xg) \
     X(Mellow, "Mellow [XG]", "c3191096-2927-47f8-b467-898b7dc7da00", Xg) \
     X(SolSin, "Solo Sine [XG]", "235b5c2e-5641-4a88-8c10-adbf0c7ce860", Xg) \
-    X(SiLeXg, "Sine Lead [XG]", "bf13b20f-c4b3-4ede-be80-b76eb82c5e85", Xg) \
-    X(PuLeXg, "Pulse Lead [XG]", "dff6c518-08c9-41a1-8e1d-dfa115f4baee", Xg) \
+    A(SiLeGs, "Sine Lead", Xg) \
+    A(PuLeGs, "Pulse Lead", Xg) \
     X(SynLea, "Sync Lead [XG]", "b7b24faf-1a83-4f18-9de9-9e7ab855d722", Xg) \
     X(ForOsc, "Forced Oscillation [XG]", "c37f7659-042c-4720-8845-b9f474187727", Xg) \
     X(Accent, "Accent [XG]", "e0b22995-19e6-4d4c-a864-61330d2bc1e1", Xg) \
@@ -2088,9 +2090,9 @@
     X(ThiSaw, "Thick Sawtooth [XG]", "fc256b81-2124-496c-8ee0-f0d0623a8492", Xg) \
     X(DynSaw, "Dynamic Sawtooth [XG]", "8c8e6423-6bae-4d87-9916-71dd84f9bc5b", Xg) \
     X(DigSaw, "Digital Sawtooth [XG]", "34e604fe-0855-41d8-ad9e-84dbc3942ca7", Xg) \
-    X(BiLeXg, "Big Lead [XG]", "2956865e-250a-4beb-b77d-72c8464fcd5c", Xg) \
+    A(BiLeGs, "Big Lead", Xg) \
     X(HeaSyn, "Heavy Synth [XG]", "c62b6042-e628-4cc4-b8ec-a0643f50a18d", Xg) \
-    X(WaSyXg, "Waspy Synth [XG]", "838706b2-6b76-461b-9d06-8522fe44ce3d", Xg) \
+    A(WaSyGs, "Waspy Synth", Xg) \
     X(Mondo, "Mondo [XG]", "e401ec9d-ff64-4296-a463-5250a4a195b9", Xg) \
     X(RezSaw, "Rezzy Sawtooth [XG]", "912833aa-fcd6-43b4-ab39-0dbcb580d2d3", Xg) \
     X(DouSaw, "Double Sawtooth [XG]", "66b77348-7999-43d3-85c7-fcca8c64b0f0", Xg) \
@@ -2115,7 +2117,7 @@
     X(Overdo, "Overdose [XG]", "58dc9ecd-5a9f-445f-93e9-14f24b3607d8", Xg) \
     X(PWMDec, "PWM Decay [XG]", "e82f4a62-1570-4bcf-8661-d1cfdbcfb42e", Xg) \
     X(SawDec, "Saw Decay [XG]", "9212c990-0995-4abe-9adc-7804d8ee48c4", Xg) \
-    X(FaSLXg, "Fat Saw Lead [XG]", "8d510d21-1877-4aba-96c7-1fbed2f71774", Xg) \
+    A(FaSLGs, "Fat Saw Lead", Xg) \
     X(DucLea, "Duck Lead [XG]", "2c838c6f-addd-4a20-8410-bf948672dd92", Xg) \
     X(BooSaw, "Boost Saw [XG]", "4692c9f9-3ffd-4d44-9461-105e9e58367b", Xg) \
     X(MrSaw, "Mr. Saw [XG]", "626b3dce-cefa-4483-bd00-6694ca29b35d", Xg) \
@@ -2123,24 +2125,24 @@
     X(MouSaw, "Mouth Saw [XG]", "81cbbf1f-4f9b-400b-be90-cb929e5fc482", Xg) \
     X(DrLea2, "Dr. Lead 2 [XG]", "c99790e1-aa67-42c9-8033-186784ed41ce", Xg) \
     X(SawUni, "Saw Unison [XG]", "29ee48c5-4ae6-4a50-ab50-b4bd15a1ee8b", Xg) \
-    X(OcSLXg, "Octave Saw Lead [XG]", "68c13f81-f459-4972-9a09-9dd92a3cd9ad", Xg) \
+    A(OcSLGs, "Octave Saw Lead", Xg) \
     X(SeSaw1, "Sequenced Saw 1 [XG]", "b2102d91-16e4-44fd-90f4-be5342ac3916", Xg) \
     X(SeSaw2, "Sequenced Saw 2 [XG]", "181a7d1c-008e-4572-adf2-cdd20424beb1", Xg) \
     X(SiSaLe, "Simple Saw Lead [XG]", "4c6f3bae-66e8-4c72-8177-02f59e75bb86", Xg) \
     X(SeqAna, "Sequenced Analog [XG]", "2b1bcc41-676d-4e72-9427-5c79630bb743", Xg) \
     X(Novice, "Novice [XG]", "de173ab3-2c4a-46ef-aa97-7ee65dbb1c82", Xg) \
-    X(VeSyXg, "Vent Synth [XG]", "b5813ea3-91ae-4534-b253-22d1040d81c6", Xg) \
+    A(VeSyGs, "Vent Synth", Xg) \
     X(PurLea, "Pure Lead [XG]", "355132e7-77c3-401e-9b68-e074d273233a", Xg) \
     X(ElePri, "Electro Primitive [XG]", "6ff4a1bd-4b97-4c01-b52c-059ea8b15f0e", Xg) \
     X(SalLea, "Salt Lead [XG]", "43cd74a3-7181-4c91-8342-84569b657291", Xg) \
     X(Rubby, "Rubby [XG]", "1e6a4b95-9a21-45a2-b734-90d459dd18b9", Xg) \
     X(HardSy, "Hard Sync [XG]", "3a8baf68-0778-43c1-a539-e1b3bd978dbf", Xg) \
     X(DistLe, "Distorted Lead [XG]", "1e6c9731-675c-4d65-b970-123dbc2c6e1f", Xg) \
-    X(WiLeXg, "Wire Lead [XG]", "ce2df303-9c5d-4f21-a86a-67adc59ca8d5", Xg) \
+    A(WiLeGs, "Wire Lead", Xg) \
     X(SynPlu, "Synth Pluck [XG]", "603bb3a0-9513-4fc6-8aa9-a1fa884b7e87", Xg) \
     X(ThSyLe, "The Sync Lead [XG]", "0098957b-fdb7-4d17-bcd8-dc13e8cbdac5", Xg) \
     X(SynAah, "Synth Aahs [XG]", "71ce6c13-7822-4448-ae3a-50a86887a4ba", Xg) \
-    X(VoLeXg, "Vox Lead [XG]", "4e6a580b-1cd5-4b9b-ba91-db2698bb01de", Xg) \
+    A(VoLeGs, "Vox Lead", Xg) \
     X(BreLay, "Breathy Layer [XG]", "897adf84-7e51-45eb-8d39-44393fca1523", Xg) \
     X(Cyphe1, "Cypher 1 [XG]", "400786b1-390d-43d4-9542-d2dbddcceb68", Xg) \
     X(Cyphe2, "Cypher 2 [XG]", "66b73164-81bd-44d9-9f61-9d521646203f", Xg) \
@@ -2149,7 +2151,7 @@
     X(FiLeSo, "Fifths Lead Soft [XG]", "644fc9f8-adcc-48ab-91ff-af52a06d450a", Xg) \
     X(BiFive, "Big Five [XG]", "d848b62d-bdda-4b25-8d13-a9939cfa32d2", Xg) \
     X(BigLow, "Big & Low [XG]", "ff2cae92-960a-451b-a8ab-54cf014537ff", Xg) \
-    X(FaPeXg, "Fat & Perky [XG]", "08cacdda-4a09-4dad-9144-ef2bc6e868ee", Xg) \
+    A(FaPeGs, "Fat & Perky", Xg) \
     X(SofWhi, "Soft Whirl [XG]", "dec0a79e-0e94-4168-9931-13c3d6d54a82", Xg) \
     X(Cant, "Cant [XG]", "67acda03-aee2-4c96-9fb6-3db923e0d378", Xg) \
     X(Mogul, "Mogul [XG]", "2009bfc0-ff7c-40c6-8c36-3f185bd5fa7c", Xg) \
@@ -2161,9 +2163,9 @@
     X(BelPad, "Bell Pad [XG]", "1a98982a-e79f-4058-9437-2ebb229f4f8d", Xg) \
     X(ThiPad, "Thick Pad [XG]", "3ff4782b-db3e-4661-9f76-74e373d71f3a", Xg) \
     X(SofPad, "Soft Pad [XG]", "27096896-86d3-4fb3-87bf-e4c1c59d855e", Xg) \
-    X(SiPaXg, "Sine Pad [XG]", "1ed7257e-1f9a-4495-8d2c-87aa73b990bb", Xg) \
+    A(SiPaGs, "Sine Pad", Xg) \
     X(Vishnu, "Vishnu [XG]", "c62648bb-1a5e-4315-93b3-dfe31ac31509", Xg) \
-    X(HoPaXg, "Horn Pad [XG]", "5864f38d-7956-408d-9c0f-b4c97ff6200d", Xg) \
+    A(HoPaGs, "Horn Pad", Xg) \
     X(RotaSt, "Rotary Strings [XG]", "edb41913-6e50-4499-baf0-a54f90893530", Xg) \
     X(LiPXg1, "Light Pad [XG 1]", "57a24716-0aef-43db-b832-30fb5b80f268", Xg) \
     X(PoPa80, "Poly Pad 80 [XG]", "f455e8e7-8c60-4f83-999a-eca4cab227f8", Xg) \
@@ -2178,7 +2180,7 @@
     X(PoSyPK, "Poly Synth Pad King [XG]", "e8a380c3-822b-4d87-b27b-5d7eb79b0d6c", Xg) \
     X(Heaven, "Heaven [XG]", "c0ecaad8-9a94-4af3-90f5-59bda593afa8", Xg) \
     X(LiPXg2, "Light Pad [XG 2]", "5e6f8353-bf78-4696-bafa-c5bff5234ff3", Xg) \
-    X(ItopXg, "Itopia [XG]", "afd59336-a1b6-4fef-9ecd-5f7ff487c1e5", Xg) \
+    A(ItopGs, "Itopia", Xg) \
     X(CCPad, "CC Pad [XG]", "71bacdf6-29b0-4353-8f81-75ffb4a35c6d", Xg) \
     X(CosPad, "Cosmic Pad [XG]", "a78fba3f-6051-44de-9565-ec980c36642e", Xg) \
     X(AahPad, "Aah Pad [XG]", "31fc77b5-612c-42d6-b107-8c832308731c", Xg) \
@@ -2188,26 +2190,26 @@
     X(GlaPad, "Glass Pad [XG]", "c6fc0c1b-224d-4c53-b9d0-b18769f18504", Xg) \
     X(SquTwa, "Square Twang [XG]", "c01a0632-71e9-4562-b776-ea5efebd23e3", Xg) \
     X(SquPa8, "Square Pad 8 [XG]", "0a7709c8-3d30-4d6f-bcda-2f6c955183ef", Xg) \
-    X(TiPaXg, "Tine Pad [XG]", "0fc8f998-5276-4c4c-9f94-e59465d88276", Xg) \
+    A(TiPaGs, "Tine Pad", Xg) \
     X(PanPa1, "Pan Pad [XG]", "9cadee8a-291d-4a74-9b9c-b72472c1a7a4", Xg) \
     X(Queeve, "Queever [XG]", "c25dff89-efd8-4f44-bc31-a6262669cb75", Xg) \
     X(Tiu, "Tiu [XG]", "d941cb76-ff70-43d2-b947-bede8a5ea86b", Xg) \
     X(Aries, "Aries [XG]", "83722bed-ea27-48a2-a204-ecf0c25e8409", Xg) \
     X(ChoPad, "Chorus Pad [XG]", "911ca6e9-7da4-48fc-87cf-19c55bbaf966", Xg) \
-    X(ShwiXg, "Shwimmer [XG]", "7b0925f3-2408-4618-8802-9bcfdbea88af", Xg) \
-    X(ConvXg, "Converge [XG]", "555c46a0-4e0a-45be-930b-1552efdb3f48", Xg) \
-    X(PoPaXg, "Polar Pad [XG]", "63763a65-30fd-46d2-b0ed-5cf171c42aa2", Xg) \
+    A(ShwiGs, "Shwimmer", Xg) \
+    A(ConvGs, "Converge", Xg) \
+    A(PoPaGs, "Polar Pad", Xg) \
     X(Sweepy, "Sweepy [XG]", "d799dee8-2fd6-453a-9553-49f3df9fa600", Xg) \
     X(Celesl, "Celestial [XG]", "96188ac1-e4b5-410e-94e8-1e03c7149437", Xg) \
     X(Monsoo, "Monsoon [XG]", "9f420e70-9a9d-4e38-8ecc-2517d4b67f3d", Xg) \
     X(Io, "Io [XG]", "b2df582c-4843-4b5f-abca-67778cddc012", Xg) \
-    X(ClPaXg, "Clavi Pad [XG]", "78cb6f39-27f0-41a1-9b87-d60f644d49ae", Xg) \
-    X(HaRaXg, "Harmo Rain [XG]", "44220c22-6f31-4198-862d-7ada3a0c0db5", Xg) \
+    A(ClPaGs, "Clavi Pad", Xg) \
+    A(HaRaGs, "Harmo Rain", Xg) \
     X(AfrWin, "African Wind [XG]", "edae1d5b-4993-4b90-8848-27720591ba09", Xg) \
     X(Carib, "Carib [XG]", "52ea7dca-77bc-43d9-9983-766a31b3818b", Xg) \
-    X(ProlXg, "Prologue [XG]", "83287f53-2669-488e-82d8-dd55dec92319", Xg) \
-    X(AnceXg, "Ancestral [XG]", "40801054-731c-4add-a431-b7b35ff46e83", Xg) \
-    X(RaveXg, "Rave [XG]", "34bf3150-437c-4ae3-b8e9-e528cf3190d5", Xg) \
+    A(ProlGs, "Prologue", Xg) \
+    A(AnceGs, "Ancestral", Xg) \
+    A(RaveGs, "Rave", Xg) \
     X(Fairy, "Fairy [XG]", "1907c5c4-e254-47dc-9dbb-c173ae68a5fa", Xg) \
     X(Hermit, "Hermit [XG]", "1e3d90ba-b5b1-4366-82a3-05e380adf62c", Xg) \
     X(SyDrCo, "Synth Drum Comp [XG]", "67ad21f8-d5ba-43df-a28d-1a90a965dfb5", Xg) \
@@ -2215,23 +2217,23 @@
     X(TinyBe, "Tiny Bells [XG]", "6626e476-6bc5-4023-ad70-5882e8443ef1", Xg) \
     X(RounGl, "Round Glockenspiel [XG]", "92d4e04f-fd84-4928-b082-721bf23b80c6", Xg) \
     X(GlocCh, "Glockenspiel Chimes [XG]", "aae41275-8cd9-40b8-b265-9c69b6ee03d3", Xg) \
-    X(ClBeXg, "Clear Bells [XG]", "39ac3f9a-bd6d-45d7-a414-2ff5189066ff", Xg) \
+    A(ClBeGs, "Clear Bells", Xg) \
     X(ChorBe, "Chorus Bells [XG]", "90cbe6a9-7d81-4860-bb3f-1b3a99d5ee8d", Xg) \
-    X(SyMaXg, "Synth Mallet [XG]", "059d3100-bc9d-4b32-b24a-582793490cf4", Xg) \
-    X(SoCrXg, "Soft Crystal [XG]", "0e4d3ca3-965a-43b2-8f66-4d54ed3a408c", Xg) \
+    A(SyMaGs, "Synth Mallet", Xg) \
+    A(SoCrGs, "Soft Crystal", Xg) \
     X(LoudGl, "Loud Glockenspiel [XG]", "83011f30-e44f-432b-be8b-cee22702cd08", Xg) \
-    X(ChBeXg, "Christmas Bells [XG]", "3200c5d7-d962-4ab7-946c-9fc8e895a59d", Xg) \
+    A(ChrBGs, "Christmas Bells", Xg) \
     X(VibrBe, "Vibraphone Bells [XG]", "375abbda-6b0b-4f59-8208-0b2b568a1fdb", Xg) \
     X(DigiBe, "Digital Bells [XG]", "39fdf3a6-c15c-4721-83b1-c3dcc1bcf625", Xg) \
-    X(AiBeXg, "Air Bells [XG]", "4a54432e-932a-4a1f-b988-b7bd89e6883d", Xg) \
-    X(BeHaXg, "Bell Harp [XG]", "c308e056-1c57-4554-94bf-1f5891cdb166", Xg) \
-    X(GameXg, "Gamelimba [XG]", "990898c5-c688-40d2-bc77-54af659c99ea", Xg) \
-    X(BounXg, "Bounce [XG]", "9f8e808a-d7c8-46be-8a25-54f838b8a0c7", Xg) \
+    A(AiBeGs, "Air Bells", Xg) \
+    A(BeHaGs, "Bell Harp", Xg) \
+    A(GameGs, "Gamelimba", Xg) \
+    A(BounGs, "Bounce", Xg) \
     X(AnalBe, "Analog Bell [XG]", "fff7e464-6431-482f-b2fc-220738af8def", Xg) \
-    X(WaAtXg, "Warm Atmosphere [XG]", "c96bca5b-2a8c-4077-b514-f906e5cfc75f", Xg) \
+    A(WaAtGs, "Warm Atmosphere", Xg) \
     X(HollRe, "Hollow Release [XG]", "1f5fbb4d-3bea-4fc3-83d8-406edd5cf23b", Xg) \
     X(NyElPi, "Nylon Electric Piano [XG]", "864b18e6-b8c3-4269-a7ae-e129c5205f58", Xg) \
-    X(NyHaXg, "Nylon Harp [XG]", "84a23f23-b3d9-4d6e-b5ca-f18fa9942697", Xg) \
+    A(NyHaGs, "Nylon Harp", Xg) \
     X(HarVox, "Harp Vox [XG]", "5191b9a7-94b4-4f75-9974-9faa66d1701e", Xg) \
     X(AtmPad, "Atmosphere Pad [XG]", "8ed63af7-66ba-4eb8-84a0-34357ef02d52", Xg) \
     X(Planet, "Planet [XG]", "08299c88-d307-4592-a5cd-a91398607f20", Xg) \
@@ -2240,9 +2242,9 @@
     X(DigBer, "Digital Bermuda [XG]", "baeefefb-7e00-4f9f-b80b-f6da9737c4b7", Xg) \
     X(CloPad, "Cloud Pad [XG]", "9627f5d8-aa09-409e-b2eb-9933c0aedbbb", Xg) \
     X(PulsKe, "Pulse Key [XG]", "e3dd2d1f-f5e7-4792-b977-50b616b88d5e", Xg) \
-    X(NoPiXg, "Noise Piano [XG]", "76a0130a-8f88-4c51-bbf0-73291dadbd00", Xg) \
+    A(NoPiGs, "Noise Piano", Xg) \
     X(FanBel, "Fantasy Bells [XG]", "f1cd425b-c14a-4a24-ba4d-1e16c59e3ed2", Xg) \
-    X(ShStXg, "Shining Star [XG]", "3e27b00f-69ae-4206-b6ea-ba230bae6a7b", Xg) \
+    A(ShStGs, "Shining Star", Xg) \
     X(BriSta, "Bright Stab [XG]", "57da65fe-6a0f-414d-85f3-adeb6332aef3", Xg) \
     X(Smokey, "Smokey [XG]", "10c6426e-9d5b-4436-9635-3d14a1d551f6", Xg) \
     X(GobSyn, "Goblins Synth [XG]", "e6ddea7e-b759-42a3-8ac4-096939f04709", Xg) \
@@ -2263,90 +2265,90 @@
     X(BelCho, "Bell Choir [XG]", "11356f20-3b72-4b51-a62f-5ced4ed2abe1", Xg) \
     X(Dharma, "Dharma [XG]", "8df752cf-beec-42c9-bdd6-4aed735b769e", Xg) \
     X(Echoe2, "Echoes 2 [XG]", "24fe99ce-6e01-4640-ba56-28b3d43273ff", Xg) \
-    X(EcPaXg, "Echo Pan [XG]", "e9c7ef7a-2858-4b69-ad05-d279713849d0", Xg) \
+    A(EcPaGs, "Echo Pan", Xg) \
     X(EchoBe, "Echo Bells [XG]", "f9754734-2a58-4f12-a970-b91cc7110d43", Xg) \
     X(BigPa1, "Big Pan [XG]", "f88e23cf-b560-404d-9f66-db474071976c", Xg) \
     X(SynPia, "Synth Piano [XG]", "10875373-03d9-4f54-8cbc-e4ddfda48d15", Xg) \
     X(Creati, "Creation [XG]", "39e0377e-88f4-4aa0-b026-05fd604334a0", Xg) \
-    X(StDuXg, "Star Dust [XG]", "1dc7960c-3447-449b-a03d-9148c00c5bc1", Xg) \
+    A(StDuGs, "Star Dust", Xg) \
     X(ResoPa, "Resonant & Panning [XG]", "596d3a60-d8e2-4c8c-ad46-bab23ce5eb0f", Xg) \
     X(AnaEch, "Analog Echo [XG]", "1306095f-70ca-4e78-8949-6adc93840a13", Xg) \
     X(Starz, "Starz [XG]", "dbd6428d-158c-4d93-b9e1-21f55d4a49ba", Xg) \
     X(Odin, "Odin [XG]", "fd8c72a1-71aa-4527-b048-7de8227d102a", Xg) \
     X(DetuSi, "Detuned Sitar [XG]", "be2222d7-a120-4460-b3e4-14f3f1ead32c", Xg) \
-    X(Sit2Xg, "Sitar 2 [XG]", "7429888b-a3f0-4b70-a8a5-ea4db460d13a", Xg) \
+    A(Sit2Gs, "Sitar 2", Xg) \
     X(Bhuj, "Bhuj [XG]", "c393ca61-3f56-4d98-abb2-54a5fd85f2d6", Xg) \
     X(RagSyn, "Raga Synth [XG]", "a31dcded-ba91-4244-a3ff-555ac9f4b6ca", Xg) \
-    X(TambXg, "Tambra [XG]", "06e9d134-f669-4aa9-9a26-1944d9022a1e", Xg) \
-    X(TamaXg, "Tamboura [XG]", "89390efc-de04-436e-8841-549849e7be22", Xg) \
-    X(MuBaXg, "Muted Banjo [XG]", "13675d6b-a7f4-4fbf-bb37-603e36c51f33", Xg) \
+    A(TambGs, "Tambra", Xg) \
+    A(TamaGs, "Tamboura", Xg) \
+    A(MuBaGs, "Muted Banjo", Xg) \
     X(EleBan, "Electric Banjo [XG]", "1af997a0-8ea4-4930-adb6-afeb273cdd00", Xg) \
-    X(RabaXg, "Rabab [XG]", "f76d23a2-c4de-44c4-a6b6-e7934d2c1106", Xg) \
-    X(GopiXg, "Gopichant [XG]", "71eaad10-53a5-482d-8aec-fe7c6e976880", Xg) \
-    X(OudXg, "Oud [XG]", "d1e31650-2452-4cb9-850c-5307d91b5d8e", Xg) \
-    X(PiPaXg, "Pi Pa [XG]", "1bf2d50c-b3d8-42f8-90e5-4c3cf3f2229d", Xg) \
-    X(TsugXg, "Tsugaru [XG]", "9a94cb83-93ed-48fc-950a-13831a2be4ae", Xg) \
+    A(RabaGs, "Rabab", Xg) \
+    A(GopiGs, "Gopichant", Xg) \
+    A(OudGs, "Oud", Xg) \
+    A(PiPaGs, "Pi Pa", Xg) \
+    A(TsugGs, "Tsugaru", Xg) \
     X(FMKoto, "FM Koto [XG]", "07392369-7531-4a4b-8cc0-1c6f8eaebbdd", Xg) \
     X(TaiKin, "Taisho-kin [XG]", "359aeba3-75bb-4f63-af6f-8023594fb05e", Xg) \
-    X(KanoXg, "Kanoon [XG]", "72044f1e-7690-4bfd-b72c-6b79afdcaa72", Xg) \
+    A(KanoGs, "Kanoon", Xg) \
     X(Zheng, "Zheng [XG]", "8af9cb3a-e512-48a7-b5af-fd4b5aafe816", Xg) \
     X(BigKal, "Big Kalimba [XG]", "5e0e8527-1e13-46bc-a297-9201d22f989b", Xg) \
     X(Thistl, "Thistle [XG]", "e5a88bb2-bd59-45a9-a56e-954e91f4ca9a", Xg) \
     X(Sheng, "Sheng [XG]", "5073ee18-089e-4e4e-8a5b-6d09ef2d49e2", Xg) \
-    X(ErHuXg, "Er Hu [XG]", "6037e300-0ccc-4301-a759-73a7d69eb2f1", Xg) \
+    A(ErHuGs, "Er Hu", Xg) \
     X(BanHu, "Ban Hu [XG]", "e0a5f255-85a4-4b61-b55a-ef231721caf4", Xg) \
     X(JingHu, "Jing Hu [XG]", "f142a65f-f468-4dc4-a0de-e10c6197a2f2", Xg) \
-    X(Sha2Xg, "Shanai 2 [XG]", "e6bbb889-08b7-4eb8-805c-307398fa0f44", Xg) \
-    X(PungXg, "Pungi [XG]", "31e8cd7e-b3d1-4196-a4a5-f92ad2af5e5f", Xg) \
-    X(HichXg, "Hichiriki [XG]", "d07b0413-4be9-4fc0-bbae-872f69020097", Xg) \
+    A(Sha2Gs, "Shanai 2", Xg) \
+    A(PungGs, "Pungi", Xg) \
+    A(HichGs, "Hichiriki", Xg) \
     X(SuoNa, "Suo Na [XG]", "36dd101c-cd54-4c9a-bb94-3e9c1f260cdc", Xg) \
     X(TicBel, "Tickle Bell [XG]", "1fb40ed2-f1ad-4a2a-8342-de2bb4b57528", Xg) \
-    X(BonaXg, "Bonang [XG]", "20a796d1-8c94-4283-bdac-49a3d008e84e", Xg) \
+    A(BonaGs, "Bonang", Xg) \
     X(Altair, "Altair [XG]", "46d62cc5-4158-41a1-bccb-79b5986e3e9f", Xg) \
     X(GameGo, "Gamelan Gongs [XG]", "9fca7724-78c4-48a1-a49c-de8a2a499007", Xg) \
     X(StGaGo, "Stereo Gamelan Gongs [XG]", "477c7c30-a902-44bc-bedc-3193a34bf9c9", Xg) \
-    X(RaCyXg, "Rama Cymbal [XG]", "cd46ff35-325f-4f97-af1e-4df29544f099", Xg) \
+    A(RaCyGs, "Rama Cymbal", Xg) \
     X(AsiBel, "Asian Bells [XG]", "c40c2cb0-adf1-45ae-a030-e6d7b1c31ec0", Xg) \
-    X(AtarXg, "Atarigane [XG]", "591da4ca-6a04-4dcc-afcf-f7d3bebbcf81", Xg) \
+    A(AtarGs, "Atarigane", Xg) \
     X(Tablas, "Tablas [XG]", "de6d32c3-705c-4d2d-9388-e93ab74f3eda", Xg) \
     X(GlaPer, "Glass Percussion [XG]", "a2645cb7-fe7f-4a49-86d5-3750b98354ce", Xg) \
     X(ThaBel, "Thai Bells [XG]", "5dbf87ee-fa89-4a52-a320-f7e2297944f9", Xg) \
-    X(CastXg, "Castanets [XG]", "24f7b6ce-e6ee-461c-83ea-6cf6e3e607e8", Xg) \
+    A(CastG2, "Castanets", Xg) \
     X(GraCas, "Gran Cassa [XG]", "da0e1814-a069-41e7-881f-63b27ffbe7b0", Xg) \
-    X(MeT2Xg, "Melodic Tom 2 [XG]", "77651710-8960-4bbd-bfda-6297241a7041", Xg) \
-    X(ReToXg, "Real Tom [XG]", "27df70aa-4eff-41bc-8218-6abb7d48d170", Xg) \
-    X(RoToXg, "Rock Tom [XG]", "c3affbfc-2f97-4187-a2c6-8581503fe0f2", Xg) \
+    A(MeT2Gs, "Melodic Tom 2", Xg) \
+    A(ReToGs, "Real Tom", Xg) \
+    A(RoToGs, "Rock Tom", Xg) \
     X(TimSSe, "Tim's Set [XG]", "774f1e01-8b44-4db8-b92e-bedf73269dc1", Xg) \
     X(AnaTom, "Analog Tom [XG]", "c0dc1544-c423-4096-bd21-9a519799bf65", Xg) \
     X(ElecPe, "Electronic Percussion [XG]", "a88622ef-a1e2-4e6b-998f-1b1318a12759", Xg) \
     X(SynPer, "Synth Percussion [XG]", "21f9b564-105e-4e1f-b458-dadd8c2ce0d7", Xg) \
-    X(ReC2Xg, "Reverse Cymbal 2 [XG]", "2b0cf947-62cb-4571-b02f-d9362d573df2", Xg) \
-    X(ReC3Xg, "Reverse Cymbal 3 [XG]", "c17fc681-552d-41b1-99b8-d5e15f4140e4", Xg) \
-    X(ReS1Xg, "Reverse Snare 1 [XG]", "31935a2d-9aac-4f80-bd88-3d736d66f92e", Xg) \
-    X(ReS2Xg, "Reverse Snare 2 [XG]", "a644b2a6-11f1-477d-b5de-9d836a2ff7fc", Xg) \
-    X(ReK1Xg, "Reverse Kick 1 [XG]", "08a11651-0615-4497-a897-104989894f13", Xg) \
+    A(ReC2Gs, "Reverse Cymbal 2", Xg) \
+    A(ReC3Gs, "Reverse Cymbal 3", Xg) \
+    A(ReS1Gs, "Reverse Snare 1", Xg) \
+    A(ReS2Gs, "Reverse Snare 2", Xg) \
+    A(ReK1Gs, "Reverse Kick 1", Xg) \
     X(ReCBaD, "Reverse Concert Bass Drum [XG]", "6a62ae15-ba86-4632-a973-257b41d77ce5", Xg) \
-    X(ReT1Xg, "Reverse Tom 1 [XG]", "c6c2dd3f-308f-40c9-b8e0-51b2394417e1", Xg) \
-    X(ReT2Xg, "Reverse Tom 2 [XG]", "29fce317-3e2d-4227-a897-47c8fe6c5e27", Xg) \
+    A(ReT1Gs, "Reverse Tom 1", Xg) \
+    A(ReT2Gs, "Reverse Tom 2", Xg) \
     X(CutNoi, "Cutting Noise [XG]", "d3b475c0-ce5a-48ec-b1a0-883391843a9b", Xg) \
     X(CutNo2, "Cutting Noise 2 [XG]", "030d704e-6206-467d-af15-905e0619e75d", Xg) \
     X(DisCuN, "Distorted Cutting Noise [XG]", "aa2e3047-94a6-43e7-bb8e-d9b72f5b3f45", Xg) \
-    X(StSlXg, "String Slap [XG]", "9d912a86-f885-4a2b-9e65-4c51f68fe3b9", Xg) \
-    X(BaSlXg, "Bass Slide [XG]", "d4dd9c60-5e96-42e4-86c2-f78fcadb4c4f", Xg) \
-    X(PiScXg, "Pick Scrape [XG]", "a9076f4c-0dcd-4e16-9fc6-4332fbd8257c", Xg) \
-    X(FlKCXg, "Flute Key Click [XG]", "2eb3545e-b176-484d-af35-6cf8acc2b320", Xg) \
+    A(StSlGs, "String Slap", Xg) \
+    A(BaSlGs, "Bass Slide", Xg) \
+    A(PiScGs, "Pick Scrape", Xg) \
+    A(FlKCG2, "Flute Key Click", Xg) \
     X(Shower, "Shower [XG]", "307a8f12-7744-4c67-9fc9-fbcdfba6932b", Xg) \
-    X(ThunXg, "Thunder [XG]", "dedcf289-f0e5-4c3e-a7b9-e31e09ec3f3c", Xg) \
-    X(WindXg, "Wind [XG]", "fb9c8d95-cf26-467f-8f9d-e1bdd878aee6", Xg) \
-    X(StreXg, "Stream [XG]", "95827cb3-719e-442f-b5a7-4dd72993558e", Xg) \
-    X(BubbXg, "Bubble [XG]", "23758bb3-0a37-4e59-bb7d-1d0a57017c15", Xg) \
+    A(ThunG2, "Thunder", Xg) \
+    A(WindG2, "Wind", Xg) \
+    A(StreG2, "Stream", Xg) \
+    A(BubbG2, "Bubble", Xg) \
     X(Feed, "Feed [XG]", "2f6ba3d3-953c-4f03-a81d-8cbf3d7c4574", Xg) \
     X(Cave, "Cave [XG]", "9c0f9663-5619-47d7-b887-9fe1bdd3bea7", Xg) \
-    X(DogXg, "Dog [XG]", "107372a4-4eb8-492d-8e53-b9ca7ba48d5b", Xg) \
+    A(DogG2, "Dog", Xg) \
     X(Horse, "Horse [XG]", "d871c724-6de4-44b8-a824-486cc32d2972", Xg) \
-    X(BiT2Xg, "Bird Tweet 2 [XG]", "5d1a9bf2-0a2b-40f7-8b29-88c6537f7b36", Xg) \
-    X(KittXg, "Kitty [XG]", "81664fde-70c8-4507-845f-2771a7cb69de", Xg) \
-    X(GrowXg, "Growl [XG]", "a66047c2-9a44-4c79-bcbe-4f1f9c7c022c", Xg) \
+    A(BiT2G2, "Bird Tweet 2", Xg) \
+    A(KittGs, "Kitty", Xg) \
+    A(GrowGs, "Growl", Xg) \
     X(Haunte, "Haunted [XG]", "b3fbde8f-a492-47ee-b9bb-ce826986aa43", Xg) \
     X(Ghost, "Ghost [XG]", "4c4c8f0f-36fd-41c1-aa04-eaff75137a6c", Xg) \
     X(Maou, "Maou [XG]", "344d1c46-1d16-4cb0-a8d0-6a582b6c7041", Xg) \
@@ -2357,18 +2359,18 @@
     X(DooSla, "Door Slam [XG]", "16298c5f-de92-4a49-af47-4237026c57d9", Xg) \
     X(ScrCut, "Scratch Cut [XG]", "11cecd88-d909-4339-978e-5e9fbe7b9329", Xg) \
     X(ScrSpl, "Scratch Split [XG]", "c9611428-5bc1-44a7-8278-aaab953bbff5", Xg) \
-    X(WiChXg, "Wind Chime [XG]", "f95fc82f-222f-48bc-98e1-dcd5b353962d", Xg) \
-    X(TeR2Xg, "Telephone Ring 2 [XG]", "e000bb51-0936-4229-a16e-ebcf7d0f923a", Xg) \
+    A(WiChG2, "Wind Chime", Xg) \
+    A(TeR2G2, "Telephone Ring 2", Xg) \
     X(AnoScr, "Another Scratch [XG]", "279a7717-d1af-4539-b034-1222f4f1ea52", Xg) \
     X(TurTab, "Turn Table [XG]", "dad3d106-a382-4bdc-9813-c205f7c728cb", Xg) \
     X(CaEnIg, "Car Engine Ignition [XG]", "aac04544-9338-4edf-8877-b1f2a8306bc9", Xg) \
     X(CaTiSq, "Car Tires Squeal [XG]", "8251a3be-bcc8-4d62-b5a5-1e80c5d2b3f7", Xg) \
     X(CarPag, "Car Passing [XG]", "101927be-0546-4603-9d44-5e88bf498d32", Xg) \
-    X(CaCrXg, "Car Crash [XG]", "c650687e-dbc1-4735-9ef1-ae84b9d468f1", Xg) \
-    X(SireXg, "Siren [XG]", "85e0593e-51da-40a8-bf8a-9dacb78a5f0f", Xg) \
-    X(TraiXg, "Train [XG]", "8ccbbd9d-85ea-4e52-af46-0771e68c442d", Xg) \
+    A(CaCrG2, "Car Crash", Xg) \
+    A(SireG2, "Siren", Xg) \
+    A(TraiG2, "Train", Xg) \
     X(JetPla, "Jet Plane [XG]", "5d70ff3e-44f5-4536-a32d-6a29d788d48a", Xg) \
-    X(StarXg, "Starship [XG]", "21549fc9-761b-41af-8159-4a72405b37a2", Xg) \
+    A(StarG2, "Starship", Xg) \
     X(Burst, "Burst [XG]", "d097cc02-8b9c-4f6d-a068-583661e0537d", Xg) \
     X(RolCoa, "Roller Coaster [XG]", "554e8976-2f33-49ab-993d-f9ad479f21eb", Xg) \
     X(Submar, "Submarine [XG]", "5a7d0c1a-1180-45d7-91e3-04ff2de4011a", Xg) \
@@ -2377,13 +2379,13 @@
     X(Chargi, "Charging [XG]", "8aa009a8-ad7d-4f73-b68b-9b1c3dc46ae1", Xg) \
     X(Laugh, "Laugh [XG]", "02e85f89-efb3-4491-95d7-94cb71c103ad", Xg) \
     X(Scream, "Scream [XG]", "667a5e16-ce83-46c8-96dd-06fcb2458cce", Xg) \
-    X(PuncXg, "Punch [XG]", "96f0fbbb-b2db-4a85-a2a7-2bcdaad5c1de", Xg) \
+    A(PuncG2, "Punch", Xg) \
     X(Heartb, "Heartbeat [XG]", "3b1458b8-f32b-40f3-aba4-a098f492cf03", Xg) \
-    X(FootXg, "Footsteps [XG]", "48009459-58fa-4ea2-8f0d-f00ce1235aae", Xg) \
-    X(App2Xg, "Applause 2 [XG]", "d9a47f83-85f2-43aa-a540-fef47d3d66de", Xg) \
-    X(MaGuXg, "Machine Gun [XG]", "1aabda68-7312-4756-b25c-5c0db0cbbe4b", Xg) \
+    A(FootG2, "Footsteps", Xg) \
+    A(App2Gs, "Applause 2", Xg) \
+    A(MaGuG2, "Machine Gun", Xg) \
     X(LasGun, "Laser Gun [XG]", "df66c294-e2bd-4771-86ca-7f82e592d2f8", Xg) \
-    X(ExplXg, "Explosion [XG]", "5846b2ab-1186-4570-851f-653f3580a776", Xg) \
+    A(ExplG2, "Explosion", Xg) \
     X(Firewo, "Firework [XG]", "97b6a206-8fa1-409a-bd43-ade2bbb44645", Xg) \
     X(Fireba, "Fireball [XG]", "561b2c7d-4db8-4054-8fcd-e876f3f87345", Xg) \
     /* Unknown placeholders */ \
