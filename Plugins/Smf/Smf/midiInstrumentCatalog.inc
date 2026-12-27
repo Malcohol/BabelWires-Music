@@ -2696,7 +2696,7 @@ constexpr Mapping c_xg[] = {
     {{0, 97, 112}, Instrument::Altair},
     {{0, 97, 114}, Instrument::GlaPer},
     {{0, 97, 119}, Instrument::RevSn2},
-    {{0, 98, 12}, Instrument::LoDrum},
+    {{0, 98, 12}, Instrument::LogDru},
     {{0, 98, 15}, Instrument::YanQin},
     {{0, 98, 105}, Instrument::Oud},
     {{0, 98, 107}, Instrument::Zheng},

@@ -28,7 +28,7 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_EQ(gm2->getValueSet().size(), 256);
     EXPECT_EQ(gs->getValueSet().size(), 1261);
     EXPECT_EQ(xg->getValueSet().size(), 1091);
-    EXPECT_EQ(builtIn->getValueSet().size(), 2127);
+    EXPECT_EQ(builtIn->getValueSet().size(), 2126);
 
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gm2), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gs), babelwires::SubtypeOrder::IsSubtype);
@@ -119,7 +119,7 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
     }
     EXPECT_EQ(gm2Gs, 179);
     EXPECT_EQ(gm2Xg, 181);
-    EXPECT_EQ(gsXg, 299);
+    EXPECT_EQ(gsXg, 300);
     EXPECT_EQ(allThree, 162);
 
     using Instrument = bw_music::BuiltInInstruments;
@@ -146,6 +146,13 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
     EXPECT_FALSE(gm2->isAValue(pungi));
     EXPECT_TRUE(gs->isAValue(pungi));
     EXPECT_TRUE(xg->isAValue(pungi));
+
+    const auto logDrum = Instrument::getIdentifierFromValue(Instrument::Value::LogDru);
+    const auto balimba = Instrument::getIdentifierFromValue(Instrument::Value::Balimb);
+    EXPECT_FALSE(gm2->isAValue(logDrum));
+    EXPECT_TRUE(gs->isAValue(logDrum));
+    EXPECT_TRUE(xg->isAValue(logDrum));
+    EXPECT_EQ(xg->getIndexFromIdentifier(balimba) + 1, xg->getIndexFromIdentifier(logDrum));
 
     const auto suona = Instrument::getIdentifierFromValue(Instrument::Value::Suona);
     const auto suona2 = Instrument::getIdentifierFromValue(Instrument::Value::Suona2);
@@ -181,6 +188,7 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
     const auto stStrings2 = Instrument::getIdentifierFromValue(Instrument::Value::StStr2);
     const auto stStrings3 = Instrument::getIdentifierFromValue(Instrument::Value::StStr3);
     const auto registry = babelwires::IdentifierRegistry::read();
+    EXPECT_EQ(registry->getName(logDrum), "Log drum");
     EXPECT_EQ(registry->getName(choirAahs2), "Choir Aahs 2");
     EXPECT_EQ(registry->getName(stStrings), "St. Strings");
     EXPECT_EQ(registry->getName(stStrings2), "St. Strings 2");

@@ -1542,7 +1542,7 @@
     X(SinMar, "Sine Marimba", "0dc8462d-fcb2-4710-beea-78a05c6a0d62", Xg) \
     X(Balafo, "Balafon", "499d585f-7d9d-4080-9cb9-679befa296ac", Xg) \
     X(Balimb, "Balimba", "cc22b163-4271-41ae-818c-ac436fd62103", Xg) \
-    X(LoDrum, "Log Drums", "03bfc335-07bb-447a-8e06-22846ce41f7d", Xg) \
+    A(LogDru, "Log Drums", Xg) \
     X(ChuBel, "Church Bells", "f8de8aa7-9d02-4910-8f78-9be31db563fc", Xg) \
     A(Carill, "Carillon", Xg) \
     X(Dulci2, "Dulcimer 2", "84a7b5de-d857-4613-8700-4685ad3cc5ef", Xg) \

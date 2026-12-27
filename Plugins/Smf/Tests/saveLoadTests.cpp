@@ -1331,6 +1331,8 @@ TEST(SmfSaveLoadTest, writesMappedInstrumentSelectionsFromBothTrackKinds) {
         {Spec::XG, Instrument::Value::Hit6th, 0, 70, 55},
         {Spec::GM2, Instrument::Value::PulClv, 121, 1, 7},
         {Spec::GS, Instrument::Value::PulClv, 39, 0, 7},
+        {Spec::GS, Instrument::Value::LogDru, 24, 0, 12},
+        {Spec::XG, Instrument::Value::LogDru, 0, 98, 12},
         {Spec::GS, Instrument::Value::Suona, 32, 0, 111},
         {Spec::XG, Instrument::Value::Suona, 0, 98, 111},
         {Spec::GM2, Instrument::Value::HorseG, 121, 2, 123},
