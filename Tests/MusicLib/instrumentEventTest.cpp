@@ -8,6 +8,7 @@
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/sustainEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
@@ -16,6 +17,33 @@
 
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 #include <Tests/TestUtils/seqTestUtils.hpp>
+
+#include <BaseLib/Hash/hash.hpp>
+#include <BaseLib/Identifiers/registeredIdentifier.hpp>
+
+namespace {
+    /// This anticipates a selection event with additional data (used for handling unknown instruments).
+    template <int Tag> struct SelectionWithData : bw_music::SelectInstrumentEvent {
+        DOWNCASTABLE(SelectionWithData, bw_music::SelectInstrumentEvent);
+        STREAM_EVENT(SelectionWithData);
+
+        SelectionWithData(bw_music::ModelDuration timeSinceLastEvent, babelwires::ShortId instrument, int data)
+            : SelectInstrumentEvent(timeSinceLastEvent, instrument)
+            , m_data(data) {}
+
+        std::size_t getHash() const override {
+            return babelwires::hash::mixtureOf(SelectInstrumentEvent::getHash(), Tag, m_data);
+        }
+
+        int m_data;
+
+      protected:
+        bool doIsPayloadEqual(const bw_music::TrackEvent& other) const override {
+            const auto& otherSelection = static_cast<const SelectionWithData&>(other);
+            return SelectInstrumentEvent::doIsPayloadEqual(other) && (m_data == otherSelection.m_data);
+        }
+    };
+} // namespace
 
 TEST(InstrumentEventTest, instrumentCategoryAndGroup) {
     testUtils::TestLog log;
@@ -54,6 +82,89 @@ TEST(InstrumentEventTest, instrumentCategoryAndGroup) {
         EXPECT_EQ(info.m_groupKey.m_groupValue, bw_music::TrackEvent::GroupKey::c_notAValue);
         EXPECT_EQ(info.m_groupRole, bw_music::TrackEvent::GroupRole::NotInGroup);
     }
+}
+
+TEST(InstrumentEventTest, instrumentSelectionEqualityHashAndGrouping) {
+    testUtils::TestLog log;
+    const auto piano = BW_SHORT_ID("ExtPno", "External Piano", "f6b1645d-9dd8-492e-ae60-44392aba0653");
+    const auto organ = BW_SHORT_ID("ExtOrg", "External Organ", "4cfc9b17-7231-4c97-a782-7812457a8cc7");
+    const bw_music::SelectInstrumentEvent selection(babelwires::Rational(1, 4), piano);
+    const bw_music::SelectInstrumentEvent same(babelwires::Rational(1, 4), piano);
+    const bw_music::SelectInstrumentEvent otherInstrument(babelwires::Rational(1, 4), organ);
+    const bw_music::SelectInstrumentEvent otherTime(0, piano);
+    const SelectionWithData<1> derived(babelwires::Rational(1, 4), piano, 42);
+
+    EXPECT_EQ(selection.getInstrument(), piano);
+    EXPECT_EQ(selection, same);
+    EXPECT_EQ(selection.getHash(), same.getHash());
+    EXPECT_NE(selection, otherInstrument);
+    EXPECT_NE(selection.getHash(), otherInstrument.getHash());
+    EXPECT_NE(selection, otherTime);
+    EXPECT_NE(selection.getHash(), otherTime.getHash());
+    EXPECT_TRUE(selection.isPayloadEqual(otherTime));
+    EXPECT_NE(selection, derived);
+
+    const auto grouping = selection.getGroupingInfo();
+    EXPECT_EQ(grouping.m_groupKey.m_category, bw_music::InstrumentEvent::getInstrumentEventCategory());
+    EXPECT_EQ(grouping.m_groupKey.m_groupValue, bw_music::TrackEvent::GroupKey::c_notAValue);
+    EXPECT_EQ(grouping.m_groupRole, bw_music::TrackEvent::GroupRole::NotInGroup);
+    EXPECT_NE(selection.tryAs<bw_music::InstrumentEvent>(), nullptr);
+}
+
+TEST(InstrumentEventTest, simultaneousSelectionsCoalesceAcrossTheWholeFamily) {
+    testUtils::TestLog log;
+    const babelwires::Rational quarter(1, 4);
+    const bw_music::SelectInstrumentEvent first(quarter, "First");
+    const bw_music::SelectInstrumentEvent last(0, "Last");
+    const SelectionWithData<1> firstA(quarter, "First", 11);
+    const SelectionWithData<1> lastA(0, "Last", 12);
+    const SelectionWithData<2> firstB(quarter, "First", 21);
+    const SelectionWithData<2> lastB(0, "Last", 22);
+
+    const auto expectLastSelectionWins = [](const bw_music::TrackEvent& first, const bw_music::TrackEvent& last) {
+        bw_music::TrackBuilder builder;
+        builder.addEvent(first);
+        builder.addEvent(bw_music::VolumeEvent(0, 0.5));
+        builder.addEvent(last);
+        builder.addEvent(bw_music::PanEvent(0, 0.5));
+        builder.addEvent(bw_music::SelectInstrumentEvent(babelwires::Rational(1, 4), "Later"));
+
+        const bw_music::Track track = builder.finishAndGetTrack();
+        ASSERT_TRUE(bw_music::isTrackValid(track));
+        ASSERT_EQ(track.getNumEvents(), 4);
+        EXPECT_EQ(track.getDuration(), babelwires::Rational(1, 2));
+        const auto& groupCounts = track.getNumEventGroupsByCategory();
+        const auto instrumentCount = groupCounts.find(bw_music::InstrumentEvent::getInstrumentEventCategory());
+        ASSERT_NE(instrumentCount, groupCounts.end());
+        EXPECT_EQ(instrumentCount->second, 4);
+        auto it = track.begin();
+        ASSERT_NE(it->tryAs<bw_music::VolumeEvent>(), nullptr);
+        EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+        ++it;
+        EXPECT_EQ(*it, last);
+        ++it;
+        EXPECT_NE(it->tryAs<bw_music::PanEvent>(), nullptr);
+        ++it;
+        const auto* later = it->tryAs<bw_music::SelectInstrumentEvent>();
+        ASSERT_NE(later, nullptr);
+        EXPECT_EQ(later->getInstrument(), "Later");
+        EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+        ++it;
+        EXPECT_EQ(it, track.end());
+
+        const bw_music::Track copy = track;
+        EXPECT_EQ(copy, track);
+        auto copyIt = copy.begin();
+        ++copyIt;
+        EXPECT_EQ(*copyIt, last);
+    };
+
+    expectLastSelectionWins(first, last);
+    expectLastSelectionWins(first, lastA);
+    expectLastSelectionWins(firstA, last);
+    expectLastSelectionWins(firstA, lastA);
+    expectLastSelectionWins(firstA, lastB);
+    expectLastSelectionWins(firstB, lastA);
 }
 
 TEST(InstrumentEventTest, instrumentEventsCoalesceByConcreteType) {

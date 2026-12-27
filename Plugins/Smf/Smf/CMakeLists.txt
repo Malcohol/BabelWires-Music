@@ -1,6 +1,7 @@
 SET( SMFLIB_SRCS
 	libRegistration.cpp
 	gmSpec.cpp
+	midiInstrumentMapping.cpp
 	Parsing/smfByteParser.cpp
 	Parsing/smfByteReader.cpp
 	Parsing/smfTrackByteParser.cpp
@@ -40,6 +41,7 @@ SET( SMFLIB_SRCS
 	smfParser.cpp
 	smfSequence.cpp
 	smfWriter.cpp
+	unknownMidiInstrumentEvent.cpp
 	)
 babelwires_add_plugin(Smf SmfLib
 	SOURCES ${SMFLIB_SRCS}

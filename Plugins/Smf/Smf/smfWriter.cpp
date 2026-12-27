@@ -10,13 +10,16 @@
 #include <Smf/Percussion/gm2StandardPercussionSet.hpp>
 #include <Smf/Percussion/gmPercussionSet.hpp>
 #include <Smf/gmSpec.hpp>
+#include <Smf/midiInstrumentMapping.hpp>
 #include <Smf/smfCommon.hpp>
+#include <Smf/unknownMidiInstrumentEvent.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
 #include <MusicLib/Utilities/minCentreMaxValue.hpp>
@@ -37,6 +40,12 @@ namespace {
     // See page 237 of the SC-8850 English manual for the part to block conversion.
     // We will always use the default part mapping, where parts correspond to midi channels.
     const std::array<unsigned int, 16> s_gsChannelToBlockMapping{1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 10, 11, 12, 13, 14, 15};
+
+    bool hasValidMidiAddress(const smf::UnknownMidiInstrumentEvent& event) {
+        const auto msb = event.getBankMSB();
+        const auto lsb = event.getBankLSB();
+        return (event.getProgram() <= 127) && (!msb || (*msb <= 127)) && (!lsb || (*lsb <= 127));
+    }
 
 } // namespace
 
@@ -190,6 +199,75 @@ void smf::SmfWriter::write14bitControllerEventContents(int channelNumber, babelw
 }
 
 smf::SmfWriter::WriteTrackEventResult
+smf::SmfWriter::writeInstrumentSelection(int channelNumber, bw_music::ModelDuration eventTime,
+                                         bw_music::ModelDuration previousEventTime,
+                                         const bw_music::SelectInstrumentEvent& selection) {
+    const auto spec = getSmfSequenceConst().getMeta().getSpec().get();
+    if (m_channelSetup[channelNumber].m_kitIfPercussion) {
+        m_userLogger.logWarning() << "Melodic instrument selection on channel " << channelNumber
+                                  << " cannot be written because the channel uses a percussion kit";
+        return WriteTrackEventResult::Warned;
+    }
+    if ((spec == GMSpecType::Value::GM) && (channelNumber == 9)) {
+        m_userLogger.logWarning() << "Melodic instrument selection on channel " << channelNumber
+                                  << " cannot be represented in GM";
+        return WriteTrackEventResult::Warned;
+    }
+
+    std::optional<babelwires::Byte> bankMSB;
+    std::optional<babelwires::Byte> bankLSB;
+    babelwires::Byte program;
+    if (const auto* unknown = selection.tryAs<UnknownMidiInstrumentEvent>()) {
+        if ((spec != GMSpecType::Value::NONE) && (spec != unknown->getSpec())) {
+            m_userLogger.logWarning() << "Unknown MIDI instrument on channel " << channelNumber << " from spec "
+                                      << GMSpecType::getIdentifierFromValue(unknown->getSpec())
+                                      << " cannot be written to spec " << GMSpecType::getIdentifierFromValue(spec);
+            return WriteTrackEventResult::Warned;
+        }
+        bankMSB = unknown->getBankMSB();
+        bankLSB = unknown->getBankLSB();
+        program = unknown->getProgram();
+        if (!hasValidMidiAddress(*unknown)) {
+            m_userLogger.logWarning() << "Invalid MIDI instrument address on channel " << channelNumber;
+            return WriteTrackEventResult::Warned;
+        }
+        if (!bankMSB || !bankLSB) {
+            m_userLogger.logWarning() << "Unknown MIDI instrument on channel " << channelNumber
+                                      << " depends on an unknown bank state";
+        }
+    } else {
+        const auto address = getMidiAddressForInstrument(spec, selection.getInstrument());
+        if (!address) {
+            m_userLogger.logWarning() << "Instrument " << selection.getInstrument() << " on channel " << channelNumber
+                                      << " has no MIDI address in the " << GMSpecType::getIdentifierFromValue(spec) << " spec";
+            return WriteTrackEventResult::Warned;
+        }
+        if ((spec != GMSpecType::Value::GM) || m_channelSetup[channelNumber].m_requiresGmBankSelects) {
+            bankMSB = address->m_bankMSB;
+            bankLSB = address->m_bankLSB;
+        }
+        program = address->m_program;
+    }
+
+    writeModelDuration(eventTime, previousEventTime);
+    if ((spec == GMSpecType::Value::GS) && (channelNumber == 9)) {
+        writeGsPartMode(channelNumber, 0);
+        writeVariableLengthQuantity(0);
+    }
+    const auto controlStatus = static_cast<std::uint8_t>(0b10110000 | channelNumber);
+    if (bankMSB) {
+        writeMessage(std::array<std::uint8_t, 3>{controlStatus, c_bankSelectMsbController, *bankMSB});
+        writeVariableLengthQuantity(0);
+    }
+    if (bankLSB) {
+        writeMessage(std::array<std::uint8_t, 3>{controlStatus, c_bankSelectLsbController, *bankLSB});
+        writeVariableLengthQuantity(0);
+    }
+    writeMessage(std::array<std::uint8_t, 2>{static_cast<std::uint8_t>(0b11000000 | channelNumber), program});
+    return WriteTrackEventResult::Written;
+}
+
+smf::SmfWriter::WriteTrackEventResult
 smf::SmfWriter::writeTrackEvent(int channelNumber, bw_music::ModelDuration eventTime,
                                bw_music::ModelDuration previousEventTime, const bw_music::TrackEvent& e) {
     // Channel number -1 is used for global events such as tempo.
@@ -203,6 +281,9 @@ smf::SmfWriter::writeTrackEvent(int channelNumber, bw_music::ModelDuration event
             return WriteTrackEventResult::Written;
         }
     } else {
+        if (const auto* selection = e.tryAs<bw_music::SelectInstrumentEvent>()) {
+            return writeInstrumentSelection(channelNumber, eventTime, previousEventTime, *selection);
+        }
         if (const auto* pan = e.tryAs<bw_music::PanEvent>()) {
             writeModelDuration(eventTime, previousEventTime);
             write14bitControllerEventContents(channelNumber, c_panMsbController, c_panLsbController,
@@ -326,7 +407,7 @@ void smf::SmfWriter::writeTrackEvents(const std::vector<ChannelAndTrack>& tracks
                 const auto result = writeTrackEvent(channelNumber, eventTime, timeOfLastEvent, event);
                 if (result == WriteTrackEventResult::Written) {
                     timeOfLastEvent = eventTime;
-                } else {
+                } else if (result != WriteTrackEventResult::Warned) {
                     // TODO Build summary and report once, rather than one at a time.
                     m_userLogger.logWarning() << "Event could not be written";
                 }
@@ -345,6 +426,13 @@ template <std::size_t N> void smf::SmfWriter::writeMessage(const std::array<std:
     for (int i = 0; i < message.size(); ++i) {
         m_os->put(message[i]);
     }
+}
+
+void smf::SmfWriter::writeGsPartMode(int channelNumber, babelwires::Byte mode) {
+    const std::uint8_t block = 0x10 | s_gsChannelToBlockMapping[channelNumber];
+    const std::uint8_t checksum = (0x80 - ((0x40 + block + 0x15 + mode) % 0x80)) % 0x80;
+    writeMessage(std::array<std::uint8_t, 12>{0b11110000, 0x0A, 0x41, 0x10, 0x42, 0x12, 0x40, block,
+                                              0x15, mode, checksum, 0xF7});
 }
 
 namespace {
@@ -444,10 +532,7 @@ void smf::SmfWriter::writeTrack(const std::vector<ChannelAndTrack>& tracks, bool
                 if (gmSpec == GMSpecType::Value::GS) {
                     // Set GS "Use For Rhythm Part"
                     writeVariableLengthQuantity(0);
-                    const std::uint8_t block = 0x10 | s_gsChannelToBlockMapping[channelNumber];
-                    const std::uint8_t checksum = (0x80 - ((0x40 + block + 0x15 + info->m_gsPartMode) % 0x80)) % 0x80;
-                    writeMessage(std::array<std::uint8_t, 12>{0b11110000, 0x0A, 0x41, 0x10, 0x42, 0x12, 0x40, block,
-                                                              0x15, info->m_gsPartMode, checksum, 0xF7});
+                    writeGsPartMode(channelNumber, info->m_gsPartMode);
                 } else {
                     // Bank select MSB
                     writeVariableLengthQuantity(0);
@@ -504,12 +589,22 @@ namespace {
 
 } // namespace
 
-void smf::SmfWriter::setUpPercussionSets(const OutputTracks& tracks) {
+void smf::SmfWriter::setUpChannels(const OutputTracks& tracks) {
     std::array<std::unordered_set<babelwires::ShortId>, 16> instrumentsInUse;
+    const auto spec = getSmfSequenceConst().getMeta().getSpec().get();
     for (const auto& outputTrack : tracks) {
         for (const auto& [channelNumber, track] : outputTrack) {
             if (channelNumber >= 0) {
                 getPercussionInstrumentsInUse(*track, instrumentsInUse[channelNumber]);
+                if (spec == GMSpecType::Value::GM) {
+                    for (const auto& event : bw_music::iterateOver<UnknownMidiInstrumentEvent>(*track)) {
+                        if ((event.getSpec() == spec) && hasValidMidiAddress(event) &&
+                            ((event.getBankMSB() && (*event.getBankMSB() != 0)) ||
+                             (event.getBankLSB() && (*event.getBankLSB() != 0)))) {
+                            m_channelSetup[channelNumber].m_requiresGmBankSelects = true;
+                        }
+                    }
+                }
             }
         }
     }
@@ -565,7 +660,7 @@ void smf::SmfWriter::write() {
         }
     }
 
-    setUpPercussionSets(outputTracks);
+    setUpChannels(outputTracks);
     writeHeaderChunk(outputTracks);
     for (std::size_t i = 0; i < outputTracks.size(); ++i) {
         writeTrack(outputTracks[i], i == 0);

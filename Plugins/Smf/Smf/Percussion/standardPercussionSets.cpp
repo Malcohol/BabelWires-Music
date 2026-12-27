@@ -111,24 +111,24 @@ smf::StandardPercussionSets::getPercussionSetFromChannelSetupInfo(GMSpecType::Va
     if (gmSpec == GMSpecType::Value::GM2) {
         if (channelSetupInfo.m_bankMSB == 0x78) {
             switch (channelSetupInfo.m_program) {
-                case 1:
+                case 0:
                 default:
                     return m_knownSets[GM2_STANDARD_PERCUSSION_SET].get();
-                case 9:
+                case 8:
                     return m_knownSets[GM2_ROOM_PERCUSSION_SET].get();
-                case 17:
+                case 16:
                     return m_knownSets[GM2_POWER_PERCUSSION_SET].get();
-                case 25:
+                case 24:
                     return m_knownSets[GM2_ELECTRONIC_PERCUSSION_SET].get();
-                case 26:
+                case 25:
                     return m_knownSets[GM2_ANALOG_PERCUSSION_SET].get();
-                case 33:
+                case 32:
                     return m_knownSets[GM2_JAZZ_PERCUSSION_SET].get();
-                case 41:
+                case 40:
                     return m_knownSets[GM2_BRUSH_PERCUSSION_SET].get();
-                case 49:
+                case 48:
                     return m_knownSets[GM2_ORCHESTRA_PERCUSSION_SET].get();
-                case 57:
+                case 56:
                     return m_knownSets[GM2_SFX_PERCUSSION_SET].get();
             }
         } else if (channelSetupInfo.m_bankMSB == 0x79) {
@@ -141,32 +141,32 @@ smf::StandardPercussionSets::getPercussionSetFromChannelSetupInfo(GMSpecType::Va
         if (channelSetupInfo.m_bankMSB == 0x7f) {
             // Percussion
             switch (channelSetupInfo.m_program) {
-                case 1:
-                case 2: /* Also used for Standard 2 */
+                case 0:
+                case 1: /* Also used for Standard 2 */
                 default:
                     return m_knownSets[XG_STANDARD_1_PERCUSSION_SET].get();
-                case 9:
+                case 8:
                     return m_knownSets[XG_ROOM_PERCUSSION_SET].get();
-                case 17:
+                case 16:
                     return m_knownSets[XG_ROCK_PERCUSSION_SET].get();
-                case 25:
+                case 24:
                     return m_knownSets[XG_ELECTRO_PERCUSSION_SET].get();
-                case 26:
+                case 25:
                     return m_knownSets[XG_ANALOG_PERCUSSION_SET].get();
-                case 33:
+                case 32:
                     return m_knownSets[XG_JAZZ_PERCUSSION_SET].get();
-                case 41:
+                case 40:
                     return m_knownSets[XG_BRUSH_PERCUSSION_SET].get();
-                case 49:
+                case 48:
                     return m_knownSets[XG_CLASSIC_PERCUSSION_SET].get();
             }
         } else if (channelSetupInfo.m_bankMSB == 0x7e) {
             // SFX Percussion
             switch (channelSetupInfo.m_program) {
-                case 1:
+                case 0:
                 default:
                     return m_knownSets[XG_SFX_1_PERCUSSION_SET].get();
-                case 2:
+                case 1:
                     return m_knownSets[XG_SFX_2_PERCUSSION_SET].get();
             }
         } else if (channelSetupInfo.m_bankMSB == 0x00) {
@@ -182,26 +182,26 @@ smf::StandardPercussionSets::getPercussionSetFromChannelSetupInfo(GMSpecType::Va
         if ((channelSetupInfo.m_gsPartMode == 1) || (channelSetupInfo.m_gsPartMode == 2)) {
             // Percussion
             switch (channelSetupInfo.m_program) {
+                case 0:
                 case 1:
-                case 2:
                 default:
                     return m_knownSets[GS_STANDARD_1_PERCUSSION_SET].get();
-                case 9:
+                case 8:
                     return m_knownSets[GS_ROOM_PERCUSSION_SET].get();
-                case 17:
+                case 16:
                     return m_knownSets[GS_POWER_PERCUSSION_SET].get();
-                case 25:
-                case 27:
-                    return m_knownSets[GS_ELECTRONIC_PERCUSSION_SET].get();
+                case 24:
                 case 26:
+                    return m_knownSets[GS_ELECTRONIC_PERCUSSION_SET].get();
+                case 25:
                     return m_knownSets[GS_808_909_PERCUSSION_SET].get();
-                case 33:
+                case 32:
                     return m_knownSets[GS_JAZZ_PERCUSSION_SET].get();
-                case 41:
+                case 40:
                     return m_knownSets[GS_BRUSH_PERCUSSION_SET].get();
-                case 49:
+                case 48:
                     return m_knownSets[GS_ORCHESTRA_PERCUSSION_SET].get();
-                case 57:
+                case 56:
                     return m_knownSets[GS_SFX_PERCUSSION_SET].get();
             }
         } else {
@@ -299,61 +299,61 @@ smf::StandardPercussionSets::getChannelSetupInfoFromKnownPercussionSet(KnownPerc
         case GM_PERCUSSION_SET:
             return {};
         case GM2_STANDARD_PERCUSSION_SET:
-            return {{0x78, 0, 1, 0}};
+            return {{0x78, 0, 0, 0}};
         case GM2_ROOM_PERCUSSION_SET:
-            return {{0x78, 0, 9, 0}};
+            return {{0x78, 0, 8, 0}};
         case GM2_POWER_PERCUSSION_SET:
-            return {{0x78, 0, 17, 0}};
+            return {{0x78, 0, 16, 0}};
         case GM2_ELECTRONIC_PERCUSSION_SET:
-            return {{0x78, 0, 25, 0}};
+            return {{0x78, 0, 24, 0}};
         case GM2_ANALOG_PERCUSSION_SET:
-            return {{0x78, 0, 26, 0}};
+            return {{0x78, 0, 25, 0}};
         case GM2_JAZZ_PERCUSSION_SET:
-            return {{0x78, 0, 33, 0}};
+            return {{0x78, 0, 32, 0}};
         case GM2_BRUSH_PERCUSSION_SET:
-            return {{0x78, 0, 41, 0}};
+            return {{0x78, 0, 40, 0}};
         case GM2_ORCHESTRA_PERCUSSION_SET:
-            return {{0x78, 0, 49, 0}};
+            return {{0x78, 0, 48, 0}};
         case GM2_SFX_PERCUSSION_SET:
-            return {{0x78, 0, 57, 0}};
+            return {{0x78, 0, 56, 0}};
         case GS_STANDARD_1_PERCUSSION_SET:
-            return {{0x02, 0, 1, gsPartNumber}};
+            return {{0x02, 0, 0, gsPartNumber}};
         case GS_ROOM_PERCUSSION_SET:
-            return {{0x02, 0, 9, gsPartNumber}};
+            return {{0x02, 0, 8, gsPartNumber}};
         case GS_POWER_PERCUSSION_SET:
-            return {{0x02, 0, 17, gsPartNumber}};
+            return {{0x02, 0, 16, gsPartNumber}};
         case GS_ELECTRONIC_PERCUSSION_SET:
-            return {{0x02, 0, 25, gsPartNumber}};
+            return {{0x02, 0, 24, gsPartNumber}};
         case GS_808_909_PERCUSSION_SET:
-            return {{0x02, 0, 26, gsPartNumber}};
+            return {{0x02, 0, 25, gsPartNumber}};
         case GS_JAZZ_PERCUSSION_SET:
-            return {{0x02, 0, 33, gsPartNumber}};
+            return {{0x02, 0, 32, gsPartNumber}};
         case GS_BRUSH_PERCUSSION_SET:
-            return {{0x02, 0, 41, gsPartNumber}};
+            return {{0x02, 0, 40, gsPartNumber}};
         case GS_ORCHESTRA_PERCUSSION_SET:
-            return {{0x02, 0, 49, gsPartNumber}};
+            return {{0x02, 0, 48, gsPartNumber}};
         case GS_SFX_PERCUSSION_SET:
-            return {{0x02, 0, 57, gsPartNumber}};
+            return {{0x02, 0, 56, gsPartNumber}};
         case XG_STANDARD_1_PERCUSSION_SET:
-            return {{0x7f, 0, 1, 0}};
+            return {{0x7f, 0, 0, 0}};
         case XG_ROOM_PERCUSSION_SET:
-            return {{0x7f, 0, 9, 0}};
+            return {{0x7f, 0, 8, 0}};
         case XG_ROCK_PERCUSSION_SET:
-            return {{0x7f, 0, 17, 0}};
+            return {{0x7f, 0, 16, 0}};
         case XG_ELECTRO_PERCUSSION_SET:
-            return {{0x7f, 0, 25, 0}};
+            return {{0x7f, 0, 24, 0}};
         case XG_ANALOG_PERCUSSION_SET:
-            return {{0x7f, 0, 26, 0}};
+            return {{0x7f, 0, 25, 0}};
         case XG_JAZZ_PERCUSSION_SET:
-            return {{0x7f, 0, 33, 0}};
+            return {{0x7f, 0, 32, 0}};
         case XG_BRUSH_PERCUSSION_SET:
-            return {{0x7f, 0, 41, 0}};
+            return {{0x7f, 0, 40, 0}};
         case XG_CLASSIC_PERCUSSION_SET:
-            return {{0x7f, 0, 49, 0}};
+            return {{0x7f, 0, 48, 0}};
         case XG_SFX_1_PERCUSSION_SET:
-            return {{0x7e, 0, 1, 0}};
+            return {{0x7e, 0, 0, 0}};
         case XG_SFX_2_PERCUSSION_SET:
-            return {{0x7e, 0, 2, 0}};
+            return {{0x7e, 0, 1, 0}};
     }
 }
 
