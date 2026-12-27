@@ -1326,6 +1326,9 @@ TEST(SmfSaveLoadTest, writesMappedInstrumentSelectionsFromBothTrackKinds) {
         {Spec::GS, Instrument::Value::PulClv, 39, 0, 7},
         {Spec::GS, Instrument::Value::Suona, 32, 0, 111},
         {Spec::XG, Instrument::Value::Suona, 0, 98, 111},
+        {Spec::GM2, Instrument::Value::HorseG, 121, 2, 123},
+        {Spec::GS, Instrument::Value::HorseG, 2, 0, 123},
+        {Spec::XG, Instrument::Value::HorseG, 64, 0, 49},
     };
     for (const auto& test : cases) {
         SCOPED_TRACE(static_cast<int>(test.m_spec));

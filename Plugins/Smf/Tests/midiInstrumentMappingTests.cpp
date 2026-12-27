@@ -342,6 +342,7 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     const auto uprightPiano = Instrument::getIdentifierFromValue(Instrument::Value::UprPia);
     const auto mellowPiano = Instrument::getIdentifierFromValue(Instrument::Value::MeGrPi);
     const auto xgDog = Instrument::getIdentifierFromValue(Instrument::Value::Dog);
+    const auto horseGallop = Instrument::getIdentifierFromValue(Instrument::Value::HorseG);
     const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hit6th);
     const auto pulseClavinet = Instrument::getIdentifierFromValue(Instrument::Value::PulClv);
     const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::Pungi);
@@ -362,6 +363,9 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {1, 0, 0}), uprightPiano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 18, 0}), mellowPiano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {64, 0, 48}), xgDog);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 2, 123}), horseGallop);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {2, 0, 123}), horseGallop);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {64, 0, 49}), horseGallop);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 2, 55}), sixthHit);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {2, 0, 55}), sixthHit);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 70, 55}), sixthHit);
@@ -385,6 +389,9 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, uprightPiano), (Address{1, 0, 0}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, mellowPiano), (Address{0, 18, 0}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, xgDog), (Address{64, 0, 48}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, horseGallop), (Address{121, 2, 123}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, horseGallop), (Address{2, 0, 123}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, horseGallop), (Address{64, 0, 49}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, sixthHit), (Address{121, 2, 55}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, sixthHit), (Address{2, 0, 55}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, sixthHit), (Address{0, 70, 55}));

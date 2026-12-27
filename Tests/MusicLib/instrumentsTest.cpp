@@ -28,7 +28,7 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_EQ(gm2->getValueSet().size(), 256);
     EXPECT_EQ(gs->getValueSet().size(), 1261);
     EXPECT_EQ(xg->getValueSet().size(), 1091);
-    EXPECT_EQ(builtIn->getValueSet().size(), 2133);
+    EXPECT_EQ(builtIn->getValueSet().size(), 2131);
 
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gm2), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gs), babelwires::SubtypeOrder::IsSubtype);
@@ -104,10 +104,10 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
     for (const auto id : gs->getValueSet()) {
         gsXg += xg->isAValue(id);
     }
-    EXPECT_EQ(gm2Gs, 178);
-    EXPECT_EQ(gm2Xg, 177);
-    EXPECT_EQ(gsXg, 297);
-    EXPECT_EQ(allThree, 161);
+    EXPECT_EQ(gm2Gs, 179);
+    EXPECT_EQ(gm2Xg, 178);
+    EXPECT_EQ(gsXg, 298);
+    EXPECT_EQ(allThree, 162);
 
     using Instrument = bw_music::BuiltInInstruments;
     const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hit6th);
@@ -120,6 +120,14 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
     ASSERT_TRUE(xg->isAValue(sixthHitPlus));
     EXPECT_EQ(xg->getIndexFromIdentifier(sixthHit) + 1, xg->getIndexFromIdentifier(sixthHitPlus));
     EXPECT_NE(sixthHit, sixthHitPlus);
+    const auto horseGallop = Instrument::getIdentifierFromValue(Instrument::Value::HorseG);
+    const auto dog = Instrument::getIdentifierFromValue(Instrument::Value::Dog);
+    EXPECT_TRUE(gm2->isAValue(horseGallop));
+    EXPECT_TRUE(gs->isAValue(horseGallop));
+    EXPECT_TRUE(xg->isAValue(horseGallop));
+    EXPECT_EQ(gm2->getIndexFromIdentifier(dog) + 1, gm2->getIndexFromIdentifier(horseGallop));
+    EXPECT_EQ(gs->getIndexFromIdentifier(dog) + 1, gs->getIndexFromIdentifier(horseGallop));
+    EXPECT_EQ(xg->getIndexFromIdentifier(dog) + 1, xg->getIndexFromIdentifier(horseGallop));
     EXPECT_TRUE(gm2->isAValue(pulseClavinet));
     EXPECT_TRUE(gs->isAValue(pulseClavinet));
     EXPECT_FALSE(gm2->isAValue(pungi));

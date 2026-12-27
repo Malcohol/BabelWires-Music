@@ -272,7 +272,7 @@
     X(Stream, "Stream", "8cffd732-f666-4c92-9ba8-a53a00bf5b04", Gm2) \
     X(Bubble, "Bubble", "1ecf0046-aa98-448a-868c-f897360094ea", Gm2) \
     X(Dog, "Dog", "a29fcacf-5df0-48fd-8864-baa63224e2b6", Gm2) \
-    X(HorGal, "Horse Gallop", "9a5b25a2-740a-403d-b5f2-c68972acbae5", Gm2) \
+    X(HorseG, "Horse Gallop", "9a5b25a2-740a-403d-b5f2-c68972acbae5", Gm2) \
     X(BirTw2, "Bird Tweet 2", "34010e37-c33f-4afa-8473-e7df04031601", Gm2) \
     X(TelRi2, "Telephone Ring 2", "f019324d-05c6-4d88-a804-f2737b6f57c4", Gm2) \
     X(DoorCr, "Door Creaking", "845d9edf-e595-4ed6-b315-408361d42712", Gm2) \
@@ -1351,7 +1351,7 @@
     X(PinNoi, "Pink Noise", "4f27d970-f99f-440f-8086-6ec461756d46", Gs) \
     X(WhiNoi, "White Noise", "6dc51750-aae5-4ab5-b519-1c757211d611", Gs) \
     A(Dog, "Dog", Gs) \
-    X(HorsGa, "Horse-Gallop", "4f8d3a2e-6ac6-443e-ade3-e7e26a02b10a", Gs) \
+    A(HorseG, "Horse-Gallop", Gs) \
     X(Bird2, "Bird 2", "86dee2d8-de1f-4fcb-b614-a803944501cb", Gs) \
     X(Kitty, "Kitty", "6fae5911-5247-42f2-bd62-1eda0f2ccb76", Gs) \
     X(Growl, "Growl", "ac7ed922-58e6-492e-9cd6-b3f700e7a5bb", Gs) \
@@ -2351,7 +2351,7 @@
     X(Feed, "Feed", "2f6ba3d3-953c-4f03-a81d-8cbf3d7c4574", Xg) \
     X(Cave, "Cave", "9c0f9663-5619-47d7-b887-9fe1bdd3bea7", Xg) \
     A(Dog, "Dog", Xg) \
-    X(Horse, "Horse", "d871c724-6de4-44b8-a824-486cc32d2972", Xg) \
+    A(HorseG, "Horse", Xg) \
     A(BirTw2, "Bird Tweet 2", Xg) \
     A(Kitty, "Kitty", Xg) \
     A(Growl, "Growl", Xg) \
