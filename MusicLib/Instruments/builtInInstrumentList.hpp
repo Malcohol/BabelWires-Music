@@ -1,13 +1,12 @@
 /**
  * Built-in melodic instrument names and their collection memberships.
  *
- * The GM voices are shared by all four collections. Other catalog voices
- * remain distinct unless their equivalence is established. X defines a
- * canonical instrument; A reuses its ID in another collection, retaining the
- * original name and position within that collection.
- * Names are based on the jzz-midi-gm 1.4.1 catalog, with corrections from
- * the GM2 specification and the Roland SC-8850 sound list:
- *
+ * (C) 2026 Malcolm Tyrrell
+ * 
+ * Licensed under the GPLv3.0. See LICENSE file.
+ * 
+ * Derived from material in the jzz-midi-gm catalogs; see notice that follows.
+ * 
  * MIT License
  * 
  * Copyright (c) 2018-25 Jazz-Soft
