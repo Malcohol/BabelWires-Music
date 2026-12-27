@@ -1431,9 +1431,9 @@
     X(BigSho, "Big Shot", "f259cf7d-7b74-447d-9eb9-d01ba42e8df2", Gs) \
     X(Explo2, "Explosion 2", "f391b2e7-1473-4dff-9399-5be9981261e9", Gs) \
     /* XG */ \
-    X(GrPiKS, "Grand Piano KSP", "e01abb9c-5959-4941-b173-249bfd300e47", Xg) \
-    X(GrPiDa, "Grand Piano Dark", "3348e6b4-5765-4602-8aea-ff601408cf90", Xg) \
-    X(MeGrPi, "Mellow Grand Piano", "379efe58-2ea7-413e-9d82-60bd3505f5a6", Xg) \
+    A(AcGrPW, "Grand Piano KSP", Xg) \
+    A(AcGrPD, "Grand Piano Dark", Xg) \
+    A(EurPia, "Mellow Grand Piano", Xg) \
     X(PianSt, "Piano Strings", "b6aa5fba-49a6-4148-8960-464e5aa4443a", Xg) \
     X(DrePia, "Dream Piano", "cb11a737-5010-4d15-a486-c99f9ad4fc0a", Xg) \
     X(CoGrPi, "Concert Grand Piano", "d988a66f-b5ea-438f-a961-98aa50be226e", Xg) \
@@ -1442,7 +1442,7 @@
     X(MiGrP1, "MIDI Grand Piano 1", "15f172e3-a9fd-4798-8460-21e547108c76", Xg) \
     X(MiGrP2, "MIDI Grand Piano 2", "758ffc1f-8130-4be9-96b5-30a66bce8ba4", Xg) \
     X(OlAcPi, "Oldest Acoustic Piano", "63d77082-c245-4fd0-94cb-39d8f264e37f", Xg) \
-    X(BrPiKS, "Bright Piano KSP", "289605d5-4db7-474d-9b71-937a2761b307", Xg) \
+    A(BrAcPW, "Bright Piano KSP", Xg) \
     X(StBrPi, "Stereo Bright Piano", "7a497d6d-109f-43c1-b656-bc4082f3bca5", Xg) \
     X(ReBrPi, "Resonant Bright Piano", "5576f265-9c75-4d59-b7c7-668e4b16c8f5", Xg) \
     X(DeBrPi, "Detuned Bright Piano", "a7bd9709-a730-4c56-82bb-0b702ff6b911", Xg) \

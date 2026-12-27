@@ -28,7 +28,7 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_EQ(gm2->getValueSet().size(), 256);
     EXPECT_EQ(gs->getValueSet().size(), 1261);
     EXPECT_EQ(xg->getValueSet().size(), 1091);
-    EXPECT_EQ(builtIn->getValueSet().size(), 2131);
+    EXPECT_EQ(builtIn->getValueSet().size(), 2127);
 
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gm2), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gs), babelwires::SubtypeOrder::IsSubtype);
@@ -67,17 +67,30 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     using Instrument = bw_music::BuiltInInstruments;
     const auto piano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi);
     const auto widePiano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPW);
+    const auto darkPiano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPD);
+    const auto brightPiano = Instrument::getIdentifierFromValue(Instrument::Value::BrAcPW);
     const auto uprightPiano = Instrument::getIdentifierFromValue(Instrument::Value::UprPia);
-    const auto mellowPiano = Instrument::getIdentifierFromValue(Instrument::Value::MeGrPi);
+    const auto mellowPiano = Instrument::getIdentifierFromValue(Instrument::Value::EurPia);
     EXPECT_TRUE(gm->isAValue(piano));
     EXPECT_TRUE(gm2->isAValue(widePiano));
+    EXPECT_TRUE(gm2->isAValue(darkPiano));
+    EXPECT_TRUE(gm2->isAValue(brightPiano));
     EXPECT_FALSE(gm->isAValue(widePiano));
     EXPECT_FALSE(gs->isAValue(widePiano));
+    EXPECT_TRUE(xg->isAValue(widePiano));
+    EXPECT_TRUE(xg->isAValue(darkPiano));
+    EXPECT_TRUE(xg->isAValue(brightPiano));
     EXPECT_TRUE(gs->isAValue(uprightPiano));
     EXPECT_FALSE(xg->isAValue(uprightPiano));
+    EXPECT_TRUE(gs->isAValue(mellowPiano));
     EXPECT_TRUE(xg->isAValue(mellowPiano));
     EXPECT_FALSE(gm2->isAValue(mellowPiano));
+    EXPECT_EQ(xg->getIndexFromIdentifier(widePiano) + 1, xg->getIndexFromIdentifier(darkPiano));
+    EXPECT_EQ(xg->getIndexFromIdentifier(darkPiano) + 1, xg->getIndexFromIdentifier(mellowPiano));
     EXPECT_NE(piano, widePiano);
+    EXPECT_NE(widePiano, darkPiano);
+    EXPECT_NE(widePiano, brightPiano);
+    EXPECT_NE(darkPiano, mellowPiano);
     EXPECT_NE(piano, uprightPiano);
     EXPECT_NE(piano, mellowPiano);
 }
@@ -105,8 +118,8 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
         gsXg += xg->isAValue(id);
     }
     EXPECT_EQ(gm2Gs, 179);
-    EXPECT_EQ(gm2Xg, 178);
-    EXPECT_EQ(gsXg, 298);
+    EXPECT_EQ(gm2Xg, 181);
+    EXPECT_EQ(gsXg, 299);
     EXPECT_EQ(allThree, 162);
 
     using Instrument = bw_music::BuiltInInstruments;

@@ -339,8 +339,10 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     testUtils::TestEnvironment environment;
     const auto piano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPi);
     const auto widePiano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPW);
+    const auto darkPiano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPD);
+    const auto brightPiano = Instrument::getIdentifierFromValue(Instrument::Value::BrAcPW);
     const auto uprightPiano = Instrument::getIdentifierFromValue(Instrument::Value::UprPia);
-    const auto mellowPiano = Instrument::getIdentifierFromValue(Instrument::Value::MeGrPi);
+    const auto mellowPiano = Instrument::getIdentifierFromValue(Instrument::Value::EurPia);
     const auto xgDog = Instrument::getIdentifierFromValue(Instrument::Value::Dog);
     const auto horseGallop = Instrument::getIdentifierFromValue(Instrument::Value::HorseG);
     const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hit6th);
@@ -360,7 +362,13 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {0, 0, 0}), piano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 0, 0}), piano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 1, 0}), widePiano);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 1, 0}), widePiano);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 2, 0}), darkPiano);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 2, 0}), darkPiano);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 1, 1}), brightPiano);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 1, 1}), brightPiano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {1, 0, 0}), uprightPiano);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {16, 0, 0}), mellowPiano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 18, 0}), mellowPiano);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {64, 0, 48}), xgDog);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 2, 123}), horseGallop);
@@ -386,7 +394,13 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_NE(smf::getInstrumentFromMidiAddress(Spec::GS, {18, 0, 48}),
               smf::getInstrumentFromMidiAddress(Spec::GS, {8, 0, 50}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, widePiano), (Address{121, 1, 0}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, widePiano), (Address{0, 1, 0}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, darkPiano), (Address{121, 2, 0}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, darkPiano), (Address{0, 2, 0}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, brightPiano), (Address{121, 1, 1}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, brightPiano), (Address{0, 1, 1}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, uprightPiano), (Address{1, 0, 0}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, mellowPiano), (Address{16, 0, 0}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, mellowPiano), (Address{0, 18, 0}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, xgDog), (Address{64, 0, 48}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, horseGallop), (Address{121, 2, 123}));

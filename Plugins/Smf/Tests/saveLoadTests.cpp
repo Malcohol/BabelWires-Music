@@ -1317,6 +1317,13 @@ TEST(SmfSaveLoadTest, writesMappedInstrumentSelectionsFromBothTrackKinds) {
     const Case cases[]{
         {Spec::GM, Instrument::Value::Gunsho, 0, 0, 127},
         {Spec::GM2, Instrument::Value::AcGrPW, 121, 1, 0},
+        {Spec::XG, Instrument::Value::AcGrPW, 0, 1, 0},
+        {Spec::GM2, Instrument::Value::AcGrPD, 121, 2, 0},
+        {Spec::XG, Instrument::Value::AcGrPD, 0, 2, 0},
+        {Spec::GM2, Instrument::Value::BrAcPW, 121, 1, 1},
+        {Spec::XG, Instrument::Value::BrAcPW, 0, 1, 1},
+        {Spec::GS, Instrument::Value::EurPia, 16, 0, 0},
+        {Spec::XG, Instrument::Value::EurPia, 0, 18, 0},
         {Spec::GS, Instrument::Value::UprPia, 1, 0, 0},
         {Spec::XG, Instrument::Value::Dog, 64, 0, 48},
         {Spec::GM2, Instrument::Value::Hit6th, 121, 2, 55},
