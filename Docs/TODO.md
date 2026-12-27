@@ -22,6 +22,7 @@ BabelWires-Music:
     5. start events
     6. Enclosed events whose start event is simultaneous 
 * BuildInPercussionInstruments should provide a set of unknown instruments like melodic instruments.
+* Further deduplicate the built in instruments.
 
 Seq2tape:
 * Add another text field: info.

@@ -23,6 +23,14 @@ Example of preserving data: The track structuring in SMF format 1 files could ha
 
 Example of discarding data: We don't record percussion bank selections. Instead, percussion events record their instrument. We believe the important thing here is the set of percussion instruments, not the precise bank that contains them.
 
+## Instruments
+
+There are large enums of built-in melodic and percussion instruments, defined using the GM, GM2, GS and XG instrument sets (see buildInInstrumentList.hpp and builtInPercussionInstruments.hpp). The lists have been partially deduplicated, i.e. entries in the GM2, GS and XG standard are sometimes mapped to the same instrument in BabelWires. Note that further deduplication is planned.
+
+To the extent possible, plugins should make use of the built-in instruments. The choice of instrument should be based on semantics. For example, a "Grand Piano" voice from a dated low-budget synthesizer might sound more like the "Bright Acoustic Piano" of a modern high-end synthesizer, but the default choice in BabelWires should nevertheless be "Acoustic Grand Piano". When there is no good semantic match, a plugin can define its own instruments for use in addition to the built-in instruments.
+
+For cases where a format or source file can include instrument information but the instrument isn't specified (e.g. a program change message in a non-General-MIDI Standard MIDI File), a set of "unknown instruments" is provided (see the UnknownInstruments enum).
+
 ## TODOs
 
 See Domains/Music/Docs/TODO.md.
