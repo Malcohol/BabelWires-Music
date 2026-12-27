@@ -28,7 +28,7 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_EQ(gm2->getValueSet().size(), 256);
     EXPECT_EQ(gs->getValueSet().size(), 1261);
     EXPECT_EQ(xg->getValueSet().size(), 1091);
-    EXPECT_EQ(builtIn->getValueSet().size(), 2135);
+    EXPECT_EQ(builtIn->getValueSet().size(), 2134);
 
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gm2), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gs), babelwires::SubtypeOrder::IsSubtype);
@@ -105,23 +105,58 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
         gsXg += xg->isAValue(id);
     }
     EXPECT_EQ(gm2Gs, 178);
-    EXPECT_EQ(gm2Xg, 176);
+    EXPECT_EQ(gm2Xg, 177);
     EXPECT_EQ(gsXg, 296);
     EXPECT_EQ(allThree, 161);
 
     using Instrument = bw_music::BuiltInInstruments;
-    const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hi6tG2);
+    const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hit6th);
     const auto sixthHitPlus = Instrument::getIdentifierFromValue(Instrument::Value::HiPl6t);
-    const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::PungGs);
+    const auto pulseClavinet = Instrument::getIdentifierFromValue(Instrument::Value::PulClv);
+    const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::Pungi);
     ASSERT_TRUE(gm2->isAValue(sixthHit));
     ASSERT_TRUE(gs->isAValue(sixthHit));
     ASSERT_TRUE(xg->isAValue(sixthHit));
     ASSERT_TRUE(xg->isAValue(sixthHitPlus));
     EXPECT_EQ(xg->getIndexFromIdentifier(sixthHit) + 1, xg->getIndexFromIdentifier(sixthHitPlus));
     EXPECT_NE(sixthHit, sixthHitPlus);
+    EXPECT_TRUE(gm2->isAValue(pulseClavinet));
+    EXPECT_TRUE(gs->isAValue(pulseClavinet));
     EXPECT_FALSE(gm2->isAValue(pungi));
     EXPECT_TRUE(gs->isAValue(pungi));
     EXPECT_TRUE(xg->isAValue(pungi));
+
+    const auto choirAahs2 = Instrument::getIdentifierFromValue(Instrument::Value::ChAah2);
+    EXPECT_TRUE(gm2->isAValue(choirAahs2));
+    EXPECT_TRUE(xg->isAValue(choirAahs2));
+
+    const auto dulcimer = Instrument::getIdentifierFromValue(Instrument::Value::Dulcim);
+    const auto gsDulcimer = Instrument::getIdentifierFromValue(Instrument::Value::Dulcme);
+    const auto organ = Instrument::getIdentifierFromValue(Instrument::Value::PerOrg);
+    const auto gsOrgan = Instrument::getIdentifierFromValue(Instrument::Value::PercOr);
+    const auto lightPad1 = Instrument::getIdentifierFromValue(Instrument::Value::LiPad1);
+    const auto lightPad2 = Instrument::getIdentifierFromValue(Instrument::Value::LiPad2);
+    EXPECT_TRUE(gs->isAValue(dulcimer));
+    EXPECT_TRUE(gs->isAValue(gsDulcimer));
+    EXPECT_TRUE(gs->isAValue(organ));
+    EXPECT_TRUE(gs->isAValue(gsOrgan));
+    EXPECT_TRUE(xg->isAValue(lightPad1));
+    EXPECT_TRUE(xg->isAValue(lightPad2));
+    EXPECT_NE(dulcimer, gsDulcimer);
+    EXPECT_NE(organ, gsOrgan);
+    EXPECT_NE(lightPad1, lightPad2);
+
+    const auto stStrings = Instrument::getIdentifierFromValue(Instrument::Value::StStr);
+    const auto stStrings2 = Instrument::getIdentifierFromValue(Instrument::Value::StStr2);
+    const auto stStrings3 = Instrument::getIdentifierFromValue(Instrument::Value::StStr3);
+    const auto registry = babelwires::IdentifierRegistry::read();
+    EXPECT_EQ(registry->getName(choirAahs2), "Choir Aahs 2");
+    EXPECT_EQ(registry->getName(stStrings), "St. Strings");
+    EXPECT_EQ(registry->getName(stStrings2), "St. Strings 2");
+    EXPECT_EQ(registry->getName(stStrings3), "St. Strings 3");
+    EXPECT_EQ(registry->getName(dulcimer), registry->getName(gsDulcimer));
+    EXPECT_EQ(registry->getName(organ), registry->getName(gsOrgan));
+    EXPECT_EQ(registry->getName(lightPad1), registry->getName(lightPad2));
 }
 
 TEST(InstrumentsTest, unknownInstrumentLookupMatchesCollection) {

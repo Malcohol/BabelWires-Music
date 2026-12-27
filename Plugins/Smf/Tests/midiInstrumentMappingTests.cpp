@@ -52,6 +52,20 @@ namespace {
 #undef BW_ALIAS_NAME
 #undef BW_INSTRUMENT_NAME
 
+    struct FixtureNameOverride {
+        Spec m_spec;
+        Instrument::Value m_instrument;
+        std::string_view m_name;
+    };
+
+    // The fixtures use jzz names that differ from the GM2 and SC-8850 specifications.
+    constexpr FixtureNameOverride c_fixtureNameOverrides[] = {
+        {Spec::GM2, Instrument::Value::ChAah2, "Choir Aahs"},
+        {Spec::GS, Instrument::Value::StStr, "Synth Strings"},
+        {Spec::GS, Instrument::Value::StStr2, "Synth Strings 2"},
+        {Spec::GS, Instrument::Value::StStr3, "Synth Strings 3"},
+    };
+
     std::optional<std::string_view> originalInstrumentName(Spec spec, babelwires::ShortId id) {
         unsigned char collection;
         switch (spec) {
@@ -72,6 +86,11 @@ namespace {
             return std::nullopt;
         }
         const auto& identifiers = Instrument::getStaticValueSet();
+        for (const auto& entry : c_fixtureNameOverrides) {
+            if (entry.m_spec == spec && identifiers[static_cast<std::size_t>(entry.m_instrument)] == id) {
+                return entry.m_name;
+            }
+        }
         for (const auto& entry : c_instrumentNames) {
             if ((entry.m_collections & collection) && identifiers[static_cast<std::size_t>(entry.m_instrument)] == id) {
                 return entry.m_name;
@@ -155,8 +174,7 @@ namespace {
                         const std::string fixtureName = m_text.substr(separator + 2);
                         EXPECT_TRUE(name) << "No name for " << fixtureName;
                         if (name) {
-                            EXPECT_TRUE(*name == fixtureName || name->starts_with(fixtureName + " ["))
-                                << *name << " != " << fixtureName;
+                            EXPECT_EQ(*name, fixtureName);
                         }
                     }
                 }
@@ -323,10 +341,12 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     const auto widePiano = Instrument::getIdentifierFromValue(Instrument::Value::AcGrPW);
     const auto uprightPiano = Instrument::getIdentifierFromValue(Instrument::Value::UprPia);
     const auto mellowPiano = Instrument::getIdentifierFromValue(Instrument::Value::MeGrPi);
-    const auto xgDog = Instrument::getIdentifierFromValue(Instrument::Value::DogG2);
-    const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hi6tG2);
-    const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::PungGs);
-    const auto twelveStringGuitar = Instrument::getIdentifierFromValue(Instrument::Value::SG12Gs);
+    const auto xgDog = Instrument::getIdentifierFromValue(Instrument::Value::Dog);
+    const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hit6th);
+    const auto pulseClavinet = Instrument::getIdentifierFromValue(Instrument::Value::PulClv);
+    const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::Pungi);
+    const auto twelveStringGuitar = Instrument::getIdentifierFromValue(Instrument::Value::StrG12);
+    const auto choirAahs2 = Instrument::getIdentifierFromValue(Instrument::Value::ChAah2);
 
     // Based on:
     // - [GM2 specification transcription](https://github.com/wyskoj/midis2jam2/blob/dc6006a9b6737f4e124a973500f02196c1e9df68/sharedAssets/voices/gm2.yaml)
@@ -344,10 +364,14 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {2, 0, 55}), sixthHit);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 70, 55}), sixthHit);
     EXPECT_NE(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 71, 55}), sixthHit);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 1, 7}), pulseClavinet);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {39, 0, 7}), pulseClavinet);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {8, 0, 111}), pungi);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 96, 111}), pungi);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {8, 0, 25}), twelveStringGuitar);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 35, 25}), twelveStringGuitar);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 1, 52}), choirAahs2);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 16, 52}), choirAahs2);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM, {0, 0, 127}),
               Instrument::getIdentifierFromValue(Instrument::Value::Gunsho));
     EXPECT_NE(smf::getInstrumentFromMidiAddress(Spec::GS, {18, 0, 48}),
@@ -359,6 +383,10 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, sixthHit), (Address{121, 2, 55}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, sixthHit), (Address{2, 0, 55}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, sixthHit), (Address{0, 70, 55}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, pulseClavinet), (Address{121, 1, 7}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, pulseClavinet), (Address{39, 0, 7}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, choirAahs2), (Address{121, 1, 52}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, choirAahs2), (Address{0, 16, 52}));
     EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::GM2, pungi));
     EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::GM, widePiano));
     EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::GS, widePiano));
