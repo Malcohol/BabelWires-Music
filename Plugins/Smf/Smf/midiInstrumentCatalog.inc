@@ -2701,7 +2701,7 @@ constexpr Mapping c_xg[] = {
     {{0, 98, 105}, Instrument::Oud},
     {{0, 98, 107}, Instrument::Zheng},
     {{0, 98, 110}, Instrument::JingHu},
-    {{0, 98, 111}, Instrument::SuoNa},
+    {{0, 98, 111}, Instrument::Suona},
     {{0, 98, 112}, Instrument::GameGo},
     {{0, 98, 114}, Instrument::ThaBel},
     {{0, 98, 119}, Instrument::RevKi1},

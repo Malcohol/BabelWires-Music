@@ -345,6 +345,8 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     const auto sixthHit = Instrument::getIdentifierFromValue(Instrument::Value::Hit6th);
     const auto pulseClavinet = Instrument::getIdentifierFromValue(Instrument::Value::PulClv);
     const auto pungi = Instrument::getIdentifierFromValue(Instrument::Value::Pungi);
+    const auto suona = Instrument::getIdentifierFromValue(Instrument::Value::Suona);
+    const auto suona2 = Instrument::getIdentifierFromValue(Instrument::Value::Suona2);
     const auto twelveStringGuitar = Instrument::getIdentifierFromValue(Instrument::Value::StrG12);
     const auto choirAahs2 = Instrument::getIdentifierFromValue(Instrument::Value::ChAah2);
 
@@ -368,6 +370,9 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {39, 0, 7}), pulseClavinet);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {8, 0, 111}), pungi);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 96, 111}), pungi);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {32, 0, 111}), suona);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 98, 111}), suona);
+    EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {33, 0, 111}), suona2);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GS, {8, 0, 25}), twelveStringGuitar);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::XG, {0, 35, 25}), twelveStringGuitar);
     EXPECT_EQ(smf::getInstrumentFromMidiAddress(Spec::GM2, {121, 1, 52}), choirAahs2);
@@ -385,6 +390,9 @@ TEST(MidiInstrumentMappingTest, sharedAndDistinctInstrumentsUseRawAddresses) {
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, sixthHit), (Address{0, 70, 55}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, pulseClavinet), (Address{121, 1, 7}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, pulseClavinet), (Address{39, 0, 7}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GS, suona), (Address{32, 0, 111}));
+    EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, suona), (Address{0, 98, 111}));
+    EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::XG, suona2));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::GM2, choirAahs2), (Address{121, 1, 52}));
     EXPECT_EQ(smf::getMidiAddressForInstrument(Spec::XG, choirAahs2), (Address{0, 16, 52}));
     EXPECT_FALSE(smf::getMidiAddressForInstrument(Spec::GM2, pungi));

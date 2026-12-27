@@ -2307,7 +2307,7 @@
     A(Shana2, "Shanai 2", Xg) \
     A(Pungi, "Pungi", Xg) \
     A(Hichir, "Hichiriki", Xg) \
-    X(SuoNa, "Suo Na", "36dd101c-cd54-4c9a-bb94-3e9c1f260cdc", Xg) \
+    A(Suona, "Suo Na", Xg) \
     X(TicBel, "Tickle Bell", "1fb40ed2-f1ad-4a2a-8342-de2bb4b57528", Xg) \
     A(Bonang, "Bonang", Xg) \
     X(Altair, "Altair", "46d62cc5-4158-41a1-bccb-79b5986e3e9f", Xg) \

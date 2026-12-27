@@ -28,7 +28,7 @@ TEST(InstrumentsTest, registeredStandardCollectionsShareMasterIdentities) {
     EXPECT_EQ(gm2->getValueSet().size(), 256);
     EXPECT_EQ(gs->getValueSet().size(), 1261);
     EXPECT_EQ(xg->getValueSet().size(), 1091);
-    EXPECT_EQ(builtIn->getValueSet().size(), 2134);
+    EXPECT_EQ(builtIn->getValueSet().size(), 2133);
 
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gm2), babelwires::SubtypeOrder::IsSubtype);
     EXPECT_EQ(typeSystem.compareSubtype(*gm, *gs), babelwires::SubtypeOrder::IsSubtype);
@@ -106,7 +106,7 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
     }
     EXPECT_EQ(gm2Gs, 178);
     EXPECT_EQ(gm2Xg, 177);
-    EXPECT_EQ(gsXg, 296);
+    EXPECT_EQ(gsXg, 297);
     EXPECT_EQ(allThree, 161);
 
     using Instrument = bw_music::BuiltInInstruments;
@@ -125,6 +125,16 @@ TEST(InstrumentsTest, matchingInstrumentsAreSharedAcrossStandards) {
     EXPECT_FALSE(gm2->isAValue(pungi));
     EXPECT_TRUE(gs->isAValue(pungi));
     EXPECT_TRUE(xg->isAValue(pungi));
+
+    const auto suona = Instrument::getIdentifierFromValue(Instrument::Value::Suona);
+    const auto suona2 = Instrument::getIdentifierFromValue(Instrument::Value::Suona2);
+    const auto hichiriki = Instrument::getIdentifierFromValue(Instrument::Value::Hichir);
+    EXPECT_TRUE(gs->isAValue(suona));
+    EXPECT_TRUE(xg->isAValue(suona));
+    EXPECT_TRUE(gs->isAValue(suona2));
+    EXPECT_FALSE(xg->isAValue(suona2));
+    EXPECT_NE(suona, suona2);
+    EXPECT_EQ(xg->getIndexFromIdentifier(hichiriki) + 1, xg->getIndexFromIdentifier(suona));
 
     const auto choirAahs2 = Instrument::getIdentifierFromValue(Instrument::Value::ChAah2);
     EXPECT_TRUE(gm2->isAValue(choirAahs2));
