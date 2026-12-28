@@ -61,6 +61,9 @@ namespace bw_music {
       public:
         KeySignatureAccidentalsEnum::Value m_accidentals = KeySignatureAccidentalsEnum::Value::Naturl;
         KeySignatureModeEnum::Value m_mode = KeySignatureModeEnum::Value::Major;
+
+        bool operator==(KeySignature other) const { return (m_accidentals == other.m_accidentals) && (m_mode == other.m_mode); }
+        bool operator!=(KeySignature other) const { return (m_accidentals != other.m_accidentals) || (m_mode != other.m_mode); }
     };
 
     /// Type representing a key signature.

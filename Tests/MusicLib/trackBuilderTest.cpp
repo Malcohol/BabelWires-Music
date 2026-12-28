@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <MusicLib/Types/Track/TrackEvents/keySignatureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
+#include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
@@ -227,6 +229,33 @@ TEST(TrackBuilderTest, builder_subsumption) {
     ASSERT_NE(++it, builtTrack.end());
     ASSERT_NE(it->tryAs<bw_music::NoteOffEvent>(), nullptr);
     EXPECT_EQ(it->as<bw_music::NoteOffEvent>().getPitch(), 64);    
+}
+
+TEST(TrackBuilderTest, keySignatureEventsCoalesce) {
+    testUtils::TestLog log;
+    using Accidentals = bw_music::KeySignatureAccidentalsEnum::Value;
+    using Mode = bw_music::KeySignatureModeEnum::Value;
+    const bw_music::KeySignature cMajor{Accidentals::Naturl, Mode::Major};
+    const bw_music::KeySignature cMinor{Accidentals::Flat3, Mode::Minor};
+    const bw_music::KeySignatureEvent first(1, cMajor);
+
+    EXPECT_TRUE(first.isPayloadEqual(bw_music::KeySignatureEvent(0, cMajor)));
+
+    bw_music::TrackBuilder builder;
+    builder.addEvent(first);
+    builder.addEvent(bw_music::TempoEvent(0, 100.0));
+    builder.addEvent(bw_music::KeySignatureEvent(0, cMinor));
+    const auto track = builder.finishAndGetTrack();
+    ASSERT_EQ(track.getNumEvents(), 2);
+    auto it = track.begin();
+    ASSERT_NE(it->tryAs<bw_music::TempoEvent>(), nullptr);
+    EXPECT_EQ(it->getTimeSinceLastEvent(), 1);
+    ASSERT_NE(++it, track.end());
+    const auto* key = it->tryAs<bw_music::KeySignatureEvent>();
+    ASSERT_NE(key, nullptr);
+    EXPECT_EQ(key->getKeySignature().m_accidentals, Accidentals::Flat3);
+    EXPECT_EQ(key->getKeySignature().m_mode, Mode::Minor);
+    EXPECT_EQ(++it, track.end());
 }
 
 

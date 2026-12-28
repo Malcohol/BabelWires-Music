@@ -40,10 +40,10 @@ namespace smf {
 
     /// The Music-domain consumer which builds an SmfSequence feature tree from the events
     /// fired by an SmfByteParser. The SmfByteParser decomposes the bytes into MIDI messages;
-    /// this class interprets them (percussion kits, 14-bit controllers, global tempo,
+    /// this class interprets them (percussion kits, 14-bit controllers, global events,
     /// GM/GS/XG detection, metadata) and assembles the result.
     ///
-    /// Shared mutable state (the global tempo map, per-channel state, the percussion sets,
+    /// Shared mutable state (the global track, per-channel state, the percussion sets,
     /// and the result tree) lives here. Each track is handled by a TrackConsumer (see
     /// onTrack) which holds a reference back to this object.
     class SmfConsumer : public SmfEventConsumer {
@@ -56,7 +56,7 @@ namespace smf {
         std::unique_ptr<SmfTrackEventConsumer> onTrack(std::uint16_t trackIndex) override;
 
         /// Called after all tracks have been parsed to assemble the output feature tree
-        /// (including the global tempo track).
+        /// (including the global track).
         babelwires::Result finalize();
 
         std::unique_ptr<babelwires::ValueTreeRoot> getResult() { return std::move(m_result); }
@@ -79,6 +79,7 @@ namespace smf {
         /// This can fail if the tempo is 0.
         babelwires::Result readTempoEvent(int trackIndex, bw_music::Duration absoluteTime,
                                           std::uint32_t tempoValue);
+        void addGlobalEvent(bw_music::Duration absoluteTime, bw_music::TrackEvent&& event);
 
         /// Interpret a SysEx message for GM/GS/XG detection.
         void interpretSysExForGMSpec(std::span<const std::uint8_t> data, bw_music::Duration absoluteTime);
@@ -119,6 +120,9 @@ namespace smf {
                                                                      std::uint8_t program7) override;
             babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo timeInfo,
                                                                   std::uint32_t tempoValue24) override;
+            babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo timeInfo,
+                                                                    std::uint8_t numSharpsOrFlats,
+                                                                    KeySignatureMode mode) override;
             babelwires::ResultT<EventHandlingResult> onCopyright(TimeInfo timeInfo,
                                                                  std::span<const std::uint8_t> copyright) override;
             babelwires::ResultT<EventHandlingResult> onSequenceOrTrackName(TimeInfo timeInfo,
@@ -181,12 +185,10 @@ namespace smf {
         int m_division = -1;
         std::uint16_t m_format = 0;
 
-        /// The global tempo track, built up as tempo events are delivered in global time order.
-        bw_music::TrackBuilder m_globalTempoTrack;
-        /// Whether any tempo events have been seen (and hence whether the global track should be set).
-        bool m_hasGlobalTempoEvents = false;
-        /// The absolute time of the last tempo event delivered.
-        bw_music::Duration m_timeOfLastGlobalTempoEvent = 0;
+        /// Global events are delivered in global time order.
+        bw_music::TrackBuilder m_globalTrack;
+        bool m_hasGlobalEvents = false;
+        bw_music::Duration m_timeOfLastGlobalEvent = 0;
 
         /// Knowledge of how pitches map to percussion instruments.
         StandardPercussionSets m_standardPercussionSets;

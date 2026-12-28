@@ -17,6 +17,7 @@
 #include <MusicLib/Instruments/builtInInstruments.hpp>
 #include <MusicLib/Percussion/builtInPercussionInstruments.hpp>
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/keySignatureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
@@ -112,12 +113,7 @@ babelwires::Result smf::SmfConsumer::readTempoEvent(int trackIndex, bw_music::Du
                                                     std::uint32_t tempoValue) {
     ASSIGN_OR_ERROR(const auto tempo, bw_music::Tempo::fromMicrosecondsPerQuaternote(tempoValue));
 
-    // The byte parser delivers events in global time order.
-    assert(!m_hasGlobalTempoEvents || (absoluteTime >= m_timeOfLastGlobalTempoEvent));
-
-    m_globalTempoTrack.addEvent(bw_music::TempoEvent{absoluteTime - m_timeOfLastGlobalTempoEvent, tempo});
-    m_timeOfLastGlobalTempoEvent = absoluteTime;
-    m_hasGlobalTempoEvents = true;
+    addGlobalEvent(absoluteTime, bw_music::TempoEvent{0, tempo});
 
     // TODO: Always activate the ITempo field, since 120 bpm should be assumed if no other tempo event is present.
     if (absoluteTime == 0) {
@@ -125,6 +121,14 @@ babelwires::Result smf::SmfConsumer::readTempoEvent(int trackIndex, bw_music::Du
         getMidiMetadata().activateAndGetITempo().set(babelwires::Fixed::assertFromDouble(roundedBpm, 2));
     }
     return {};
+}
+
+void smf::SmfConsumer::addGlobalEvent(bw_music::Duration absoluteTime, bw_music::TrackEvent&& event) {
+    assert(!m_hasGlobalEvents || (absoluteTime >= m_timeOfLastGlobalEvent));
+    event.setTimeSinceLastEvent(absoluteTime - m_timeOfLastGlobalEvent);
+    m_globalTrack.addEvent(std::move(event));
+    m_timeOfLastGlobalEvent = absoluteTime;
+    m_hasGlobalEvents = true;
 }
 
 void smf::SmfConsumer::setGMSpec(GMSpecType::Value gmSpec, bw_music::Duration absoluteTime) {
@@ -323,9 +327,9 @@ babelwires::Result smf::SmfConsumer::buildOutputTracks() {
 }
 
 babelwires::Result smf::SmfConsumer::finalize() {
-    // Assemble the global tempo track.
-    if (m_hasGlobalTempoEvents) {
-        getSmfSequence().getGlobal().set(m_globalTempoTrack.finishAndGetTrack());
+    // Assemble the global track.
+    if (m_hasGlobalEvents) {
+        getSmfSequence().getGlobal().set(m_globalTrack.finishAndGetTrack());
     }
     auto instrumentState = getSmfSequence().getInstSt();
     for (unsigned int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
@@ -624,7 +628,31 @@ babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onTempoEvent(TimeInfo timeInfo, std::uint32_t tempoValue24) {
     DO_OR_ERROR(
         m_owner.readTempoEvent(m_trackIndex, m_owner.ticksToDuration(timeInfo.m_ticksSinceTrackStart), tempoValue24));
-    return EventHandlingResult::AccumulateTime;
+    return EventHandlingResult::ResetTime;
+}
+
+babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
+smf::SmfConsumer::TrackConsumer::onKeySignature(TimeInfo timeInfo, std::uint8_t numSharpsOrFlats,
+                                                KeySignatureMode mode) {
+    const int accidentals = (numSharpsOrFlats < 0x80) ? numSharpsOrFlats : static_cast<int>(numSharpsOrFlats) - 256;
+    if ((accidentals < -7) || (accidentals > 7)) {
+        m_owner.m_userLogger.logWarning() << "Ignoring key signature in track " << m_trackIndex
+                                          << " with invalid accidental count " << accidentals;
+        return EventHandlingResult::AccumulateTime;
+    }
+
+    bw_music::KeySignature key;
+    key.m_accidentals = c_keySignatureAccidentals[accidentals + 7];
+    switch (mode) {
+        case KeySignatureMode::Major: key.m_mode = bw_music::KeySignatureModeEnum::Value::Major; break;
+        case KeySignatureMode::Minor: key.m_mode = bw_music::KeySignatureModeEnum::Value::Minor; break;
+        default:
+            m_owner.m_userLogger.logWarning() << "Ignoring key signature in track " << m_trackIndex
+                                              << " with invalid mode";
+            return EventHandlingResult::AccumulateTime;
+    }
+    m_owner.addGlobalEvent(absoluteTime(timeInfo), bw_music::KeySignatureEvent{0, key});
+    return EventHandlingResult::ResetTime;
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>

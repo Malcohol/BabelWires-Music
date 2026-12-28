@@ -115,8 +115,9 @@ namespace smf {
 
         enum class KeySignatureMode { Major, Minor };
 
+        /// numSharpsOrFlats is the raw two's-complement SMF byte; its range is not validated here.
         virtual babelwires::ResultT<EventHandlingResult>
-        onKeySignature(TimeInfo timeInfo, std::uint8_t m_numSharpsOrFlats, KeySignatureMode mode) {
+        onKeySignature(TimeInfo timeInfo, std::uint8_t numSharpsOrFlats, KeySignatureMode mode) {
             return EventHandlingResult::AccumulateTime;
         }
 

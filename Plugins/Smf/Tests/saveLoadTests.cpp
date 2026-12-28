@@ -11,6 +11,7 @@
 #include <MusicLib/Instruments/builtInInstruments.hpp>
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/keySignatureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
@@ -210,6 +211,13 @@ namespace {
         std::uint64_t m_ticks;
     };
 
+    struct RecordedKeySignature {
+        std::uint16_t m_track;
+        std::uint64_t m_ticks;
+        std::uint8_t m_accidentals;
+        smf::SmfTrackEventConsumer::KeySignatureMode m_mode;
+    };
+
     struct RecordedMidiEvent {
         enum class Kind { Control, Program, NoteOn, NoteOff, SysEx };
         Kind m_kind;
@@ -276,6 +284,12 @@ namespace {
                 return EventHandlingResult::AccumulateTime;
             }
 
+            babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo time, std::uint8_t accidentals,
+                                                                     KeySignatureMode mode) override {
+                m_owner.m_keySignatures.push_back({m_track, time.m_ticksSinceTrackStart, accidentals, mode});
+                return EventHandlingResult::AccumulateTime;
+            }
+
           private:
             SmfEventRecorder& m_owner;
             std::uint16_t m_track;
@@ -299,6 +313,7 @@ namespace {
         std::uint16_t m_division = 0;
         std::vector<RecordedControl> m_controls;
         std::vector<RecordedTempo> m_tempos;
+        std::vector<RecordedKeySignature> m_keySignatures;
         std::vector<RecordedMidiEvent> m_events;
         std::vector<std::uint64_t> m_endTicks;
     };
@@ -468,6 +483,140 @@ TEST(SmfSaveLoadTest, format1Chords) {
             testUtils::testSimpleNotes(chordPitches[i], track->get());
         }
     }
+}
+
+TEST(SmfSaveLoadTest, keySignaturesRoundTripWithTempoInBothFormats) {
+    using Accidentals = bw_music::KeySignatureAccidentalsEnum::Value;
+    using Mode = bw_music::KeySignatureModeEnum::Value;
+    using MidiMode = smf::SmfTrackEventConsumer::KeySignatureMode;
+    const std::array accidentals{
+        Accidentals::Flat7, Accidentals::Flat6, Accidentals::Flat5, Accidentals::Flat4, Accidentals::Flat3,
+        Accidentals::Flat2, Accidentals::Flat1, Accidentals::Naturl, Accidentals::Sharp1, Accidentals::Sharp2,
+        Accidentals::Sharp3, Accidentals::Sharp4, Accidentals::Sharp5, Accidentals::Sharp6, Accidentals::Sharp7};
+
+    for (const int format : {0, 1}) {
+        SCOPED_TRACE(format);
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        bw_music::Track expectedGlobal;
+        {
+            babelwires::ValueTreeRoot feature(env.m_projectContext.get<babelwires::TypeSystem>(),
+                                              babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                                  env.m_projectContext.get<babelwires::TypeSystem>()));
+            feature.setToDefault();
+            smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+            if (format == 1) {
+                sequence.selectTag("SMF1");
+                ASSERT_TRUE(sequence.getTrcks1().setSize(1));
+            }
+
+            bw_music::TrackBuilder global;
+            global.addEvent(bw_music::TempoEvent(0, 100.0));
+            for (const auto mode : {Mode::Major, Mode::Minor}) {
+                for (std::size_t i = 0; i < accidentals.size(); ++i) {
+                    global.addEvent(bw_music::KeySignatureEvent(babelwires::Rational(1, 16), {accidentals[i], mode}));
+                    if ((mode == Mode::Major) && (i == 7)) {
+                        global.addEvent(bw_music::TempoEvent(babelwires::Rational(1, 32), 120.0));
+                    }
+                }
+            }
+            expectedGlobal = global.finishAndGetTrack();
+            sequence.getGlobal().set(bw_music::Track(expectedGlobal));
+
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+            ASSERT_TRUE(output);
+            bytes = output.str();
+        }
+
+        babelwires::BufferDataSource rawSource(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser byteParser(rawSource, recorder, env.m_log);
+        ASSERT_TRUE(byteParser.parse());
+        ASSERT_EQ(recorder.m_keySignatures.size(), 30);
+        for (std::size_t i = 0; i < recorder.m_keySignatures.size(); ++i) {
+            const auto& key = recorder.m_keySignatures[i];
+            EXPECT_EQ(key.m_track, 0);
+            EXPECT_EQ(key.m_accidentals, static_cast<std::uint8_t>(static_cast<int>(i % 15) - 7));
+            EXPECT_EQ(key.m_mode, (i < 15) ? MidiMode::Major : MidiMode::Minor);
+            const auto expectedTime =
+                babelwires::Rational(i + 1, 16) + ((i > 7) ? babelwires::Rational(1, 32) : babelwires::Rational(0));
+            EXPECT_EQ(recorder.timeOf(key.m_ticks), expectedTime);
+        }
+
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(result) << result.error().toString();
+        smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        EXPECT_EQ(loaded.getGlobal().get(), expectedGlobal);
+    }
+}
+
+TEST(SmfSaveLoadTest, format1ReadsGlobalEventsFromNonPrimaryTrack) {
+    using Accidentals = bw_music::KeySignatureAccidentalsEnum::Value;
+    using Mode = bw_music::KeySignatureModeEnum::Value;
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    bw_music::Track expectedGlobal;
+    {
+        babelwires::ValueTreeRoot feature(env.m_projectContext.get<babelwires::TypeSystem>(),
+                                          babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                              env.m_projectContext.get<babelwires::TypeSystem>()));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(2));
+        tracks.getEntry(1).activateAndGetTrack(0).set(testUtils::getTrackOfSimpleNotes({60, 62}));
+
+        bw_music::TrackBuilder global;
+        global.addEvent(bw_music::TempoEvent(0, 100.0));
+        global.addEvent(bw_music::KeySignatureEvent(babelwires::Rational(1, 16), {Accidentals::Flat7, Mode::Minor}));
+        global.addEvent(bw_music::TempoEvent(babelwires::Rational(1, 16), 120.0));
+        global.addEvent(bw_music::KeySignatureEvent(babelwires::Rational(1, 16), {Accidentals::Sharp7, Mode::Major}));
+        expectedGlobal = global.finishAndGetTrack();
+        sequence.getGlobal().set(bw_music::Track(expectedGlobal));
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        bytes = output.str();
+    }
+
+    // Swap the complete tracks written by the SMF writer to put the global events on track 1.
+    constexpr std::size_t firstTrack = 14;
+    ASSERT_GE(bytes.size(), firstTrack + 8);
+    ASSERT_EQ(bytes.substr(firstTrack, 4), "MTrk");
+    std::uint32_t firstTrackLength = 0;
+    for (std::size_t i = firstTrack + 4; i < firstTrack + 8; ++i) {
+        firstTrackLength = (firstTrackLength << 8) | static_cast<std::uint8_t>(bytes[i]);
+    }
+    const std::size_t secondTrack = firstTrack + 8 + firstTrackLength;
+    ASSERT_LE(secondTrack + 8, bytes.size());
+    ASSERT_EQ(bytes.substr(secondTrack, 4), "MTrk");
+    std::rotate(bytes.begin() + firstTrack, bytes.begin() + secondTrack, bytes.end());
+
+    babelwires::BufferDataSource rawSource(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+    SmfEventRecorder recorder;
+    smf::SmfByteParser byteParser(rawSource, recorder, env.m_log);
+    ASSERT_TRUE(byteParser.parse());
+    ASSERT_EQ(recorder.m_keySignatures.size(), 2);
+    EXPECT_EQ(recorder.m_keySignatures[0].m_track, 1);
+    EXPECT_EQ(recorder.m_keySignatures[1].m_track, 1);
+
+    babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+    auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+    ASSERT_TRUE(result) << result.error().toString();
+    smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+    EXPECT_EQ(loaded.getGlobal().get(), expectedGlobal);
+    const auto tracks = loaded.getTrcks1();
+    ASSERT_EQ(tracks.getSize(), 2);
+    const auto channel = tracks.getEntry(0).tryGetTrack(0);
+    ASSERT_TRUE(channel);
+    testUtils::testSimpleNotes({60, 62}, channel->get());
 }
 
 TEST(SmfSaveLoadTest, format1TempoGlobalTrack) {
