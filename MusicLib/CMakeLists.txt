@@ -34,7 +34,7 @@ SET( MUSICLIB_SRCS
 	Types/chordTypeSet.cpp
 	Types/genericAccompaniment.cpp
  	Types/pitch.cpp
-	Types/Tempo/tempo.cpp
+	Types/Tempo/tempoType.cpp
 	Types/Track/TrackEvents/chordEvents.cpp
 	Types/Track/TrackEvents/notePressureEvent.cpp
 	Types/Track/TrackEvents/expressionEvent.cpp

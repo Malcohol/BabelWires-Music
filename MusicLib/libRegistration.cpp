@@ -29,7 +29,7 @@
 #include <MusicLib/Processors/transposeProcessor.hpp>
 #include <MusicLib/Types/chordTypeSet.hpp>
 #include <MusicLib/Types/Track/trackTypeConstructor.hpp>
-#include <MusicLib/Types/Tempo/tempo.hpp>
+#include <MusicLib/Types/Tempo/tempoType.hpp>
 #include <MusicLib/Types/durationType.hpp>
 #include <MusicLib/Types/chord.hpp>
 #include <MusicLib/Types/pitch.hpp>
@@ -57,7 +57,7 @@ void bw_music::registerLib(babelwires::Context& context) {
     typeSystem.addType<XgInstruments>(*builtInInstruments);
     typeSystem.addType<UnknownInstruments>(*builtInInstruments);
     typeSystem.addType<DurationType>();
-    typeSystem.addType<Tempo>();
+    typeSystem.addType<TempoType>();
     typeSystem.addType<ChordTypeSet>(typeSystem);
 
     typeSystem.addTypeConstructor<TrackTypeConstructor>();
