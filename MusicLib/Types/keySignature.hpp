@@ -70,7 +70,7 @@ namespace bw_music {
     class MUSICLIB_API KeySignatureType : public babelwires::RecordType {
       public:
         DOWNCASTABLE(KeySignatureType, babelwires::RecordType);
-        REGISTERED_TYPE("KeySignature", "KeySignature", "d4f5e6a7-b8c9-4d0e-9f1a-2b3c4d5e6f7a", 1);
+        REGISTERED_TYPE("KeySignature", "Key Signature", "d4f5e6a7-b8c9-4d0e-9f1a-2b3c4d5e6f7a", 1);
         KeySignatureType(const babelwires::TypeSystem& typeSystem);
 
         DECLARE_INSTANCE_BEGIN(KeySignatureType)
