@@ -27,7 +27,7 @@ namespace bw_music_testplugin {
 
         static bw_music::Track getCMajorArpeggioTrack();
         static unsigned int getNumEventsInTrack();
-        static bw_music::ModelDuration getTrackDuration();
+        static bw_music::Duration getTrackDuration();
 
         DECLARE_INSTANCE_BEGIN(SimpleAccompaniment)
         DECLARE_INSTANCE_FIELD(M, TestTrackContainer)

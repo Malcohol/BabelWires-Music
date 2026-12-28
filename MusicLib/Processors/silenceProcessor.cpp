@@ -7,7 +7,7 @@
  **/
 #include <MusicLib/Processors/silenceProcessor.hpp>
 
-#include <MusicLib/Types/duration.hpp>
+#include <MusicLib/Types/durationType.hpp>
 
 #include <BaseLib/Context/context.hpp>
 #include <BabelWiresLib/TypeSystem/typeSystem.hpp>
@@ -15,7 +15,7 @@
 
 bw_music::SilenceProcessorInput::SilenceProcessorInput(const babelwires::TypeSystem& typeSystem)
     : babelwires::RecordType(getThisIdentifier(), typeSystem,
-          {{BW_SHORT_ID("Durn", "Duration", "05d3ea91-cb90-42f5-9988-2fb2e02e231c"), Duration::getThisIdentifier()}}) {}
+          {{BW_SHORT_ID("Durn", "Duration", "05d3ea91-cb90-42f5-9988-2fb2e02e231c"), DurationType::getThisIdentifier()}}) {}
 
 bw_music::SilenceProcessorOutput::SilenceProcessorOutput(const babelwires::TypeSystem& typeSystem)
     : babelwires::RecordType(getThisIdentifier(), typeSystem, {{BW_SHORT_ID("Track", "Track", "86f3d028-a616-4a95-a566-a010ffcabb19"),

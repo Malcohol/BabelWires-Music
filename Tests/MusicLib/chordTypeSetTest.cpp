@@ -20,24 +20,24 @@ TEST(ChordTypeSetTest, getChordTypesFromValue) {
     chordTypeSet->assertSetSize(typeSystem, chordSetValue, 2);
 
     // Add C Major and A Minor to the set.
-    const auto& chordType = typeSystem.getRegisteredType<bw_music::ChordType>();
+    const auto& chordType = typeSystem.getRegisteredType<bw_music::ChordTypeEnum>();
     {
         auto [childValue, _, childType] = chordTypeSet->getChildNonConst(chordSetValue, 0);
-        ASSERT_EQ(childType->getTypeExp(), bw_music::ChordType::getThisIdentifier());
-        *childValue = babelwires::ValueHolder::makeValue<babelwires::EnumValue>(chordType->getIdentifierFromValue(bw_music::ChordType::Value::m));
+        ASSERT_EQ(childType->getTypeExp(), bw_music::ChordTypeEnum::getThisIdentifier());
+        *childValue = babelwires::ValueHolder::makeValue<babelwires::EnumValue>(chordType->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m));
     }
     {
         auto [childValue, _, childType] = chordTypeSet->getChildNonConst(chordSetValue, 1);
-        ASSERT_EQ(childType->getTypeExp(), bw_music::ChordType::getThisIdentifier());
-        *childValue = babelwires::ValueHolder::makeValue<babelwires::EnumValue>(chordType->getIdentifierFromValue(bw_music::ChordType::Value::m7b5));
+        ASSERT_EQ(childType->getTypeExp(), bw_music::ChordTypeEnum::getThisIdentifier());
+        *childValue = babelwires::ValueHolder::makeValue<babelwires::EnumValue>(chordType->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m7b5));
     }
     
-    std::set<bw_music::ChordType::Value> chordTypes =
+    std::set<bw_music::ChordTypeEnum::Value> chordTypes =
         chordTypeSet->getChordTypesFromValue(typeSystem, chordSetValue);
 
     ASSERT_EQ(chordTypes.size(), 2);
-    EXPECT_NE(chordTypes.find(bw_music::ChordType::Value::m), chordTypes.end());
-    EXPECT_NE(chordTypes.find(bw_music::ChordType::Value::m7b5), chordTypes.end());
+    EXPECT_NE(chordTypes.find(bw_music::ChordTypeEnum::Value::m), chordTypes.end());
+    EXPECT_NE(chordTypes.find(bw_music::ChordTypeEnum::Value::m7b5), chordTypes.end());
 }
 
 TEST(ChordTypeSetTest, createValueFromChordTypes) {
@@ -47,16 +47,16 @@ TEST(ChordTypeSetTest, createValueFromChordTypes) {
     const auto& typeSystem = testEnvironment.m_typeSystem;
     const auto& chordTypeSet = typeSystem.getRegisteredType<bw_music::ChordTypeSet>();
 
-    std::set<bw_music::ChordType::Value> inputChordTypes = {
-        bw_music::ChordType::Value::M,
-        bw_music::ChordType::Value::dim,
-        bw_music::ChordType::Value::aug
+    std::set<bw_music::ChordTypeEnum::Value> inputChordTypes = {
+        bw_music::ChordTypeEnum::Value::M,
+        bw_music::ChordTypeEnum::Value::dim,
+        bw_music::ChordTypeEnum::Value::aug
     };
 
     babelwires::ValueHolder chordSetValue =
         chordTypeSet->createValueFromChordTypes(typeSystem, inputChordTypes);
 
-    std::set<bw_music::ChordType::Value> chordTypes =
+    std::set<bw_music::ChordTypeEnum::Value> chordTypes =
         chordTypeSet->getChordTypesFromValue(typeSystem, chordSetValue);
 
     ASSERT_EQ(chordTypes.size(), inputChordTypes.size());

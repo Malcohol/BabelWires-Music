@@ -16,7 +16,7 @@ bw_music::TrackEvent::GroupKey::Category bw_music::ChordEvent::getChordEventCate
     return BW_MEDIUM_ID("Chords", "Chords", "4f338e52-ac8e-422e-b3c5-143f84ccfcdd");
 }
 
-void bw_music::ChordOnEvent::createEndEvent(TrackEventHolder& dest, ModelDuration timeSinceLastEvent) const {
+void bw_music::ChordOnEvent::createEndEvent(TrackEventHolder& dest, Duration timeSinceLastEvent) const {
     dest = ChordOffEvent(timeSinceLastEvent);
 }
 

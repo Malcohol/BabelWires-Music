@@ -23,10 +23,10 @@ namespace bw_music {
 
         /// Construct from a signed normalized double value in the range [-1.0, 1.0].
         /// Asserts that the value is in range.
-        NotePressureEvent(ModelDuration timeSinceLastEvent, Pitch pitch, double normalizedPressure);
+        NotePressureEvent(Duration timeSinceLastEvent, Pitch pitch, double normalizedPressure);
 
         /// Construct from a ControllerStorage value.
-        NotePressureEvent(ModelDuration timeSinceLastEvent, Pitch pitch, ControllerStorage value);
+        NotePressureEvent(Duration timeSinceLastEvent, Pitch pitch, ControllerStorage value);
 
         /// Get a value in the range [0, 1.0].
         /// This is the preferred way to obtain the value for calculation.
@@ -40,7 +40,7 @@ namespace bw_music {
         GroupingInfo getGroupingInfo() const override;
 
       public:
-        template <std::integral Integral> NotePressureEvent(ModelDuration, Pitch, Integral) = delete;
+        template <std::integral Integral> NotePressureEvent(Duration, Pitch, Integral) = delete;
 
       protected:
         bool doIsPayloadEqual(const TrackEvent& other) const override;

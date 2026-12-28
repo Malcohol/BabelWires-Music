@@ -163,7 +163,7 @@ void bw_music::TrackBuilder::processEventsAtCurrentTime(bool atEndOfTrack) {
 
 void bw_music::TrackBuilder::endActiveGroups() {
     if (!m_activeGroups.empty()) {
-        ModelDuration initialTime = getTimeToEndOfTrack();
+        Duration initialTime = getTimeToEndOfTrack();
         std::vector<TrackEventHolder> endEventsToAdd;
         endEventsToAdd.reserve(m_activeGroups.size());
         // Seach backwards for the matching start events
@@ -196,11 +196,11 @@ void bw_music::TrackBuilder::endActiveGroups() {
     }
 }
 
-bw_music::ModelDuration bw_music::TrackBuilder::getTimeToEndOfTrack() const {
+bw_music::Duration bw_music::TrackBuilder::getTimeToEndOfTrack() const {
     return m_track.getDuration() - m_track.getTotalEventDuration();
 }
 
-bw_music::Track bw_music::TrackBuilder::finishAndGetTrack(ModelDuration d) {
+bw_music::Track bw_music::TrackBuilder::finishAndGetTrack(Duration d) {
     m_track.setDuration(d);
     processEventsAtCurrentTime(getTimeToEndOfTrack() == m_timeSinceLastEvent);
     endActiveGroups();

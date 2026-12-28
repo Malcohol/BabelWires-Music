@@ -8,8 +8,8 @@
 #include <MusicLib/Functions/mapChordsFunction.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/chordEvents.hpp>
-#include <MusicLib/chord.hpp>
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/chord.hpp>
+#include <MusicLib/Types/pitch.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 
 #include <BabelWiresLib/TypeSystem/typeSystem.hpp>
@@ -36,8 +36,8 @@ babelwires::TypeExp bw_music::getMapChordFunctionSourceTypeExp() {
                   bw_music::PitchClass::getThisIdentifier()),
               babelwires::EnumUnionTypeConstructor::makeTypeExp(
                   babelwires::EnumAtomTypeConstructor::makeTypeExp(babelwires::getWildcardId()),
-                  bw_music::ChordType::getThisIdentifier())}),
-         bw_music::NoChord::getThisIdentifier()});
+                  bw_music::ChordTypeEnum::getThisIdentifier())}),
+         bw_music::NoChordEnum::getThisIdentifier()});
 }
 
 babelwires::TypeExp bw_music::getMapChordFunctionTargetTypeExp() {
@@ -48,8 +48,8 @@ babelwires::TypeExp bw_music::getMapChordFunctionTargetTypeExp() {
                   bw_music::PitchClass::getThisIdentifier()),
               babelwires::EnumUnionTypeConstructor::makeTypeExp(
                   babelwires::EnumAtomTypeConstructor::makeTypeExp(babelwires::getWildcardMatchId()),
-                  bw_music::ChordType::getThisIdentifier())}),
-         bw_music::NoChord::getThisIdentifier()});
+                  bw_music::ChordTypeEnum::getThisIdentifier())}),
+         bw_music::NoChordEnum::getThisIdentifier()});
 }
 
 namespace {
@@ -100,11 +100,11 @@ namespace {
                 const babelwires::MapEntryData& entry = m_mapValue.getMapEntry(i);
                 if (entry.getSourceValue()->tryAs<babelwires::EnumValue>()) {
                     assert(entry.getSourceValue()->tryAs<babelwires::EnumValue>()->get() ==
-                               bw_music::NoChord::getNoChordValue() &&
+                               bw_music::NoChordEnum::getNoChordValue() &&
                            "Bare EnumValue in ChordMap source that wasn't the NoChord value");
                     if (entry.getTargetValue()->tryAs<babelwires::EnumValue>()) {
                         assert(entry.getTargetValue()->tryAs<babelwires::EnumValue>()->get() ==
-                                   bw_music::NoChord::getNoChordValue() &&
+                                   bw_music::NoChordEnum::getNoChordValue() &&
                                "Bare EnumValue in ChordMap target that wasn't the NoChord value");
                         return {};
                     } else {
@@ -115,11 +115,11 @@ namespace {
                             m_targetChordTypeAdapter(target.getValue(1)->as<babelwires::EnumValue>());
                         assert((pitchClassIndex != 0) && (chordTypeIndex != 0) && "NoChord cannot be mapped to wildcard value");
                         return bw_music::Chord{bw_music::PitchClass::Value(pitchClassIndex - 1),
-                                               bw_music::ChordType::Value(chordTypeIndex - 1)};
+                                               bw_music::ChordTypeEnum::Value(chordTypeIndex - 1)};
                     }
                 }
             }
-            // I think it would be expected that NoChord->NoChord if not specified, so the fallback is ignored.
+            // I think it would be expected that NoChordEnum->NoChordEnum if not specified, so the fallback is ignored.
             return {};
         };
 
@@ -150,7 +150,7 @@ namespace {
                 const babelwires::MapEntryData& entry = m_mapValue.getMapEntry(matchingEntry);
                 if (entry.getTargetValue()->tryAs<babelwires::EnumValue>()) {
                     assert(entry.getTargetValue()->tryAs<babelwires::EnumValue>()->get() ==
-                               bw_music::NoChord::getNoChordValue() &&
+                               bw_music::NoChordEnum::getNoChordValue() &&
                            "Bare EnumValue in ChordMap target that wasn't the NoChord value");
                     newCode = -1;
                 } else {
@@ -164,9 +164,9 @@ namespace {
 
                     unsigned int targetChordTypeIndex =
                         m_targetChordTypeAdapter(target.getValue(1)->as<babelwires::EnumValue>());
-                    bw_music::ChordType::Value newChordType =
+                    bw_music::ChordTypeEnum::Value newChordType =
                         (targetChordTypeIndex == 0) ? chord.m_chordType
-                                                    : static_cast<bw_music::ChordType::Value>(targetChordTypeIndex - 1);
+                                                    : static_cast<bw_music::ChordTypeEnum::Value>(targetChordTypeIndex - 1);
 
                     newCode = chordToCode(bw_music::Chord(newPitchClass, newChordType));
                 }
@@ -193,7 +193,7 @@ namespace {
         std::optional<bw_music::Chord> codeToChord(std::uint16_t code) const {
             if (code != static_cast<std::uint16_t>(-1)) {
                 return bw_music::Chord{static_cast<bw_music::PitchClass::Value>(code >> 8),
-                                       static_cast<bw_music::ChordType::Value>(code & 255)};
+                                       static_cast<bw_music::ChordTypeEnum::Value>(code & 255)};
             } else {
                 return {};
             }
@@ -219,7 +219,7 @@ babelwires::ResultT<bw_music::Track> bw_music::mapChordsFunction(const babelwire
     ChordMapApplicator mapApplicator(typeSystem, chordMapValue);
 
     TrackBuilder trackOut;
-    ModelDuration totalEventDuration;
+    Duration totalEventDuration;
 
     std::optional<bw_music::Chord> silenceToChordChord = mapApplicator.getNoChordTarget();
 
@@ -231,7 +231,7 @@ babelwires::ResultT<bw_music::Track> bw_music::mapChordsFunction(const babelwire
         chordToSilencePending,
     } state = pending;
 
-    ModelDuration timeSinceLastEvent;
+    Duration timeSinceLastEvent;
 
     for (auto it = sourceTrack.begin(); it != sourceTrack.end(); ++it) {
         timeSinceLastEvent += it->getTimeSinceLastEvent();

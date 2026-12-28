@@ -5,7 +5,7 @@
  *
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
-#include <MusicLib/Utilities/minCentreMaxValue.hpp>
+#include <MusicLib/DataTypes/minCentreMaxValue.hpp>
 
 template class bw_music::MinCentreMaxValueT<std::uint8_t>;
 template class bw_music::MinCentreMaxValueT<std::uint16_t>;

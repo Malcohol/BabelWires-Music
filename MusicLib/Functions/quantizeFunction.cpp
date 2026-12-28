@@ -10,7 +10,7 @@
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 
 namespace {
-    bw_music::ModelDuration getIdealTime(bw_music::ModelDuration time, bw_music::ModelDuration beat) {
+    bw_music::Duration getIdealTime(bw_music::Duration time, bw_music::Duration beat) {
         auto [div, mod] = time.divmod(beat);
         if (mod >= beat / 2) {
             ++div;
@@ -19,23 +19,23 @@ namespace {
     }
 } // namespace
 
-babelwires::ResultT<bw_music::Track> bw_music::quantize(const Track& trackIn, ModelDuration beat) {
+babelwires::ResultT<bw_music::Track> bw_music::quantize(const Track& trackIn, Duration beat) {
     TrackBuilder track;
 
-    ModelDuration currentTimeSinceLastEvent;
+    Duration currentTimeSinceLastEvent;
 
     // The absolute time of the current event in trackIn.
-    ModelDuration trackInAbsoluteTime;
-    ModelDuration trackOutAbsoluteTime;
+    Duration trackInAbsoluteTime;
+    Duration trackOutAbsoluteTime;
 
     for (auto it = trackIn.begin(); it != trackIn.end(); ++it) {
-        const ModelDuration timeSinceLastEvent = it->getTimeSinceLastEvent();
+        const Duration timeSinceLastEvent = it->getTimeSinceLastEvent();
 
-        ModelDuration newTimeSinceLastEvent;
+        Duration newTimeSinceLastEvent;
         if (timeSinceLastEvent > 0) {
             trackInAbsoluteTime += timeSinceLastEvent;
-            const ModelDuration idealTime = getIdealTime(trackInAbsoluteTime, beat);
-            const ModelDuration newTimeSinceLastEvent = idealTime - trackOutAbsoluteTime;
+            const Duration idealTime = getIdealTime(trackInAbsoluteTime, beat);
+            const Duration newTimeSinceLastEvent = idealTime - trackOutAbsoluteTime;
             TrackEventHolder event = *it;
             event->setTimeSinceLastEvent(newTimeSinceLastEvent);
             track.addEvent(event.release());
@@ -44,6 +44,6 @@ babelwires::ResultT<bw_music::Track> bw_music::quantize(const Track& trackIn, Mo
             track.addEvent(*it);
         }
     }
-    const ModelDuration idealDuration = getIdealTime(trackIn.getDuration(), beat);
+    const Duration idealDuration = getIdealTime(trackIn.getDuration(), beat);
     return track.finishAndGetTrack(idealDuration);
 }

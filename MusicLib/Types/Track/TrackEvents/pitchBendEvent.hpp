@@ -11,7 +11,7 @@
 
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
-#include <MusicLib/Utilities/minCentreMaxValue.hpp>
+#include <MusicLib/DataTypes/minCentreMaxValue.hpp>
 
 #include <cstdint>
 
@@ -24,10 +24,10 @@ namespace bw_music {
 
         /// Construct from a value in the range [-1.0, 1.0].
         /// Asserts that the value is in range.
-        PitchBendEvent(ModelDuration timeSinceLastEvent, double signedNormalizedValue);
+        PitchBendEvent(Duration timeSinceLastEvent, double signedNormalizedValue);
 
         /// Construct from CentredControllerStorage value (e.g. as used by MIDI).
-        PitchBendEvent(ModelDuration timeSinceLastEvent, CentredControllerStorage pitchBend);
+        PitchBendEvent(Duration timeSinceLastEvent, CentredControllerStorage pitchBend);
 
         /// Get a value in the range [-1.0, 1.0].
         double getPitchBendAsSignedNormalizedValue() const;
@@ -39,7 +39,7 @@ namespace bw_music {
         std::size_t getHash() const override;
 
       public:
-        template <std::integral Integral> PitchBendEvent(ModelDuration, Integral) = delete;
+        template <std::integral Integral> PitchBendEvent(Duration, Integral) = delete;
 
       protected:
 

@@ -22,10 +22,10 @@ namespace bw_music {
 
         /// Construct from a signed normalized double value in the range [-1.0, 1.0].
         /// Asserts that the value is in range.
-        PressureEvent(ModelDuration timeSinceLastEvent, double pressure);
+        PressureEvent(Duration timeSinceLastEvent, double pressure);
 
         /// Construct from a ControllerStorage value.
-        PressureEvent(ModelDuration timeSinceLastEvent, ControllerStorage value);
+        PressureEvent(Duration timeSinceLastEvent, ControllerStorage value);
 
         /// Get the contents as a CentredControllerStorage value (e.g. for use by MIDI).
         /// This is the preferred way to obtain the value during serialization.
@@ -38,7 +38,7 @@ namespace bw_music {
         std::size_t getHash() const override;
 
       public:
-        template <std::integral Integral> PressureEvent(ModelDuration timeSinceLastEvent, Integral) = delete;
+        template <std::integral Integral> PressureEvent(Duration timeSinceLastEvent, Integral) = delete;
 
       protected:
         bool doIsPayloadEqual(const TrackEvent& other) const override;

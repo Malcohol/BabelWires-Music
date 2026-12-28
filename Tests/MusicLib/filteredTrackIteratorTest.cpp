@@ -25,7 +25,7 @@ TEST(FilteredTrackIterator, Basic) {
         auto [testEventsBegin, testEventsEnd] = bw_music::iterateOver<testUtils::TestTrackEvent>(track);
 
         int count = 0;
-        bw_music::ModelDuration d = 0;
+        bw_music::Duration d = 0;
         for (auto t = testEventsBegin; t != testEventsEnd; ++t) {
             EXPECT_EQ(t->m_value, count);
             ++count;
@@ -39,7 +39,7 @@ TEST(FilteredTrackIterator, Basic) {
         auto [testEventsBegin, testEventsEnd] = bw_music::iterateOver<testUtils::TestTrackEvent2>(track);
 
         int count = 0;
-        bw_music::ModelDuration d = 0;
+        bw_music::Duration d = 0;
         for (auto t = testEventsBegin; t != testEventsEnd; ++t) {
             EXPECT_EQ(t->m_value, count);
             ++count;

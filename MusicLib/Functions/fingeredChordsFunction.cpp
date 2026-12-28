@@ -26,7 +26,7 @@ namespace {
         IntervalSet m_intervals;
         int m_chordType;
         
-        IntervalSetToChordType(IntervalSet intervals, bw_music::ChordType::Value chordType) 
+        IntervalSetToChordType(IntervalSet intervals, bw_music::ChordTypeEnum::Value chordType) 
             : m_intervals(intervals)
             , m_chordType(static_cast<int>(chordType))
         {
@@ -55,70 +55,70 @@ namespace {
         //    CBAAGGFFEDDCC
         //      # # #  # #
         {0b0000000000000111, s_cancelChord},
-        {0b0000000000001101, bw_music::ChordType::Value::m9},
-        {0b0000000000010101, bw_music::ChordType::Value::M9},
-        {0b0000000001001001, bw_music::ChordType::Value::dim},
-        {0b0000000001010001, bw_music::ChordType::Value::b5},
-        {0b0000000010000001, bw_music::ChordType::Value::_1p5},
-        {0b0000000010000101, bw_music::ChordType::Value::_1p2p5},
-        {0b0000000010001001, bw_music::ChordType::Value::m},
-        {0b0000000010001101, bw_music::ChordType::Value::m9},
-        {0b0000000010010001, bw_music::ChordType::Value::M},
-        {0b0000000010010101, bw_music::ChordType::Value::M9},
-        {0b0000000010100001, bw_music::ChordType::Value::sus4},
-        {0b0000000010101001, bw_music::ChordType::Value::m7_11},
-        {0b0000000010101101, bw_music::ChordType::Value::m7_11},
-        {0b0000000100010001, bw_music::ChordType::Value::aug},
-        {0b0000001000001101, bw_music::ChordType::Value::m6_9},
-        {0b0000001000010101, bw_music::ChordType::Value::M6_9},
-        {0b0000001001001001, bw_music::ChordType::Value::dim7},
-        {0b0000001010000001, bw_music::ChordType::Value::M6},
-        {0b0000001010001001, bw_music::ChordType::Value::m6},
-        {0b0000001010001101, bw_music::ChordType::Value::m6_9},
-        {0b0000001010010001, bw_music::ChordType::Value::M6},
-        {0b0000001010010101, bw_music::ChordType::Value::M6_9},
-        {0b0000010000001001, bw_music::ChordType::Value::m7},
-        {0b0000010000001101, bw_music::ChordType::Value::m7_9},
-        {0b0000010000010001, bw_music::ChordType::Value::_7},
-        {0b0000010000010011, bw_music::ChordType::Value::_7b9},
-        {0b0000010000010101, bw_music::ChordType::Value::_79},
-        {0b0000010000011001, bw_music::ChordType::Value::_7s9},
-        {0b0000010000100001, bw_music::ChordType::Value::_7sus4},
-        {0b0000010001001001, bw_music::ChordType::Value::m7b5},
-        {0b0000010001010001, bw_music::ChordType::Value::_7b5},
-        {0b0000010001010101, bw_music::ChordType::Value::_7s11},
-        {0b0000010010001001, bw_music::ChordType::Value::m7},
-        {0b0000010010001101, bw_music::ChordType::Value::m7_9},
-        {0b0000010010010001, bw_music::ChordType::Value::_7},
-        {0b0000010010010011, bw_music::ChordType::Value::_7b9},
-        {0b0000010010010101, bw_music::ChordType::Value::_79},
-        {0b0000010010011001, bw_music::ChordType::Value::_7s9},
-        {0b0000010010100001, bw_music::ChordType::Value::_7sus4},
-        {0b0000010010101001, bw_music::ChordType::Value::m7_11},
-        {0b0000010010101101, bw_music::ChordType::Value::m7_11},
-        {0b0000010011010001, bw_music::ChordType::Value::_7s11},
-        {0b0000010011010101, bw_music::ChordType::Value::_7s11},
-        {0b0000010100010001, bw_music::ChordType::Value::_7aug},
-        {0b0000010110010001, bw_music::ChordType::Value::_7b13},
-        {0b0000011000010001, bw_music::ChordType::Value::_7_13},
-        {0b0000011010010001, bw_music::ChordType::Value::_7_13},
-        {0b0000100000001001, bw_music::ChordType::Value::mM7},
-        {0b0000100000001101, bw_music::ChordType::Value::mM7_9},
-        {0b0000100000010001, bw_music::ChordType::Value::M7},
-        {0b0000100000010101, bw_music::ChordType::Value::M7_9},
-        {0b0000100001001001, bw_music::ChordType::Value::mM7b5},
-        {0b0000100001010001, bw_music::ChordType::Value::M7b5},
-        {0b0000100001010101, bw_music::ChordType::Value::M7s11},
-        {0b0000100010001001, bw_music::ChordType::Value::mM7},
-        {0b0000100010001101, bw_music::ChordType::Value::mM7_9},
-        {0b0000100010010001, bw_music::ChordType::Value::M7},
-        {0b0000100010010101, bw_music::ChordType::Value::M7_9},
-        {0b0000100011010001, bw_music::ChordType::Value::M7s11},
-        {0b0000100011010001, bw_music::ChordType::Value::M7s11},
-        {0b0000100011010101, bw_music::ChordType::Value::M7s11},
-        {0b0000100100000001, bw_music::ChordType::Value::Mj7aug},
-        {0b0000100100010001, bw_music::ChordType::Value::Mj7aug},
-        {0b0001000000000001, bw_music::ChordType::Value::_1p8},
+        {0b0000000000001101, bw_music::ChordTypeEnum::Value::m9},
+        {0b0000000000010101, bw_music::ChordTypeEnum::Value::M9},
+        {0b0000000001001001, bw_music::ChordTypeEnum::Value::dim},
+        {0b0000000001010001, bw_music::ChordTypeEnum::Value::b5},
+        {0b0000000010000001, bw_music::ChordTypeEnum::Value::_1p5},
+        {0b0000000010000101, bw_music::ChordTypeEnum::Value::_1p2p5},
+        {0b0000000010001001, bw_music::ChordTypeEnum::Value::m},
+        {0b0000000010001101, bw_music::ChordTypeEnum::Value::m9},
+        {0b0000000010010001, bw_music::ChordTypeEnum::Value::M},
+        {0b0000000010010101, bw_music::ChordTypeEnum::Value::M9},
+        {0b0000000010100001, bw_music::ChordTypeEnum::Value::sus4},
+        {0b0000000010101001, bw_music::ChordTypeEnum::Value::m7_11},
+        {0b0000000010101101, bw_music::ChordTypeEnum::Value::m7_11},
+        {0b0000000100010001, bw_music::ChordTypeEnum::Value::aug},
+        {0b0000001000001101, bw_music::ChordTypeEnum::Value::m6_9},
+        {0b0000001000010101, bw_music::ChordTypeEnum::Value::M6_9},
+        {0b0000001001001001, bw_music::ChordTypeEnum::Value::dim7},
+        {0b0000001010000001, bw_music::ChordTypeEnum::Value::M6},
+        {0b0000001010001001, bw_music::ChordTypeEnum::Value::m6},
+        {0b0000001010001101, bw_music::ChordTypeEnum::Value::m6_9},
+        {0b0000001010010001, bw_music::ChordTypeEnum::Value::M6},
+        {0b0000001010010101, bw_music::ChordTypeEnum::Value::M6_9},
+        {0b0000010000001001, bw_music::ChordTypeEnum::Value::m7},
+        {0b0000010000001101, bw_music::ChordTypeEnum::Value::m7_9},
+        {0b0000010000010001, bw_music::ChordTypeEnum::Value::_7},
+        {0b0000010000010011, bw_music::ChordTypeEnum::Value::_7b9},
+        {0b0000010000010101, bw_music::ChordTypeEnum::Value::_79},
+        {0b0000010000011001, bw_music::ChordTypeEnum::Value::_7s9},
+        {0b0000010000100001, bw_music::ChordTypeEnum::Value::_7sus4},
+        {0b0000010001001001, bw_music::ChordTypeEnum::Value::m7b5},
+        {0b0000010001010001, bw_music::ChordTypeEnum::Value::_7b5},
+        {0b0000010001010101, bw_music::ChordTypeEnum::Value::_7s11},
+        {0b0000010010001001, bw_music::ChordTypeEnum::Value::m7},
+        {0b0000010010001101, bw_music::ChordTypeEnum::Value::m7_9},
+        {0b0000010010010001, bw_music::ChordTypeEnum::Value::_7},
+        {0b0000010010010011, bw_music::ChordTypeEnum::Value::_7b9},
+        {0b0000010010010101, bw_music::ChordTypeEnum::Value::_79},
+        {0b0000010010011001, bw_music::ChordTypeEnum::Value::_7s9},
+        {0b0000010010100001, bw_music::ChordTypeEnum::Value::_7sus4},
+        {0b0000010010101001, bw_music::ChordTypeEnum::Value::m7_11},
+        {0b0000010010101101, bw_music::ChordTypeEnum::Value::m7_11},
+        {0b0000010011010001, bw_music::ChordTypeEnum::Value::_7s11},
+        {0b0000010011010101, bw_music::ChordTypeEnum::Value::_7s11},
+        {0b0000010100010001, bw_music::ChordTypeEnum::Value::_7aug},
+        {0b0000010110010001, bw_music::ChordTypeEnum::Value::_7b13},
+        {0b0000011000010001, bw_music::ChordTypeEnum::Value::_7_13},
+        {0b0000011010010001, bw_music::ChordTypeEnum::Value::_7_13},
+        {0b0000100000001001, bw_music::ChordTypeEnum::Value::mM7},
+        {0b0000100000001101, bw_music::ChordTypeEnum::Value::mM7_9},
+        {0b0000100000010001, bw_music::ChordTypeEnum::Value::M7},
+        {0b0000100000010101, bw_music::ChordTypeEnum::Value::M7_9},
+        {0b0000100001001001, bw_music::ChordTypeEnum::Value::mM7b5},
+        {0b0000100001010001, bw_music::ChordTypeEnum::Value::M7b5},
+        {0b0000100001010101, bw_music::ChordTypeEnum::Value::M7s11},
+        {0b0000100010001001, bw_music::ChordTypeEnum::Value::mM7},
+        {0b0000100010001101, bw_music::ChordTypeEnum::Value::mM7_9},
+        {0b0000100010010001, bw_music::ChordTypeEnum::Value::M7},
+        {0b0000100010010101, bw_music::ChordTypeEnum::Value::M7_9},
+        {0b0000100011010001, bw_music::ChordTypeEnum::Value::M7s11},
+        {0b0000100011010001, bw_music::ChordTypeEnum::Value::M7s11},
+        {0b0000100011010101, bw_music::ChordTypeEnum::Value::M7s11},
+        {0b0000100100000001, bw_music::ChordTypeEnum::Value::Mj7aug},
+        {0b0000100100010001, bw_music::ChordTypeEnum::Value::Mj7aug},
+        {0b0001000000000001, bw_music::ChordTypeEnum::Value::_1p8},
         // clang-format on
     });
 
@@ -132,7 +132,7 @@ namespace {
         if ((it != recognizedIntervals.end()) && (it->m_intervals == intervals)) {
             return it->m_chordType;
         }
-        return static_cast<int>(bw_music::ChordType::Value::NotAValue);
+        return static_cast<int>(bw_music::ChordTypeEnum::Value::NotAValue);
     }
 
     /// The pitches of the set of currently playing notes.
@@ -181,8 +181,8 @@ namespace {
                 if (chordTypeOrCancel == s_cancelChord) {
                     return ChordMatch::cancelChord;
                 }
-                const bw_music::ChordType::Value chordType = static_cast<bw_music::ChordType::Value>(chordTypeOrCancel);
-                if (chordType != bw_music::ChordType::Value::NotAValue) {
+                const bw_music::ChordTypeEnum::Value chordType = static_cast<bw_music::ChordTypeEnum::Value>(chordTypeOrCancel);
+                if (chordType != bw_music::ChordTypeEnum::Value::NotAValue) {
                     bestChordOut = bw_music::Chord{bw_music::pitchToPitchClass(m_pitches[i]), chordType};
                     return ChordMatch::matchedChord;
                 }
@@ -206,19 +206,19 @@ babelwires::ResultT<bw_music::Track> bw_music::fingeredChordsFunction(const Trac
     TrackBuilder trackOut;
 
     ActivePitches activePitches;
-    ModelDuration timeSinceLastChordEvent = 0;
+    Duration timeSinceLastChordEvent = 0;
     Chord currentChord;
 
     for (const auto& event : iterateOver<NoteEvent>(sourceTrack)) {
         if (event.getTimeSinceLastEvent() > 0) {
             Chord chordFound;
             const ActivePitches::ChordMatch chordMatch = activePitches.getBestMatchChord(chordFound);
-            if (currentChord.m_chordType != ChordType::Value::NotAValue) {
+            if (currentChord.m_chordType != ChordTypeEnum::Value::NotAValue) {
                 if (((chordMatch == ActivePitches::ChordMatch::matchedChord) && (currentChord != chordFound))
                 || ((chordMatch == ActivePitches::ChordMatch::cancelChord) && (sustainPolicy == FingeredChordsSustainPolicyEnum::Value::Hold))
                 || ((chordMatch == ActivePitches::ChordMatch::noChord) && (sustainPolicy == FingeredChordsSustainPolicyEnum::Value::Notes))) {
                     trackOut.addEvent(ChordOffEvent(timeSinceLastChordEvent));
-                    currentChord.m_chordType = ChordType::Value::NotAValue;
+                    currentChord.m_chordType = ChordTypeEnum::Value::NotAValue;
                     timeSinceLastChordEvent = 0;
                 }
             }
@@ -238,7 +238,7 @@ babelwires::ResultT<bw_music::Track> bw_music::fingeredChordsFunction(const Trac
             activePitches.removePitch(noteOffEvent->getPitch());
         }
     }
-    if (currentChord.m_chordType != ChordType::Value::NotAValue) {
+    if (currentChord.m_chordType != ChordTypeEnum::Value::NotAValue) {
         trackOut.addEvent(ChordOffEvent(timeSinceLastChordEvent));
     }
     return trackOut.finishAndGetTrack(sourceTrack.getDuration());

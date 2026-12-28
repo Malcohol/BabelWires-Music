@@ -7,17 +7,10 @@
  **/
 #pragma once
 
-#include <MusicLib/pitch.hpp>
-
 #include <BaseLib/Math/rational.hpp>
-#include <BaseLib/common.hpp>
-
-#include <cstdint>
-#include <string>
 
 namespace bw_music {
 
-    using ModelDuration = babelwires::Rational;
-
+    using Duration = babelwires::Rational;
 
 } // namespace bw_music

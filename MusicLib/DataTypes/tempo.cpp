@@ -5,90 +5,90 @@
  *
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
-#include <MusicLib/Utilities/tempoValue.hpp>
+#include <MusicLib/DataTypes/tempo.hpp>
 
 #include <BaseLib/Utilities/rounding.hpp>
 
-bw_music::TempoValue::TempoValue(std::uint32_t microsecondsPerQuaternote)
+bw_music::Tempo::Tempo(std::uint32_t microsecondsPerQuaternote)
     : m_microsecondsPerQuaternote(microsecondsPerQuaternote) {
     assert((1 <= microsecondsPerQuaternote) && (microsecondsPerQuaternote <= 0xFFFFFFu));
 }
 
-babelwires::ResultT<bw_music::TempoValue> bw_music::TempoValue::fromBpm(double bpm) {
+babelwires::ResultT<bw_music::Tempo> bw_music::Tempo::fromBpm(double bpm) {
     if (!std::isfinite(bpm)) {
-        return babelwires::ResultT<TempoValue>(babelwires::ErrorStorage("Invalid BPM value"));
+        return babelwires::ResultT<Tempo>(babelwires::ErrorStorage("Invalid BPM value"));
     }
     if (bpm <= 0.0) {
-        return babelwires::ResultT<TempoValue>(babelwires::ErrorStorage("Negative BPM value"));
+        return babelwires::ResultT<Tempo>(babelwires::ErrorStorage("Negative BPM value"));
     }
     const std::uint32_t midiTempoValue = std::llround(60'000'000.0 / bpm);
     if (midiTempoValue < 1) {
-        return babelwires::ResultT<TempoValue>(babelwires::ErrorStorage("BPM value too small to represent"));
+        return babelwires::ResultT<Tempo>(babelwires::ErrorStorage("BPM value too small to represent"));
     }
     if (midiTempoValue > 0xFFFFFFu) {
-        return babelwires::ResultT<TempoValue>(babelwires::ErrorStorage("BPM value too large to represent"));
+        return babelwires::ResultT<Tempo>(babelwires::ErrorStorage("BPM value too large to represent"));
     }
     
-    return TempoValue(midiTempoValue);
+    return Tempo(midiTempoValue);
 }
 
-bw_music::TempoValue bw_music::TempoValue::tryFromBpm(double bpm) {
+bw_music::Tempo bw_music::Tempo::tryFromBpm(double bpm) {
     if (!std::isfinite(bpm) || (bpm <= 0.0)) {
-        return TempoValue(500000); // Use default (120 bpm).
+        return Tempo(500000); // Use default (120 bpm).
     }
     const std::uint32_t midiTempoValue = std::llround(60'000'000.0 / bpm);
     if (midiTempoValue < 1) {
-        return TempoValue(1);
+        return Tempo(1);
     } else if (midiTempoValue > 0xFFFFFFu) {
-        return TempoValue(0xFFFFFFu);
+        return Tempo(0xFFFFFFu);
     }
 
-    return TempoValue(midiTempoValue);
+    return Tempo(midiTempoValue);
 }
 
-bw_music::TempoValue bw_music::TempoValue::assertFromBpm(double bpm) {
+bw_music::Tempo bw_music::Tempo::assertFromBpm(double bpm) {
     assert(std::isfinite(bpm));
     assert(bpm > 0.0);
 
     const std::uint32_t midiTempoValue = std::llround(60'000'000.0 / bpm);
     assert((1 <= midiTempoValue) && (midiTempoValue <= 0xFFFFFFu));
 
-    return TempoValue(midiTempoValue);
+    return Tempo(midiTempoValue);
 }
 
-babelwires::ResultT<bw_music::TempoValue> bw_music::TempoValue::fromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote) {
+babelwires::ResultT<bw_music::Tempo> bw_music::Tempo::fromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote) {
     if ((microsecondsPerQuaternote < 1) || (microsecondsPerQuaternote > 0xFFFFFFu)) {
-        return babelwires::ResultT<TempoValue>(babelwires::ErrorStorage("MIDI tempo storage value out of range"));
+        return babelwires::ResultT<Tempo>(babelwires::ErrorStorage("MIDI tempo storage value out of range"));
     }
-    return TempoValue(microsecondsPerQuaternote);
+    return Tempo(microsecondsPerQuaternote);
 }
 
-bw_music::TempoValue bw_music::TempoValue::tryFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote) {
+bw_music::Tempo bw_music::Tempo::tryFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote) {
     if (microsecondsPerQuaternote < 1) {
-        return TempoValue(1);
+        return Tempo(1);
     } else if (microsecondsPerQuaternote > 0xFFFFFFu) {
-        return TempoValue(0xFFFFFFu);
+        return Tempo(0xFFFFFFu);
     }
-    return TempoValue(microsecondsPerQuaternote);
+    return Tempo(microsecondsPerQuaternote);
 }
 
-bw_music::TempoValue bw_music::TempoValue::assertFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote) {
+bw_music::Tempo bw_music::Tempo::assertFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote) {
     assert((1 <= microsecondsPerQuaternote) && (microsecondsPerQuaternote <= 0xFFFFFFu));
-    return TempoValue(microsecondsPerQuaternote);
+    return Tempo(microsecondsPerQuaternote);
 }
 
-std::uint32_t bw_music::TempoValue::getMicrosecondsPerQuaternote() const { return m_microsecondsPerQuaternote; }
+std::uint32_t bw_music::Tempo::getMicrosecondsPerQuaternote() const { return m_microsecondsPerQuaternote; }
 
-double bw_music::TempoValue::getBpm() const {
+double bw_music::Tempo::getBpm() const {
     assert(m_microsecondsPerQuaternote > 0u);
     return 60'000'000.0 / static_cast<double>(m_microsecondsPerQuaternote);
 }
 
-babelwires::Range<bw_music::TempoValue> bw_music::TempoValue::getRange() {
-    return {TempoValue(0xFFFFFFu), TempoValue(1)};
+babelwires::Range<bw_music::Tempo> bw_music::Tempo::getRange() {
+    return {Tempo(0xFFFFFFu), Tempo(1)};
 }
 
-double bw_music::TempoValue::getBpmRounded(int decimalPlaces) const {
+double bw_music::Tempo::getBpmRounded(int decimalPlaces) const {
     assert(decimalPlaces >= 0);
     assert(decimalPlaces <= c_maxPrecisionDecimalPlaces);
     const double bpm = getBpm();
@@ -101,12 +101,12 @@ double bw_music::TempoValue::getBpmRounded(int decimalPlaces) const {
     return roundedBpm;
 }
 
-babelwires::Range<double> bw_music::TempoValue::getBpmRangeRounded(int decimalPlaces) {
+babelwires::Range<double> bw_music::Tempo::getBpmRangeRounded(int decimalPlaces) {
     const auto range = getRange();
     return {range.m_min.getBpmRounded(decimalPlaces), range.m_max.getBpmRounded(decimalPlaces)};
 }
 
-babelwires::Range<double> bw_music::TempoValue::getBpmStableRangeRounded(int lowDecimalPlaces) {
+babelwires::Range<double> bw_music::Tempo::getBpmStableRangeRounded(int lowDecimalPlaces) {
     assert(lowDecimalPlaces >= 0);
     assert(lowDecimalPlaces <= c_maxStableDecimalPlaces);
     // Verified by the TempoValueTest.ReasonableBpmValuesRoundTripUpToTwoDecimalPlaces test.
@@ -115,13 +115,13 @@ babelwires::Range<double> bw_music::TempoValue::getBpmStableRangeRounded(int low
     return {lowerRanges[lowDecimalPlaces], upperRanges[lowDecimalPlaces]};
 }
 
-std::string bw_music::TempoValue::serializeToString() const {
+std::string bw_music::Tempo::serializeToString() const {
     std::ostringstream oss;
     oss << "0x" << std::hex << std::uppercase << m_microsecondsPerQuaternote;
     return oss.str();
 }
 
-babelwires::ResultT<bw_music::TempoValue> bw_music::TempoValue::deserializeFromString(std::string_view str) {
+babelwires::ResultT<bw_music::Tempo> bw_music::Tempo::deserializeFromString(std::string_view str) {
     if (str.size() >= 3 && str.size() <= 8) {
         if ((str[0] == '0') && (str[1] == 'x')) {
             std::uint32_t value = 0;
@@ -131,5 +131,5 @@ babelwires::ResultT<bw_music::TempoValue> bw_music::TempoValue::deserializeFromS
         }
         // Don't allow decimal values, since they may be confused for BPM.
     }
-    return babelwires::ResultT<TempoValue>(babelwires::ErrorStorage("Invalid tempo value string"));
+    return babelwires::ResultT<Tempo>(babelwires::ErrorStorage("Invalid tempo value string"));
 }

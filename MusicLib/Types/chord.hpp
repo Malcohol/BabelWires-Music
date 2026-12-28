@@ -9,7 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/Types/pitch.hpp>
 
 #include <BabelWiresLib/Types/Enum/enumWithCppEnum.hpp>
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
@@ -63,17 +63,15 @@
     /* See Roland PMA-5 manual, page 108 */                                                                            \
     X(m6_9, "min6(9)", "1647d18d-db2a-4672-8e19-168ba1f53944")
 
-#define CHORD_TYPE_SELECT_FIRST_ARGUMENT(A, B, C) A,
-
 namespace bw_music {
 
     /// Carries the enum of chord types.
-    class MUSICLIB_API ChordType : public babelwires::EnumType {
+    class MUSICLIB_API ChordTypeEnum : public babelwires::EnumType {
       public:
-        DOWNCASTABLE(ChordType, babelwires::EnumType);
+        DOWNCASTABLE(ChordTypeEnum, babelwires::EnumType);
         REGISTERED_TYPE("ChordType", "Chord Type", "c63ea174-1562-4cb5-a456-d6c0bd89e335", 1);
 
-        ChordType();
+        ChordTypeEnum();
 
         ENUM_DEFINE_CPP_ENUM(CHORD_TYPE_VALUES);
     };
@@ -82,7 +80,7 @@ namespace bw_music {
     // Note: This does not currently include all the data in a XF chord event.
     struct MUSICLIB_API Chord {
         PitchClass::Value m_root = bw_music::PitchClass::Value::C;
-        ChordType::Value m_chordType = bw_music::ChordType::Value::NotAValue;
+        ChordTypeEnum::Value m_chordType = bw_music::ChordTypeEnum::Value::NotAValue;
 
         bool operator==(Chord other) const { return (m_root == other.m_root) && (m_chordType == other.m_chordType); }
 
@@ -90,12 +88,12 @@ namespace bw_music {
     };
 
     /// A type with a single value meaning "NoChord".
-    class MUSICLIB_API NoChord : public babelwires::EnumType {
+    class MUSICLIB_API NoChordEnum : public babelwires::EnumType {
       public:
-        DOWNCASTABLE(NoChord, babelwires::EnumType);
+        DOWNCASTABLE(NoChordEnum, babelwires::EnumType);
         REGISTERED_TYPE("NoChord", "No Chord", "5f51a358-0121-4d1d-a0ab-cce5bddf92f1", 1);
 
-        NoChord();
+        NoChordEnum();
 
         static babelwires::ShortId getNoChordValue();
     };

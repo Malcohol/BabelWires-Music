@@ -7,7 +7,6 @@
  **/
 #include <MusicLib/Processors/getChordTypesProcessor.hpp>
 
-#include <MusicLib/Types/duration.hpp>
 #include <MusicLib/Functions/getChordTypesFunction.hpp>
 
 #include <BaseLib/Context/context.hpp>

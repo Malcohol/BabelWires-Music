@@ -7,7 +7,10 @@
  *
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
+
 #include <MusicLib/Types/Track/track.hpp>
+
+#include <BabelWiresLib/TypeSystem/typeExp.hpp>
 
 #include <BaseLib/Result/result.hpp>
 

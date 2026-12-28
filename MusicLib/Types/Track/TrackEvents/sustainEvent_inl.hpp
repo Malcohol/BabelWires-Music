@@ -6,12 +6,12 @@
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
 
-inline bw_music::SustainEvent::SustainEvent(ModelDuration timeSinceLastEvent, bw_music::ControllerStorage value)
+inline bw_music::SustainEvent::SustainEvent(Duration timeSinceLastEvent, bw_music::ControllerStorage value)
     : InstrumentEvent(timeSinceLastEvent)
     , m_sustain(value) {
 }
 
-inline bw_music::SustainEvent::SustainEvent(ModelDuration timeSinceLastEvent, double normalizedLevel)
+inline bw_music::SustainEvent::SustainEvent(Duration timeSinceLastEvent, double normalizedLevel)
     : SustainEvent(timeSinceLastEvent, bw_music::ControllerStorage::assertFromNormalizedDouble(normalizedLevel)) {
 }
 

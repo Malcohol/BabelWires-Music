@@ -23,7 +23,7 @@ namespace smf {
         STREAM_EVENT(UnknownMidiInstrumentEvent);
 
         /// unknownInstrumentNumber is the zero-based index of an UnknownInstruments placeholder.
-        UnknownMidiInstrumentEvent(bw_music::ModelDuration timeSinceLastEvent, unsigned int unknownInstrumentNumber,
+        UnknownMidiInstrumentEvent(bw_music::Duration timeSinceLastEvent, unsigned int unknownInstrumentNumber,
                                    GMSpecType::Value spec, babelwires::Byte program,
                                    std::optional<babelwires::Byte> bankMSB,
                                    std::optional<babelwires::Byte> bankLSB);

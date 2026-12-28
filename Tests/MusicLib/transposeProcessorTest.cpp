@@ -106,20 +106,20 @@ TEST(TransposeProcessorTest, funcSimpleChordsZero) {
 
     // Some random chords.
     auto trackIn = testUtils::getTrackOfChords({
-        {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-        {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-        {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::dim},
-        {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::aug},
+        {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+        {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+        {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::dim},
+        {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::aug},
     });
 
     BW_ASSERT_RESULT_ASSIGN(auto trackOut, bw_music::transposeTrack(trackIn, 0));
 
     testUtils::testChords(
         {
-            {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-            {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-            {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::dim},
-            {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::aug},
+            {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+            {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+            {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::dim},
+            {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::aug},
         },
         trackOut);
 }
@@ -129,20 +129,20 @@ TEST(TransposeProcessorTest, funcSimpleChordsPositive) {
 
     // Some random chords.
     auto trackIn = testUtils::getTrackOfChords({
-        {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-        {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-        {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::dim},
-        {bw_music::PitchClass::PitchClass::Value::B, bw_music::ChordType::ChordType::Value::aug},
+        {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+        {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+        {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::dim},
+        {bw_music::PitchClass::PitchClass::Value::B, bw_music::ChordTypeEnum::ChordTypeEnum::Value::aug},
     });
 
     BW_ASSERT_RESULT_ASSIGN(auto trackOut, bw_music::transposeTrack(trackIn, 1));
 
     testUtils::testChords(
         {
-            {bw_music::PitchClass::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::M},
-            {bw_music::PitchClass::PitchClass::Value::F, bw_music::ChordType::ChordType::Value::m},
-            {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::dim},
-            {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::aug},
+            {bw_music::PitchClass::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+            {bw_music::PitchClass::PitchClass::Value::F, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+            {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::dim},
+            {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::aug},
         },
         trackOut);
 }
@@ -152,20 +152,20 @@ TEST(TransposeProcessorTest, funcSimpleChordsNegative) {
 
     // Some random chords.
     auto trackIn = testUtils::getTrackOfChords({
-        {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-        {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-        {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::dim},
-        {bw_music::PitchClass::PitchClass::Value::B, bw_music::ChordType::ChordType::Value::aug},
+        {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+        {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+        {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::dim},
+        {bw_music::PitchClass::PitchClass::Value::B, bw_music::ChordTypeEnum::ChordTypeEnum::Value::aug},
     });
 
     BW_ASSERT_RESULT_ASSIGN(auto trackOut, bw_music::transposeTrack(trackIn, -1));
 
     testUtils::testChords(
         {
-            {bw_music::PitchClass::PitchClass::Value::B, bw_music::ChordType::ChordType::Value::M},
-            {bw_music::PitchClass::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::m},
-            {bw_music::PitchClass::PitchClass::Value::G, bw_music::ChordType::ChordType::Value::dim},
-            {bw_music::PitchClass::PitchClass::Value::Ash, bw_music::ChordType::ChordType::Value::aug},
+            {bw_music::PitchClass::PitchClass::Value::B, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+            {bw_music::PitchClass::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+            {bw_music::PitchClass::PitchClass::Value::G, bw_music::ChordTypeEnum::ChordTypeEnum::Value::dim},
+            {bw_music::PitchClass::PitchClass::Value::Ash, bw_music::ChordTypeEnum::ChordTypeEnum::Value::aug},
         },
         trackOut);
 }

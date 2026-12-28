@@ -17,7 +17,7 @@ namespace {
         DOWNCASTABLE(TestEnclosedEvent, bw_music::TrackEvent);
         STREAM_EVENT(TestEnclosedEvent);
 
-        TestEnclosedEvent(bw_music::ModelDuration timeSinceLastEvent, bw_music::Pitch pitch)
+        TestEnclosedEvent(bw_music::Duration timeSinceLastEvent, bw_music::Pitch pitch)
             : TrackEvent(timeSinceLastEvent)
             , m_pitch(pitch) {}
 
@@ -43,7 +43,7 @@ namespace {
         STREAM_EVENT(TestSubsumingEvent);
         QUERYABLE_INTERFACE_PROVIDER(TrackEvent, SimultaneousEventSubsumptionInterface);
 
-        TestSubsumingEvent(bw_music::ModelDuration timeSinceLastEvent, int valueToAccumulate)
+        TestSubsumingEvent(bw_music::Duration timeSinceLastEvent, int valueToAccumulate)
             : TrackEvent(timeSinceLastEvent)
             , m_valueToAccumulate(valueToAccumulate) {}
 
@@ -484,16 +484,16 @@ TEST(TrackBuilderTest, builder_InvalidMixture) {
 
     bw_music::UnsafeTrack goodEvents;
     goodEvents.addEvent(bw_music::NoteOnEvent(0, 60));
-    goodEvents.addEvent(TestEnclosedEvent(bw_music::ModelDuration(1, 8), 60));
+    goodEvents.addEvent(TestEnclosedEvent(bw_music::Duration(1, 8), 60));
     goodEvents.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 60));
     goodEvents.addEvent(bw_music::NoteOnEvent(0, 62));
-    goodEvents.addEvent(TestEnclosedEvent(bw_music::ModelDuration(1, 8), 62));
+    goodEvents.addEvent(TestEnclosedEvent(bw_music::Duration(1, 8), 62));
     goodEvents.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 62));
     goodEvents.addEvent(bw_music::NoteOnEvent(0, 64));
-    goodEvents.addEvent(TestEnclosedEvent(bw_music::ModelDuration(1, 8), 64));
+    goodEvents.addEvent(TestEnclosedEvent(bw_music::Duration(1, 8), 64));
     goodEvents.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 64));
     goodEvents.addEvent(bw_music::NoteOnEvent(0, 67));
-    goodEvents.addEvent(TestEnclosedEvent(bw_music::ModelDuration(1, 8), 67));
+    goodEvents.addEvent(TestEnclosedEvent(bw_music::Duration(1, 8), 67));
     goodEvents.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 67));
 
     bw_music::UnsafeTrack badEvents;

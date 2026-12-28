@@ -11,7 +11,7 @@
 
 #include <MusicLib/Types/Track/trackInstance.hpp>
 #include <MusicLib/Types/Track/trackType.hpp>
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/pitch.hpp>
 
 #include <BabelWiresLib/Instance/instance.hpp>
 #include <BabelWiresLib/Processors/processorFactory.hpp>

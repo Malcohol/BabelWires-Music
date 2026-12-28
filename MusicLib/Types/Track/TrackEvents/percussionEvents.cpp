@@ -18,7 +18,7 @@ bw_music::TrackEvent::GroupKey::Category bw_music::PercussionEvent::getPercussio
     return BW_MEDIUM_ID("Percussion", "Percussion", "ec551665-cb7f-404a-9219-401a7624a1f6");
 }
 
-void bw_music::PercussionOnEvent::createEndEvent(TrackEventHolder& dest, ModelDuration timeSinceLastEvent) const {
+void bw_music::PercussionOnEvent::createEndEvent(TrackEventHolder& dest, Duration timeSinceLastEvent) const {
     dest = PercussionOffEvent(timeSinceLastEvent, m_instrument, m_velocity);
 }
 

@@ -51,7 +51,7 @@ TEST(SplitAtPitchProcessorTest, aboveAndBelowSplit) {
     trackBuilder.addEvent(bw_music::NoteOnEvent{0, 72});
     trackBuilder.addEvent(bw_music::NoteOnEvent{0, 48});
     trackBuilder.addEvent(bw_music::ChordOnEvent{
-        0, {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}});
+        0, {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}});
     trackBuilder.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 72});
     trackBuilder.addEvent(bw_music::NoteOffEvent{0, 48});
     trackBuilder.addEvent(bw_music::NoteOnEvent{0, 74});
@@ -62,7 +62,7 @@ TEST(SplitAtPitchProcessorTest, aboveAndBelowSplit) {
     trackBuilder.addEvent(bw_music::NoteOnEvent{0, 76});
     trackBuilder.addEvent(bw_music::NoteOnEvent{0, 52});
     trackBuilder.addEvent(bw_music::ChordOnEvent{
-        0, {bw_music::PitchClass::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}});
+        0, {bw_music::PitchClass::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}});
     trackBuilder.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 76});
     trackBuilder.addEvent(bw_music::NoteOffEvent{0, 52});
     trackBuilder.addEvent(bw_music::NoteOnEvent{0, 77});
@@ -80,8 +80,8 @@ TEST(SplitAtPitchProcessorTest, aboveAndBelowSplit) {
     EXPECT_EQ(result.m_equalOrAbove.getDuration(), 1);
     testUtils::testSimpleNotes({48, 50, 52, 53}, result.m_below);
     EXPECT_EQ(result.m_below.getDuration(), 1);
-    testUtils::testChords({{bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                           {bw_music::PitchClass::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+    testUtils::testChords({{bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                           {bw_music::PitchClass::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
                           result.m_other);
     EXPECT_EQ(result.m_other.getDuration(), 1);
 }

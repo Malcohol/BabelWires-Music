@@ -9,8 +9,8 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/Utilities/minMaxValue.hpp>
-#include <MusicLib/Utilities/minCentreMaxValue.hpp>
+#include <MusicLib/DataTypes/minMaxValue.hpp>
+#include <MusicLib/DataTypes/minCentreMaxValue.hpp>
 
 namespace bw_music {
     /// The recommended storage and serialization type for musical velocities.

@@ -9,6 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
+#include <MusicLib/Types/pitch.hpp>
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/startEventInterface.hpp>
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/transposable.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
@@ -31,7 +32,7 @@ namespace bw_music {
         void setPitch(Pitch pitch);
 
       protected:
-        NoteEvent(ModelDuration timeSinceLastEvent, Pitch pitch);
+        NoteEvent(Duration timeSinceLastEvent, Pitch pitch);
 
         bool doIsPayloadEqual(const TrackEvent& other) const override;
 
@@ -62,9 +63,9 @@ namespace bw_music {
         void setVelocityStorage(VelocityStorage velocity);
 
       protected:
-        NoteEventWithVelocity(ModelDuration timeSinceLastEvent, Pitch pitch, double velocity);
+        NoteEventWithVelocity(Duration timeSinceLastEvent, Pitch pitch, double velocity);
 
-        NoteEventWithVelocity(ModelDuration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity);
+        NoteEventWithVelocity(Duration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity);
 
         bool doIsPayloadEqual(const TrackEvent& other) const override;
 
@@ -82,16 +83,16 @@ namespace bw_music {
         static constexpr VelocityStorage c_defaultVelocity = 0xffff_mmv16;
 
         /// Construct a note event with the given pitch and velocity (in range [0, 1.0]).
-        NoteOnEvent(ModelDuration timeSinceLastEvent, Pitch pitch, double velocity);
+        NoteOnEvent(Duration timeSinceLastEvent, Pitch pitch, double velocity);
 
-        NoteOnEvent(ModelDuration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity = c_defaultVelocity);
+        NoteOnEvent(Duration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity = c_defaultVelocity);
 
-        void createEndEvent(TrackEventHolder& dest, ModelDuration timeSinceLastEvent) const override;
+        void createEndEvent(TrackEventHolder& dest, Duration timeSinceLastEvent) const override;
         virtual std::size_t getHash() const override;
         virtual GroupingInfo getGroupingInfo() const override;
 
       public:
-        template <std::integral Integral> NoteOnEvent(ModelDuration, Pitch, Integral) = delete;
+        template <std::integral Integral> NoteOnEvent(Duration, Pitch, Integral) = delete;
     };
 
     /// The end of a musical note.
@@ -103,15 +104,15 @@ namespace bw_music {
         static constexpr VelocityStorage c_defaultVelocity = MinMaxValue16::assertFromUnsigned<7>(64u);
 
         /// Construct a note event with the given pitch and velocity (in range [0, 1.0]).
-        NoteOffEvent(ModelDuration timeSinceLastEvent, Pitch pitch, double velocity);
+        NoteOffEvent(Duration timeSinceLastEvent, Pitch pitch, double velocity);
 
-        NoteOffEvent(ModelDuration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity = c_defaultVelocity);
+        NoteOffEvent(Duration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity = c_defaultVelocity);
 
         virtual std::size_t getHash() const override;
         virtual GroupingInfo getGroupingInfo() const override;
 
       public:
-        template <std::integral Integral> NoteOffEvent(ModelDuration, Pitch, Integral) = delete;
+        template <std::integral Integral> NoteOffEvent(Duration, Pitch, Integral) = delete;
     };
 
 } // namespace bw_music

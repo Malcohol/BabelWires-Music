@@ -11,7 +11,7 @@
 
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/sameTypeSubsumingEventMixin.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
-#include <MusicLib/Utilities/tempoValue.hpp>
+#include <MusicLib/DataTypes/tempo.hpp>
 
 namespace bw_music {
     /// A timed track event for sequence-wide tempo changes.
@@ -22,30 +22,30 @@ namespace bw_music {
 
         /// Construct from a tempo value in beats per minute.
         /// Asserts that the value is positive and representable in MIDI tempo storage.
-        TempoEvent(ModelDuration timeSinceLastEvent, double bpm);
+        TempoEvent(Duration timeSinceLastEvent, double bpm);
 
         /// Construct from a TempoStorage value.
-        TempoEvent(ModelDuration timeSinceLastEvent, TempoValue value);
+        TempoEvent(Duration timeSinceLastEvent, Tempo value);
 
         /// Get the tempo in beats per minute.
         double getBpm() const;
 
-        /// Get the contents as a TempoValue.
+        /// Get the contents as a Tempo.
         /// This is the preferred way to obtain the value during serialization.
-        TempoValue getTempoValue() const;
+        Tempo getTempoValue() const;
 
         std::size_t getHash() const override;
 
       public:
-        template <std::integral Integral> TempoEvent(ModelDuration, Integral) = delete;
+        template <std::integral Integral> TempoEvent(Duration, Integral) = delete;
 
       protected:
         bool doIsPayloadEqual(const TrackEvent& other) const override;
 
       private:
-        static TempoValue assertTempoStorageFromBpm(double bpm);
+        static Tempo assertTempoStorageFromBpm(double bpm);
 
-        TempoValue m_tempo;
+        Tempo m_tempo;
     };
 } // namespace bw_music
 

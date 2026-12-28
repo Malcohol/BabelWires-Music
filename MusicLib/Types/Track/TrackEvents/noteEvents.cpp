@@ -37,7 +37,7 @@ bool bw_music::NoteEventWithVelocity::doIsPayloadEqual(const TrackEvent& other) 
     return NoteEvent::doIsPayloadEqual(other) && (m_velocity == otherNote.m_velocity);
 }
 
-void bw_music::NoteOnEvent::createEndEvent(TrackEventHolder& dest, ModelDuration timeSinceLastEvent) const {
+void bw_music::NoteOnEvent::createEndEvent(TrackEventHolder& dest, Duration timeSinceLastEvent) const {
     // Create a NoteOffEvent with the same pitch.
     // Use the default NoteOffEvent velocity unless the NoteOnEvent's velocity is lower.
     dest = NoteOffEvent(timeSinceLastEvent, m_pitch,

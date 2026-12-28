@@ -10,55 +10,55 @@
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 #include <MusicLib/Types/Track/trackType.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <map>
 
 namespace {
     using DegreeAdjustment = std::map<unsigned int, int>;
-    using ChordDegreeAdjustments = std::map<bw_music::ChordType::Value, DegreeAdjustment>;
+    using ChordDegreeAdjustments = std::map<bw_music::ChordTypeEnum::Value, DegreeAdjustment>;
 
     const ChordDegreeAdjustments chordDegreeAdjustments = {
         // How each chord requires and/or modifies certain degrees of the scale.
         // Degree 1 is assumed and degree 5 doesn't need to be specified if default.
         // The adjustments are in semitones.
-        {bw_music::ChordType::Value::M, {{3, 0}}},
-        {bw_music::ChordType::Value::M6, {{3, 0}, {6, 0}}},
-        {bw_music::ChordType::Value::M7, {{3, 0}, {7, 0}}},
-        {bw_music::ChordType::Value::M7s11, {{3, 0}, {7, 0}, {11, 1}}},
-        {bw_music::ChordType::Value::M9, {{3, 0}, {9, 0}}},
-        {bw_music::ChordType::Value::M7_9, {{3, 0}, {7, 0}, {9, 0}}},
-        {bw_music::ChordType::Value::M6_9, {{3, 0}, {6, 0}, {9, 0}}},
-        {bw_music::ChordType::Value::aug, {{3, 0}, {5, 1}}},
-        {bw_music::ChordType::Value::m, {{3, -1}}},
-        {bw_music::ChordType::Value::m6, {{3, -1}, {6, 0}}},
-        {bw_music::ChordType::Value::m7, {{3, -1}, {7, -1}}},
-        {bw_music::ChordType::Value::m7b5, {{3, -1}, {5, -1}, {7, -1}}},
-        {bw_music::ChordType::Value::m9, {{3, -1}, {9, 0}}},
-        {bw_music::ChordType::Value::m7_9, {{3, -1}, {7, -1}, {9, 0}}},
-        {bw_music::ChordType::Value::m7_11, {{3, -1}, {7, -1}, {11, 0}}},
-        {bw_music::ChordType::Value::mM7, {{3, -1}, {7, 0}}},
-        {bw_music::ChordType::Value::mM7_9, {{3, -1}, {7, 0}, {9, 0}}},
-        {bw_music::ChordType::Value::dim, {{3, -1}, {5, -1}}},
-        {bw_music::ChordType::Value::dim7, {{3, -1}, {7, -2}}},
-        {bw_music::ChordType::Value::_7, {{3, 0}, {7, -1}}},
-        {bw_music::ChordType::Value::_7sus4, {{3, 1}, {7, -1}}},
-        {bw_music::ChordType::Value::_7b5, {{3, 0}, {5, -1}, {7, -1}}},
-        {bw_music::ChordType::Value::_79, {{3, 0}, {7, -1}, {9, 0}}},
-        {bw_music::ChordType::Value::_7s11, {{3, 0}, {7, -1}, {11, 1}}},
-        {bw_music::ChordType::Value::_7_13, {{3, 0}, {7, -1}, {13, 0}}},
-        {bw_music::ChordType::Value::_7b9, {{3, 0}, {7, -1}, {9, -1}}},
-        {bw_music::ChordType::Value::_7b13, {{3, 0}, {7, -1}, {13, -1}}},
-        {bw_music::ChordType::Value::_7s9, {{3, 0}, {7, -1}, {9, 1}}},
-        {bw_music::ChordType::Value::Mj7aug, {}},
-        {bw_music::ChordType::Value::_7aug, {{3, 0}, {5, 1}, {7, -1}}},
-        {bw_music::ChordType::Value::_1p8, {}}, // TODO Unsure how to handle this. For now, it is a no-op.
-        {bw_music::ChordType::Value::_1p5, {}}, // TODO Unsure how to handle this. For now, it is a no-op.
-        {bw_music::ChordType::Value::sus4, {{3, 1}}},
-        {bw_music::ChordType::Value::_1p2p5, {{3, -2}}}, // Assuming this should be interpreted as a sus2 chord.
-        {bw_music::ChordType::Value::b5, {{5, -1}}},
-        {bw_music::ChordType::Value::mM7b5, {{3, -1}, {5, -1}, {7, 0}}},
-        {bw_music::ChordType::Value::m6_9, {{3, -1}, {6, 0}, {9, 0}}}};
+        {bw_music::ChordTypeEnum::Value::M, {{3, 0}}},
+        {bw_music::ChordTypeEnum::Value::M6, {{3, 0}, {6, 0}}},
+        {bw_music::ChordTypeEnum::Value::M7, {{3, 0}, {7, 0}}},
+        {bw_music::ChordTypeEnum::Value::M7s11, {{3, 0}, {7, 0}, {11, 1}}},
+        {bw_music::ChordTypeEnum::Value::M9, {{3, 0}, {9, 0}}},
+        {bw_music::ChordTypeEnum::Value::M7_9, {{3, 0}, {7, 0}, {9, 0}}},
+        {bw_music::ChordTypeEnum::Value::M6_9, {{3, 0}, {6, 0}, {9, 0}}},
+        {bw_music::ChordTypeEnum::Value::aug, {{3, 0}, {5, 1}}},
+        {bw_music::ChordTypeEnum::Value::m, {{3, -1}}},
+        {bw_music::ChordTypeEnum::Value::m6, {{3, -1}, {6, 0}}},
+        {bw_music::ChordTypeEnum::Value::m7, {{3, -1}, {7, -1}}},
+        {bw_music::ChordTypeEnum::Value::m7b5, {{3, -1}, {5, -1}, {7, -1}}},
+        {bw_music::ChordTypeEnum::Value::m9, {{3, -1}, {9, 0}}},
+        {bw_music::ChordTypeEnum::Value::m7_9, {{3, -1}, {7, -1}, {9, 0}}},
+        {bw_music::ChordTypeEnum::Value::m7_11, {{3, -1}, {7, -1}, {11, 0}}},
+        {bw_music::ChordTypeEnum::Value::mM7, {{3, -1}, {7, 0}}},
+        {bw_music::ChordTypeEnum::Value::mM7_9, {{3, -1}, {7, 0}, {9, 0}}},
+        {bw_music::ChordTypeEnum::Value::dim, {{3, -1}, {5, -1}}},
+        {bw_music::ChordTypeEnum::Value::dim7, {{3, -1}, {7, -2}}},
+        {bw_music::ChordTypeEnum::Value::_7, {{3, 0}, {7, -1}}},
+        {bw_music::ChordTypeEnum::Value::_7sus4, {{3, 1}, {7, -1}}},
+        {bw_music::ChordTypeEnum::Value::_7b5, {{3, 0}, {5, -1}, {7, -1}}},
+        {bw_music::ChordTypeEnum::Value::_79, {{3, 0}, {7, -1}, {9, 0}}},
+        {bw_music::ChordTypeEnum::Value::_7s11, {{3, 0}, {7, -1}, {11, 1}}},
+        {bw_music::ChordTypeEnum::Value::_7_13, {{3, 0}, {7, -1}, {13, 0}}},
+        {bw_music::ChordTypeEnum::Value::_7b9, {{3, 0}, {7, -1}, {9, -1}}},
+        {bw_music::ChordTypeEnum::Value::_7b13, {{3, 0}, {7, -1}, {13, -1}}},
+        {bw_music::ChordTypeEnum::Value::_7s9, {{3, 0}, {7, -1}, {9, 1}}},
+        {bw_music::ChordTypeEnum::Value::Mj7aug, {}},
+        {bw_music::ChordTypeEnum::Value::_7aug, {{3, 0}, {5, 1}, {7, -1}}},
+        {bw_music::ChordTypeEnum::Value::_1p8, {}}, // TODO Unsure how to handle this. For now, it is a no-op.
+        {bw_music::ChordTypeEnum::Value::_1p5, {}}, // TODO Unsure how to handle this. For now, it is a no-op.
+        {bw_music::ChordTypeEnum::Value::sus4, {{3, 1}}},
+        {bw_music::ChordTypeEnum::Value::_1p2p5, {{3, -2}}}, // Assuming this should be interpreted as a sus2 chord.
+        {bw_music::ChordTypeEnum::Value::b5, {{5, -1}}},
+        {bw_music::ChordTypeEnum::Value::mM7b5, {{3, -1}, {5, -1}, {7, 0}}},
+        {bw_music::ChordTypeEnum::Value::m6_9, {{3, -1}, {6, 0}, {9, 0}}}};
 
     // We don't make any assumption about what pitch range the input is in,
     // so we don't know how to distinguish, e.g. degree 2 from degree 9.
@@ -73,7 +73,7 @@ namespace {
 
     using PitchIndexMap = std::array<unsigned int, 12>;
 
-    PitchIndexMap getPitchIndexMap(bw_music::ChordType::Value chordType) {
+    PitchIndexMap getPitchIndexMap(bw_music::ChordTypeEnum::Value chordType) {
         using GravityMap = std::array<int, 12>;
         GravityMap gravityMap{};
 

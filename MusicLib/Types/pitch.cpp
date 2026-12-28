@@ -5,7 +5,7 @@
  *
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/pitch.hpp>
 
 #include <BaseLib/Identifiers/identifierRegistry.hpp>
 

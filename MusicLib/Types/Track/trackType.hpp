@@ -10,8 +10,9 @@
 #include <MusicLib/musicLibExport.hpp>
 
 #include <BabelWiresLib/TypeSystem/type.hpp>
+#include <BabelWiresLib/TypeSystem/registeredType.hpp>
 
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/duration.hpp>
 
 namespace bw_music {
     /// TrackType is the type of Tracks.
@@ -19,7 +20,7 @@ namespace bw_music {
       public:
         DOWNCASTABLE(TrackType, babelwires::Type);
 
-        TrackType(babelwires::TypeExp&& typeExpOfThis, ModelDuration defaultDuration = 0);
+        TrackType(babelwires::TypeExp&& typeExpOfThis, Duration defaultDuration = 0);
 
         babelwires::NewValueHolder createValue(const babelwires::TypeSystem& typeSystem) const override;
 
@@ -32,7 +33,7 @@ namespace bw_music {
         std::string valueToString(const babelwires::TypeSystem& typeSystem, const babelwires::ValueHolder& v) const override;
 
       private:
-        ModelDuration m_defaultDuration;
+        Duration m_defaultDuration;
     };
 
     /// The standard TrackType which creates empty Tracks with 0 duration.

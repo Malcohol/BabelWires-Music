@@ -10,6 +10,7 @@
 #include <MusicLib/musicLibExport.hpp>
 
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
+#include <BabelWiresLib/Types/Enum/enumWithCppEnum.hpp>
 
 #include <MusicLib/Types/Track/track.hpp>
 

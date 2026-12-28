@@ -29,10 +29,10 @@
 #include <MusicLib/Processors/transposeProcessor.hpp>
 #include <MusicLib/Types/chordTypeSet.hpp>
 #include <MusicLib/Types/Track/trackTypeConstructor.hpp>
-#include <MusicLib/Types/Tempo/tempo.hpp>
-#include <MusicLib/Types/duration.hpp>
-#include <MusicLib/chord.hpp>
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/Tempo/tempoType.hpp>
+#include <MusicLib/Types/durationType.hpp>
+#include <MusicLib/Types/chord.hpp>
+#include <MusicLib/Types/pitch.hpp>
 
 #include <BabelWiresLib/Processors/processorFactory.hpp>
 #include <BabelWiresLib/Processors/processorFactoryRegistry.hpp>
@@ -44,8 +44,8 @@ void bw_music::registerLib(babelwires::Context& context) {
     babelwires::ProcessorFactoryRegistry& processorFactoryRegistry = context.get<babelwires::ProcessorFactoryRegistry>();
 
     typeSystem.addType<DefaultTrackType>();
-    typeSystem.addType<ChordType>();
-    typeSystem.addType<NoChord>();
+    typeSystem.addType<ChordTypeEnum>();
+    typeSystem.addType<NoChordEnum>();
     typeSystem.addType<PitchClass>();
     typeSystem.addType<PitchEnum>();
     typeSystem.addType<BuiltInPercussionInstruments>();
@@ -56,8 +56,8 @@ void bw_music::registerLib(babelwires::Context& context) {
     typeSystem.addType<GsInstruments>(*builtInInstruments);
     typeSystem.addType<XgInstruments>(*builtInInstruments);
     typeSystem.addType<UnknownInstruments>(*builtInInstruments);
-    typeSystem.addType<Duration>();
-    typeSystem.addType<Tempo>();
+    typeSystem.addType<DurationType>();
+    typeSystem.addType<TempoType>();
     typeSystem.addType<ChordTypeSet>(typeSystem);
 
     typeSystem.addTypeConstructor<TrackTypeConstructor>();

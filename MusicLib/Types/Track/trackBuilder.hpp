@@ -30,7 +30,7 @@ namespace bw_music {
         void addEvent(TrackEvent&& event);
 
         /// Set the full duration of the track to d and obtain the track built by this builder.
-        Track finishAndGetTrack(ModelDuration d);
+        Track finishAndGetTrack(Duration d);
 
         /// Set the duration of the track to be the duration of its events and obtain the track built by this builder.
         Track finishAndGetTrack();
@@ -47,7 +47,7 @@ namespace bw_music {
         void issueEvent(const TrackEvent& event);
 
         bool atEndOfTrack() const;
-        ModelDuration getTimeToEndOfTrack() const;
+        Duration getTimeToEndOfTrack() const;
         void endActiveGroups();
 
       private:
@@ -56,7 +56,7 @@ namespace bw_music {
         std::set<TrackEvent::GroupKey> m_activeGroups;
 
         /// When events are dropped, their time gets added to the next actual event.
-        ModelDuration m_timeSinceLastEvent;
+        Duration m_timeSinceLastEvent;
 
         /// Batch up events at the current time
         std::vector<TrackEventHolder> m_eventsAtCurrentTime;

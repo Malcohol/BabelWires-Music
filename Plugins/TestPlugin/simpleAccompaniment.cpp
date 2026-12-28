@@ -11,23 +11,23 @@
 #include <MusicLib/Functions/transposeFunction.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <BabelWiresLib/Types/Record/recordValue.hpp>
 
 #include <BaseLib/Result/resultDSL.hpp>
 
 bw_music_testplugin::SimpleAccompaniment::SimpleAccompaniment(const babelwires::TypeSystem& typeSystem)
-    : babelwires::RecordType(getThisIdentifier(), typeSystem, {{bw_music::ChordType::getIdentifierFromValue(bw_music::ChordType::Value::M),
+    : babelwires::RecordType(getThisIdentifier(), typeSystem, {{bw_music::ChordTypeEnum::getIdentifierFromValue(bw_music::ChordTypeEnum::Value::M),
                                TestTrackContainer::getThisIdentifier()},
-                              {bw_music::ChordType::getIdentifierFromValue(bw_music::ChordType::Value::m),
+                              {bw_music::ChordTypeEnum::getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m),
                                TestTrackContainer::getThisIdentifier()},
-                              {bw_music::ChordType::getIdentifierFromValue(bw_music::ChordType::Value::dim),
+                              {bw_music::ChordTypeEnum::getIdentifierFromValue(bw_music::ChordTypeEnum::Value::dim),
                                TestTrackContainer::getThisIdentifier()}}) {}
 
 bw_music::Track bw_music_testplugin::SimpleAccompaniment::getCMajorArpeggioTrack() {
     bw_music::TrackBuilder trackBuilder;
-    const bw_music::ModelDuration duration(1, 4);
+    const bw_music::Duration duration(1, 4);
     trackBuilder.addEvent(bw_music::NoteOnEvent(0, 60)); // C4
     trackBuilder.addEvent(bw_music::NoteOffEvent(duration, 60));
     trackBuilder.addEvent(bw_music::NoteOnEvent(0, 64)); // E4
@@ -46,7 +46,7 @@ unsigned int bw_music_testplugin::SimpleAccompaniment::getNumEventsInTrack() {
     return 8;
 }
 
-bw_music::ModelDuration bw_music_testplugin::SimpleAccompaniment::getTrackDuration() {
+bw_music::Duration bw_music_testplugin::SimpleAccompaniment::getTrackDuration() {
     return 1;
 }
 
@@ -57,7 +57,7 @@ bw_music_testplugin::SimpleAccompaniment::createValue(const babelwires::TypeSyst
 
     auto& recordValue = newValue.m_nonConstReference.as<babelwires::RecordValue>();
     {
-        auto& cmajor = recordValue.getValue(bw_music::ChordType::getIdentifierFromValue(bw_music::ChordType::Value::M));
+        auto& cmajor = recordValue.getValue(bw_music::ChordTypeEnum::getIdentifierFromValue(bw_music::ChordTypeEnum::Value::M));
         bw_music::Track notes = getCMajorArpeggioTrack();
         {
             auto [track1, _] = testTrackContainer->getChildByIdNonConst(cmajor, TestTrackContainer::getTrack1Id());
@@ -73,10 +73,10 @@ bw_music_testplugin::SimpleAccompaniment::createValue(const babelwires::TypeSyst
         }
     }
     {
-        auto& cminor = recordValue.getValue(bw_music::ChordType::getIdentifierFromValue(bw_music::ChordType::Value::m));
+        auto& cminor = recordValue.getValue(bw_music::ChordTypeEnum::getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m));
         bw_music::Track notes = getCMajorArpeggioTrack();
         notes =
-            ASSERT_NO_ERROR(fitToChordFunction(notes, bw_music::Chord(bw_music::PitchClass::Value::C, bw_music::ChordType::Value::m)));
+            ASSERT_NO_ERROR(fitToChordFunction(notes, bw_music::Chord(bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::m)));
         {
             auto [track1, _] = testTrackContainer->getChildByIdNonConst(cminor, TestTrackContainer::getTrack1Id());
             track1.copyContentsAndGetNonConst().as<bw_music::Track>() = notes;
@@ -93,10 +93,10 @@ bw_music_testplugin::SimpleAccompaniment::createValue(const babelwires::TypeSyst
     }
     {
         auto& diminished =
-            recordValue.getValue(bw_music::ChordType::getIdentifierFromValue(bw_music::ChordType::Value::dim));
+            recordValue.getValue(bw_music::ChordTypeEnum::getIdentifierFromValue(bw_music::ChordTypeEnum::Value::dim));
         bw_music::Track notes = getCMajorArpeggioTrack();
         notes =
-            ASSERT_NO_ERROR(fitToChordFunction(notes, bw_music::Chord(bw_music::PitchClass::Value::C, bw_music::ChordType::Value::dim)));
+            ASSERT_NO_ERROR(fitToChordFunction(notes, bw_music::Chord(bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::dim)));
         {
             auto [track1, _] = testTrackContainer->getChildByIdNonConst(diminished, TestTrackContainer::getTrack1Id());
             track1.copyContentsAndGetNonConst().as<bw_music::Track>() = notes;

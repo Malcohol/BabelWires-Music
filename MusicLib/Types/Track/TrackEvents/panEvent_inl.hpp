@@ -7,12 +7,12 @@
  **/
 
 
-inline bw_music::PanEvent::PanEvent(ModelDuration timeSinceLastEvent, bw_music::CentredControllerStorage value)
+inline bw_music::PanEvent::PanEvent(Duration timeSinceLastEvent, bw_music::CentredControllerStorage value)
     : InstrumentEvent(timeSinceLastEvent)
     , m_pan(value) {
 }
 
-inline bw_music::PanEvent::PanEvent(ModelDuration timeSinceLastEvent, double signedNormalizedValue)
+inline bw_music::PanEvent::PanEvent(Duration timeSinceLastEvent, double signedNormalizedValue)
     : PanEvent(timeSinceLastEvent, bw_music::CentredControllerStorage::assertFromSignedNormalizedDouble(signedNormalizedValue)) {
 }
 

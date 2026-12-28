@@ -9,8 +9,8 @@
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 
 babelwires::Result bw_music::appendTrack(Track& targetTrack, const Track& sourceTrack) {
-    const ModelDuration initialDuration = targetTrack.getDuration();
-    const ModelDuration gapAtEnd = targetTrack.getDuration() - targetTrack.getTotalEventDuration();
+    const Duration initialDuration = targetTrack.getDuration();
+    const Duration gapAtEnd = targetTrack.getDuration() - targetTrack.getTotalEventDuration();
 
     TrackBuilder resultTrack(std::move(targetTrack));
 

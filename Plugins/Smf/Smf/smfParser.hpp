@@ -15,8 +15,8 @@
 
 #include <MusicLib/Types/Track/TrackEvents/trackEventCommon.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
-#include <MusicLib/Utilities/tempoValue.hpp>
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/DataTypes/tempo.hpp>
+#include <MusicLib/duration.hpp>
 
 #include <BaseLib/IO/dataSource.hpp>
 #include <BaseLib/Log/userLogger.hpp>
@@ -66,25 +66,25 @@ namespace smf {
         SmfSequence::Instance getSmfSequence();
         MidiMetadata::Instance getMidiMetadata();
 
-        void setGMSpec(GMSpecType::Value spec, bw_music::ModelDuration absoluteTime);
+        void setGMSpec(GMSpecType::Value spec, bw_music::Duration absoluteTime);
         void setBankMSB(unsigned int channelNumber, babelwires::Byte msbValue);
         void setBankLSB(unsigned int channelNumber, babelwires::Byte lsbValue);
         void setProgram(unsigned int channelNumber, babelwires::Byte value);
         // Note: blockNumber is not the same as channel number.
         void setGsPartMode(unsigned int blockNumber, babelwires::Byte value);
         void onChangeProgram(unsigned int channelNumber);
-        void addInstrumentEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+        void addInstrumentEvent(unsigned int channelNumber, bw_music::Duration absoluteTime,
                                 bw_music::TrackEvent&& event);
 
         /// This can fail if the tempo is 0.
-        babelwires::Result readTempoEvent(int trackIndex, bw_music::ModelDuration absoluteTime,
+        babelwires::Result readTempoEvent(int trackIndex, bw_music::Duration absoluteTime,
                                           std::uint32_t tempoValue);
 
         /// Interpret a SysEx message for GM/GS/XG detection.
-        void interpretSysExForGMSpec(std::span<const std::uint8_t> data, bw_music::ModelDuration absoluteTime);
+        void interpretSysExForGMSpec(std::span<const std::uint8_t> data, bw_music::Duration absoluteTime);
 
-        /// Convert raw MIDI ticks to a ModelDuration using this file's division.
-        bw_music::ModelDuration ticksToDuration(std::uint64_t ticks) const;
+        /// Convert raw MIDI ticks to a Duration using this file's division.
+        bw_music::Duration ticksToDuration(std::uint64_t ticks) const;
 
         /// Assemble the output tracks from the per-track normalized data, according to format.
         babelwires::Result buildOutputTracks();
@@ -132,35 +132,35 @@ namespace smf {
             /// InstrumentEvents are handled separately and not stored in this structure.
             struct ChannelContentsState {
                 bw_music::TrackBuilder m_track;
-                bw_music::ModelDuration m_timeOfLastEvent = 0;
-                bw_music::ModelDuration m_trackDuration = 0;
+                bw_music::Duration m_timeOfLastEvent = 0;
+                bw_music::Duration m_trackDuration = 0;
             };
 
             ChannelContentsState* getChannelContentsState(unsigned int channelNumber);
 
-            bool addNoteOn(unsigned int channelNumber, bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
+            bool addNoteOn(unsigned int channelNumber, bw_music::Duration absoluteTime, bw_music::Pitch pitch,
                            bw_music::VelocityStorage velocity);
-            bool addNoteOff(unsigned int channelNumber, bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
+            bool addNoteOff(unsigned int channelNumber, bw_music::Duration absoluteTime, bw_music::Pitch pitch,
                             bw_music::VelocityStorage velocity);
 
             template <typename EVENT_TYPE, typename... ARGS>
-            bool addEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime, ARGS&&... args) {
+            bool addEvent(unsigned int channelNumber, bw_music::Duration absoluteTime, ARGS&&... args) {
                 return addEvent(channelNumber, absoluteTime, EVENT_TYPE{0, std::forward<ARGS>(args)...});
             }
-            bool addEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+            bool addEvent(unsigned int channelNumber, bw_music::Duration absoluteTime,
                           bw_music::TrackEvent&& event);
-            void recordChannelEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime);
+            void recordChannelEvent(unsigned int channelNumber, bw_music::Duration absoluteTime);
 
             /// Record the source-track duration for every represented channel.
-            void setDurationsForAllChannels(bw_music::ModelDuration duration);
+            void setDurationsForAllChannels(bw_music::Duration duration);
 
             /// Finish the per-channel tracks and report them to the owner. Called from
             /// onEndOfTrack, and from the destructor as clean-up when the track ended without
             /// an end-of-track event. Does nothing if the track has already been finalized.
             void finalizeTrack();
 
-            /// Convert the interface's tick-based TimeInfo into an absolute ModelDuration.
-            bw_music::ModelDuration absoluteTime(TimeInfo timeInfo) const;
+            /// Convert the interface's tick-based TimeInfo into an absolute Duration.
+            bw_music::Duration absoluteTime(TimeInfo timeInfo) const;
 
           private:
             SmfConsumer& m_owner;
@@ -168,7 +168,7 @@ namespace smf {
             bool m_hasMainMetadata;
 
             bool m_finalized = false;
-            bw_music::ModelDuration m_timeOfLastEvent = 0;
+            bw_music::Duration m_timeOfLastEvent = 0;
             std::array<std::unique_ptr<ChannelContentsState>, 16> m_channelContentsState;
         };
 
@@ -186,7 +186,7 @@ namespace smf {
         /// Whether any tempo events have been seen (and hence whether the global track should be set).
         bool m_hasGlobalTempoEvents = false;
         /// The absolute time of the last tempo event delivered.
-        bw_music::ModelDuration m_timeOfLastGlobalTempoEvent = 0;
+        bw_music::Duration m_timeOfLastGlobalTempoEvent = 0;
 
         /// Knowledge of how pitches map to percussion instruments.
         StandardPercussionSets m_standardPercussionSets;
@@ -204,8 +204,8 @@ namespace smf {
             const bw_music::PercussionSetWithPitchMap* m_kitIfPercussion = nullptr;
 
             bw_music::TrackBuilder m_instrumentTrack;
-            bw_music::ModelDuration m_timeOfLastInstrumentEvent = 0;
-            bw_music::ModelDuration m_instrumentTrackDuration = 0;
+            bw_music::Duration m_timeOfLastInstrumentEvent = 0;
+            bw_music::Duration m_instrumentTrackDuration = 0;
             bool m_hasInstrumentEvents = false;
             std::optional<babelwires::ShortId> m_lastMelodicSelection;
 

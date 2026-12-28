@@ -19,5 +19,5 @@ namespace bw_music {
     /// A function which extracts a section of sequence data from a track.
     /// Groups which start before the excerpt are dropped.
     /// Groups which finish after the excerpt are truncated.
-    MUSICLIB_API babelwires::ResultT<Track> getTrackExcerpt(const Track& trackIn, ModelDuration start, ModelDuration duration);
+    MUSICLIB_API babelwires::ResultT<Track> getTrackExcerpt(const Track& trackIn, Duration start, Duration duration);
 } // namespace bw_music

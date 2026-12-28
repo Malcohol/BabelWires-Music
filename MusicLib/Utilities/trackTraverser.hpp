@@ -24,15 +24,15 @@ namespace bw_music {
         template <typename SPAN> TrackTraverser(const Track& track, const SPAN& span);
 
         /// Set duration to be the maximum between the its current value and the track's duration.
-        void leastUpperBoundDuration(ModelDuration& duration) const;
+        void leastUpperBoundDuration(Duration& duration) const;
 
         /// Limit duration to not greater than the time to the next event, if there is one.
-        void greatestLowerBoundNextEvent(ModelDuration& duration) const;
+        void greatestLowerBoundNextEvent(Duration& duration) const;
 
         /// Advance the traverser and call the visitor at any events that occur at the new time.
         /// The events may be temporary, so the visitor should not try to store a pointer to them.
         /// time must not exceed the value limited by greatestLowerBoundNextEvent().
-        void advance(ModelDuration time,
+        void advance(Duration time,
                      const std::function<void(const typename TRACK_ITERATOR::value_type&)>& eventVisitor);
 
         /// A vector of events.
@@ -42,14 +42,14 @@ namespace bw_music {
         /// The array has to own the events, as the events provided to the visitor can be temporary.
         /// If clearEventsAtTimeOutFirst is true, the events replace the contents of eventsAtTimeOut. Otherwise they
         /// append. time must not exceed the value limited by greatestLowerBoundNextEvent().
-        void advance(ModelDuration time, EventsAtTime& eventsAtTimeOut, bool clearEventsAtTimeOutFirst = true);
+        void advance(Duration time, EventsAtTime& eventsAtTimeOut, bool clearEventsAtTimeOutFirst = true);
 
         /// True if there are more events to process.
         bool hasMoreEvents() const;
 
         /// Will there be an event at the given time?
         /// time must not exceed the value limited by greatestLowerBoundNextEvent().
-        bool isNextEventAt(ModelDuration time) const;
+        bool isNextEventAt(Duration time) const;
 
       private:
         /// Seek in the track for the next event which the filter says is interesting.
@@ -66,7 +66,7 @@ namespace bw_music {
         TRACK_ITERATOR m_endIterator;
 
         /// The time until the next event occurs.
-        ModelDuration m_timeToNextEvent;
+        Duration m_timeToNextEvent;
     };
 
 } // namespace bw_music

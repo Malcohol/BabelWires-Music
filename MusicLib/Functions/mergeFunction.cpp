@@ -13,7 +13,7 @@
 babelwires::ResultT<bw_music::Track> bw_music::mergeTracks(const std::vector<const Track*>& sourceTracks) {
     TrackBuilder trackOut;
 
-    bw_music::ModelDuration trackDuration = 0;
+    bw_music::Duration trackDuration = 0;
     std::vector<TrackTraverser<Track::const_iterator>> traversers;
 
     const int numTracks = sourceTracks.size();
@@ -25,9 +25,9 @@ babelwires::ResultT<bw_music::Track> bw_music::mergeTracks(const std::vector<con
         traversers.back().leastUpperBoundDuration(trackDuration);
     }
 
-    bw_music::ModelDuration timeSinceStart = 0;
+    bw_music::Duration timeSinceStart = 0;
     while (timeSinceStart < trackDuration) {
-        bw_music::ModelDuration timeToNextEvent = trackDuration - timeSinceStart;
+        bw_music::Duration timeToNextEvent = trackDuration - timeSinceStart;
         for (int i = 0; i < numTracks; ++i) {
             traversers[i].greatestLowerBoundNextEvent(timeToNextEvent);
         }

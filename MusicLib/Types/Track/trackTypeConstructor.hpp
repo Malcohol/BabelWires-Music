@@ -10,7 +10,7 @@
 #include <MusicLib/musicLibExport.hpp>
 
 #include <MusicLib/Types/Track/trackType.hpp>
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/duration.hpp>
 
 #include <BabelWiresLib/TypeSystem/typeConstructor.hpp>
 
@@ -28,6 +28,6 @@ namespace bw_music {
 
       private:
         /// Returns an error if the arguments are not of the expect type.
-        static babelwires::ResultT<ModelDuration> extractValueArguments(const std::vector<babelwires::ValueHolder>& valueArguments);
+        static babelwires::ResultT<Duration> extractValueArguments(const std::vector<babelwires::ValueHolder>& valueArguments);
     };
 } // namespace bw_music

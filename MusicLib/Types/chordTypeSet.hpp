@@ -9,7 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <BabelWiresLib/Types/Array/arrayType.hpp>
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
@@ -30,10 +30,10 @@ namespace bw_music {
         ChordTypeSet(const babelwires::TypeSystem& typeSystem);
         
         /// Obtain the set of chords stored in the given value.
-        std::set<ChordType::Value> getChordTypesFromValue(const babelwires::TypeSystem& typeSystem, const babelwires::ValueHolder& value) const;
+        std::set<ChordTypeEnum::Value> getChordTypesFromValue(const babelwires::TypeSystem& typeSystem, const babelwires::ValueHolder& value) const;
 
         /// Create a value holding the given set of chord types.
-        babelwires::ValueHolder createValueFromChordTypes(const babelwires::TypeSystem& typeSystem, const std::set<ChordType::Value>& chordTypes) const;
+        babelwires::ValueHolder createValueFromChordTypes(const babelwires::TypeSystem& typeSystem, const std::set<ChordTypeEnum::Value>& chordTypes) const;
     };
 
 } // namespace bw_music

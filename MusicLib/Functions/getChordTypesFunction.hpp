@@ -12,7 +12,7 @@
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
 
 #include <MusicLib/Types/Track/track.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <BaseLib/Result/result.hpp>
 
@@ -20,6 +20,6 @@
 
 namespace bw_music {
     /// Get the set of chord types used in the given chord track.
-    MUSICLIB_API babelwires::ResultT<std::set<ChordType::Value>> getChordTypesFunction(const Track& chordTrack);
+    MUSICLIB_API babelwires::ResultT<std::set<ChordTypeEnum::Value>> getChordTypesFunction(const Track& chordTrack);
 
 } // namespace bw_music

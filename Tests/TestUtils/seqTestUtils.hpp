@@ -1,7 +1,7 @@
 #pragma once
 
-#include <MusicLib/musicTypes.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/duration.hpp>
+#include <MusicLib/Types/chord.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
 
 #include <vector>
@@ -22,8 +22,8 @@ namespace testUtils {
 
     struct NoteInfo {
         bw_music::Pitch m_pitch;
-        bw_music::ModelDuration m_noteDuration = babelwires::Rational(1, 4);
-        bw_music::ModelDuration m_gapBeforeNote = 0;
+        bw_music::Duration m_noteDuration = babelwires::Rational(1, 4);
+        bw_music::Duration m_gapBeforeNote = 0;
     };
 
     /// Add notes as described to the track.
@@ -34,8 +34,8 @@ namespace testUtils {
 
     struct ChordInfo {
         bw_music::Chord m_chord;
-        bw_music::ModelDuration m_chordDuration = babelwires::Rational(1, 2);
-        bw_music::ModelDuration m_gapBeforeChord = 0;
+        bw_music::Duration m_chordDuration = babelwires::Rational(1, 2);
+        bw_music::Duration m_gapBeforeChord = 0;
     };
 
     /// Add the given chords. Each has halfnote duration.

@@ -11,7 +11,7 @@
 
 #include <BaseLib/Hash/hash.hpp>
 
-smf::UnknownMidiInstrumentEvent::UnknownMidiInstrumentEvent(bw_music::ModelDuration timeSinceLastEvent,
+smf::UnknownMidiInstrumentEvent::UnknownMidiInstrumentEvent(bw_music::Duration timeSinceLastEvent,
                                                            unsigned int unknownInstrumentNumber,
                                                            GMSpecType::Value spec, babelwires::Byte program,
                                                            std::optional<babelwires::Byte> bankMSB,

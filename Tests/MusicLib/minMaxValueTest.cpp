@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <MusicLib/Utilities/minMaxValue.hpp>
+#include <MusicLib/DataTypes/minMaxValue.hpp>
 
 using bw_music::operator""_mmv16;
 using bw_music::operator""_mmv32;

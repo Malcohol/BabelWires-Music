@@ -17,7 +17,7 @@ TEST(TrackTraverser, leastUpperBoundDuration) {
 
     bw_music::TrackTraverser traverser(track, track);
 
-    bw_music::ModelDuration trackDuration = 0;
+    bw_music::Duration trackDuration = 0;
     traverser.leastUpperBoundDuration(trackDuration);
     EXPECT_EQ(trackDuration, 10);
 
@@ -47,7 +47,7 @@ TEST(TrackTraverser, greatestLowerBoundNextEvent) {
     bw_music::TrackTraverser traverser2(track2, track2);
     bw_music::TrackTraverser traverser3(track3, track3);
 
-    bw_music::ModelDuration timeToNextEvent = std::numeric_limits<bw_music::ModelDuration>::max();
+    bw_music::Duration timeToNextEvent = std::numeric_limits<bw_music::Duration>::max();
     traverser1.greatestLowerBoundNextEvent(timeToNextEvent);
     EXPECT_EQ(timeToNextEvent, 10);
 
@@ -76,17 +76,17 @@ TEST(TrackTraverser, filteredIteration) {
     bw_music::TrackTraverser<bw_music::FilteredTrackIterator<testUtils::TestTrackEvent2>> traverser2(
         track, bw_music::iterateOver<testUtils::TestTrackEvent2>(track));
 
-    bw_music::ModelDuration trackDuration = 0;
+    bw_music::Duration trackDuration = 0;
     traverser1.leastUpperBoundDuration(trackDuration);
     EXPECT_EQ(trackDuration, track.getDuration());
     traverser2.leastUpperBoundDuration(trackDuration);
     EXPECT_EQ(trackDuration, track.getDuration());
 
-    bw_music::ModelDuration totalEventDuration = 0;
+    bw_music::Duration totalEventDuration = 0;
     for (int i = 0; i < 10; ++i) {
         EXPECT_TRUE(traverser1.hasMoreEvents());
         EXPECT_TRUE(traverser2.hasMoreEvents());
-        bw_music::ModelDuration timeToNextEvent = std::numeric_limits<bw_music::ModelDuration>::max();
+        bw_music::Duration timeToNextEvent = std::numeric_limits<bw_music::Duration>::max();
         traverser1.greatestLowerBoundNextEvent(timeToNextEvent);
         traverser2.greatestLowerBoundNextEvent(timeToNextEvent);
         EXPECT_EQ(timeToNextEvent, 1);
@@ -107,7 +107,7 @@ TEST(TrackTraverser, filteredIteration) {
             const auto& event2_0 = events2[0];
             EXPECT_EQ(event2_0->m_value, 2 * i);
         }
-        timeToNextEvent = std::numeric_limits<bw_music::ModelDuration>::max();
+        timeToNextEvent = std::numeric_limits<bw_music::Duration>::max();
         traverser1.greatestLowerBoundNextEvent(timeToNextEvent);
         traverser2.greatestLowerBoundNextEvent(timeToNextEvent);
         EXPECT_EQ(timeToNextEvent, 1);

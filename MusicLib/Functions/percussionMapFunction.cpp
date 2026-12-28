@@ -68,7 +68,7 @@ babelwires::ResultT<bw_music::Track> bw_music::mapPercussionFunction(const babel
     // Using the TrackBuilder ensures this is fixed.
     TrackBuilder trackOut;
     // If an event is dropped, then we need to carry its time forward for the next event.
-    ModelDuration timeFromDroppedEvent;
+    Duration timeFromDroppedEvent;
 
     for (auto it = trackIn.begin(); it != trackIn.end(); ++it) {
         const TrackEvent::GroupingInfo info = it->getGroupingInfo();

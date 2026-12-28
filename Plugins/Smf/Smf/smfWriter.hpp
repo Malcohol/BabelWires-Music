@@ -11,7 +11,7 @@
 #include <Smf/smfSequence.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/duration.hpp>
 
 #include <cstdint>
 #include <ostream>
@@ -45,20 +45,20 @@ namespace smf {
         void writeUint32(std::uint32_t i);
         void writeVariableLengthQuantity(std::uint32_t i);
         /// Write the delta between two absolute times, rounding them to MIDI ticks.
-        void writeModelDuration(const bw_music::ModelDuration& time, const bw_music::ModelDuration& previousTime);
+        void writeModelDuration(const bw_music::Duration& time, const bw_music::Duration& previousTime);
 
         /// Classify whether an event can be written on its channel.
         enum class WriteTrackEventResult { Written, WrongCategory, NotInPercussionSet, Warned };
-        WriteTrackEventResult writeTrackEvent(int channelNumber, bw_music::ModelDuration eventTime,
-                                             bw_music::ModelDuration previousEventTime, const bw_music::TrackEvent& e);
+        WriteTrackEventResult writeTrackEvent(int channelNumber, bw_music::Duration eventTime,
+                                             bw_music::Duration previousEventTime, const bw_music::TrackEvent& e);
 
-        WriteTrackEventResult writeInstrumentSelection(int channelNumber, bw_music::ModelDuration eventTime,
-                                                      bw_music::ModelDuration previousEventTime,
+        WriteTrackEventResult writeInstrumentSelection(int channelNumber, bw_music::Duration eventTime,
+                                                      bw_music::Duration previousEventTime,
                                                       const bw_music::SelectInstrumentEvent& selection);
 
-        bool writeGlobalTrackEvent(bw_music::ModelDuration timeSinceLastEvent, const bw_music::TrackEvent& e);
+        bool writeGlobalTrackEvent(bw_music::Duration timeSinceLastEvent, const bw_music::TrackEvent& e);
 
-        void writeTempoEvent(bw_music::TempoValue tempo);
+        void writeTempoEvent(bw_music::Tempo tempo);
 
         /// type is the integer 0..15 which defines which type of text meta-event should be issued.
         void writeTextMetaEvent(int type, const babelwires::Text& text);

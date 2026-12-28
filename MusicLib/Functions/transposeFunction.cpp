@@ -15,7 +15,7 @@ babelwires::ResultT<bw_music::Track> bw_music::transposeTrack(const Track& track
     assert(pitchOffset <= 127 && "pitchOffset too high");
 
     TrackBuilder trackOut;
-    ModelDuration durationOfDroppedEvents = 0;
+    Duration durationOfDroppedEvents = 0;
     
     for (auto it = trackIn.begin(); it != trackIn.end(); ++it) {
         TrackEventHolder holder(*it);

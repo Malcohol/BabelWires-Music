@@ -6,11 +6,11 @@
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
 
-inline bw_music::NotePressureEvent::NotePressureEvent(ModelDuration timeSinceLastEvent, Pitch pitch, ControllerStorage value)
+inline bw_music::NotePressureEvent::NotePressureEvent(Duration timeSinceLastEvent, Pitch pitch, ControllerStorage value)
      : NoteEvent(timeSinceLastEvent, pitch)
      , m_pressure(value) {}
 
-inline bw_music::NotePressureEvent::NotePressureEvent(ModelDuration timeSinceLastEvent, Pitch pitch, double normalizedPressure)
+inline bw_music::NotePressureEvent::NotePressureEvent(Duration timeSinceLastEvent, Pitch pitch, double normalizedPressure)
      : NoteEvent(timeSinceLastEvent, pitch)
      , m_pressure(ControllerStorage::assertFromNormalizedDouble(normalizedPressure)) {}
 
