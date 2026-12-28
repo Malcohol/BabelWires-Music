@@ -11,7 +11,7 @@
 
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
-#include <MusicLib/Utilities/minCentreMaxValue.hpp>
+#include <MusicLib/DataTypes/minCentreMaxValue.hpp>
 
 #include <cstdint>
 

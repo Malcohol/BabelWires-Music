@@ -1,5 +1,6 @@
 SET( MUSICLIB_SRCS
-	Utilities/musicUtilities.cpp
+	DataTypes/minCentreMaxValue.cpp
+	DataTypes/minMaxValue.cpp
 	Processors/accompanimentSequencerProcessor.cpp
 	Processors/chordMapProcessor.cpp
 	Processors/concatenateProcessor.cpp
@@ -49,6 +50,7 @@ SET( MUSICLIB_SRCS
 	Types/Track/TrackEvents/trackEvent.cpp
 	Types/Track/TrackEvents/volumeEvent.cpp
 	Types/Track/track.cpp
+	Types/Track/trackBuilder.cpp
 	Types/Track/trackType.cpp
 	Types/Track/trackTypeConstructor.cpp
 	Instruments/builtInInstruments.cpp
@@ -56,10 +58,8 @@ SET( MUSICLIB_SRCS
 	Percussion/builtInPercussionInstruments.cpp
 	Percussion/percussionSetWithPitchMap.cpp
 	Utilities/monophonicNoteIterator.cpp
-	Utilities/minCentreMaxValue.cpp
-	Utilities/minMaxValue.cpp
 	Utilities/tempoValue.cpp
-	Types/Track/trackBuilder.cpp
+	Utilities/musicUtilities.cpp
 	Utilities/trackValidator.cpp
 	libRegistration.cpp
    )

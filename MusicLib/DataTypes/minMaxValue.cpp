@@ -5,7 +5,7 @@
  *
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
-#include <MusicLib/Utilities/minMaxValue.hpp>
+#include <MusicLib/DataTypes/minMaxValue.hpp>
 
 template class bw_music::MinMaxValueT<std::uint8_t>;
 template class bw_music::MinMaxValueT<std::uint16_t>;

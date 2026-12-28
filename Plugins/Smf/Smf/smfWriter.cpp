@@ -22,7 +22,7 @@
 #include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
-#include <MusicLib/Utilities/minCentreMaxValue.hpp>
+#include <MusicLib/DataTypes/minCentreMaxValue.hpp>
 #include <MusicLib/Utilities/trackTraverser.hpp>
 
 #include <BabelWiresLib/TypeSystem/typeSystem.hpp>

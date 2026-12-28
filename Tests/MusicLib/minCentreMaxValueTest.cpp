@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <MusicLib/Utilities/minCentreMaxValue.hpp>
+#include <MusicLib/DataTypes/minCentreMaxValue.hpp>
 
 #include <Tests/TestUtils/resultTestUtils.hpp>
 

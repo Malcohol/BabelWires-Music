@@ -137,4 +137,4 @@ namespace std {
     };
 } // namespace std
 
-#include <MusicLib/Utilities/minMaxValue_inl.hpp>
+#include <MusicLib/DataTypes/minMaxValue_inl.hpp>
