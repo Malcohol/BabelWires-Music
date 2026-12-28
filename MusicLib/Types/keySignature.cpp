@@ -7,6 +7,16 @@
  **/
 #include <MusicLib/Types/keySignature.hpp>
 
+ENUM_DEFINE_ENUM_VALUE_SOURCE(bw_music::KeySignatureAccidentalsEnum, KEY_SIGNATURE_ACCIDENTALS_VALUES);
+ENUM_DEFINE_ENUM_VALUE_SOURCE(bw_music::KeySignatureModeEnum, KEY_SIGNATURE_MODE_VALUES);
+
+
+bw_music::KeySignatureAccidentalsEnum::KeySignatureAccidentalsEnum()
+    : babelwires::EnumType(getThisIdentifier(), getStaticValueSet(), 0) {}
+
+bw_music::KeySignatureModeEnum::KeySignatureModeEnum()
+    : babelwires::EnumType(getThisIdentifier(), getStaticValueSet(), 0) {}
+
 bw_music::KeySignatureType::KeySignatureType(const babelwires::TypeSystem& typeSystem)
     : babelwires::RecordType(getThisIdentifier(), typeSystem, 
     { 
