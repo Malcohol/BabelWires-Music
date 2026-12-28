@@ -81,7 +81,7 @@ namespace {
         /// The value of the first field within m_accompanimentTracks.
         babelwires::ValueHolder m_result;
         /// Map from chord type to child index in the record.
-        std::map<bw_music::ChordType::Value, int> m_chordTypeToChildIndex;
+        std::map<bw_music::ChordTypeEnum::Value, int> m_chordTypeToChildIndex;
         std::vector<TrackInStructure> m_tracksInStructure;
         /// Accompaniment tracks are expected to have this duration (or be empty).
         bw_music::Duration m_durationOfAccompanimentTracks = 0;
@@ -96,13 +96,13 @@ namespace {
         babelwires::Result init() {
             // Map chord types to child indices.
             const babelwires::RecordType& recordType = m_typeOfAccompanimentTracks.as<babelwires::RecordType>();
-            const auto& chordTypeType = m_typeSystem.getRegisteredType<bw_music::ChordType>();
+            const auto& chordTypeType = m_typeSystem.getRegisteredType<bw_music::ChordTypeEnum>();
             const unsigned int numChildren = recordType.getNumChildren(m_accompanimentTracks);
             for (unsigned int i = 0; i < numChildren; ++i) {
                 auto [fieldValue, step, fieldType] = recordType.getChild(m_accompanimentTracks, i);
                 const int enumIndex = chordTypeType->tryGetIndexFromIdentifier(*step.asField());
                 if (enumIndex >= 0) {
-                    m_chordTypeToChildIndex[static_cast<bw_music::ChordType::Value>(enumIndex)] = static_cast<int>(i);
+                    m_chordTypeToChildIndex[static_cast<bw_music::ChordTypeEnum::Value>(enumIndex)] = static_cast<int>(i);
                     if (m_fieldType == nullptr) {
                         m_fieldType = fieldType.get();
                         assert(!m_result);

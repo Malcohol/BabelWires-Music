@@ -83,26 +83,26 @@ class FitToChordFunctionTest : public ::testing::Test {
 };
 
 TEST_F(FitToChordFunctionTest, CMajorNoChange) {
-    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_cMajorChordTrack, bw_music::Chord{bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M}));
+    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_cMajorChordTrack, bw_music::Chord{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M}));
     testSimpleTrack(result, 60, 64, 67);
 }
 
 TEST_F(FitToChordFunctionTest, AMinor) {
-    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_cMajorChordTrack, bw_music::Chord{bw_music::PitchClass::Value::A, bw_music::ChordType::Value::m}));
+    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_cMajorChordTrack, bw_music::Chord{bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::Value::m}));
     testSimpleTrack(result, 57, 60, 64); // A, C, E
 }
 
 TEST_F(FitToChordFunctionTest, GDim) {
-    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_cMajorChordTrack, bw_music::Chord{bw_music::PitchClass::Value::G, bw_music::ChordType::Value::dim}));
+    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_cMajorChordTrack, bw_music::Chord{bw_music::PitchClass::Value::G, bw_music::ChordTypeEnum::Value::dim}));
     testSimpleTrack(result, 55, 58, 61); // G, A#, C#
 }
 
 TEST_F(FitToChordFunctionTest, GMajLowerLimit) {
-    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_lowerLimitTrack, bw_music::Chord{bw_music::PitchClass::Value::G, bw_music::ChordType::Value::M}));
+    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_lowerLimitTrack, bw_music::Chord{bw_music::PitchClass::Value::G, bw_music::ChordTypeEnum::Value::M}));
     testSimpleTrack(result, 7, 11, 2); // G, E, B
 }
 
 TEST_F(FitToChordFunctionTest, FMajUpperLimit) {
-    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_upperLimitTrack, bw_music::Chord{bw_music::PitchClass::Value::F, bw_music::ChordType::Value::M}));
+    BW_ASSERT_RESULT_ASSIGN(auto result, bw_music::fitToChordFunction(m_upperLimitTrack, bw_music::Chord{bw_music::PitchClass::Value::F, bw_music::ChordTypeEnum::Value::M}));
     testSimpleTrack(result, 125, 117, 120); // F, A, C
 }

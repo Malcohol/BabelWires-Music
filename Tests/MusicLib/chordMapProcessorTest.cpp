@@ -31,7 +31,7 @@ namespace {
 
     babelwires::MapValue getTestChordMap(const babelwires::TypeSystem& typeSystem, SourceMode sourceMode,
                                          TargetMode targetMode, WildcardMode wildcardMode) {
-        babelwires::TypePtrT<bw_music::ChordType> chordTypeEnum = typeSystem.getRegisteredType<bw_music::ChordType>();
+        babelwires::TypePtrT<bw_music::ChordTypeEnum> chordTypeEnum = typeSystem.getRegisteredType<bw_music::ChordTypeEnum>();
         babelwires::TypePtrT<bw_music::PitchClass> pitchClassEnum =
             typeSystem.getRegisteredType<bw_music::PitchClass>();
 
@@ -49,13 +49,13 @@ namespace {
                 babelwires::EnumValue pitchClassSourceValue(
                     pitchClassEnum->getIdentifierFromValue(bw_music::PitchClass::Value::D));
                 babelwires::EnumValue chordTypeSourceValue(
-                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordType::Value::m));
+                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m));
                 babelwires::TupleValue sourceValue({pitchClassSourceValue.clone(), chordTypeSourceValue.clone()});
 
                 babelwires::EnumValue pitchClassTargetValue(
                     pitchClassEnum->getIdentifierFromValue(bw_music::PitchClass::Value::A));
                 babelwires::EnumValue chordTypeTargetValue(
-                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordType::Value::m7));
+                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m7));
                 babelwires::TupleValue targetValue({pitchClassTargetValue.clone(), chordTypeTargetValue.clone()});
 
                 chordMaplet.setSourceValue(sourceValue.clone());
@@ -65,12 +65,12 @@ namespace {
             if (wildcardMode == WildcardMode::Wildcards) {
                 babelwires::EnumValue wildcardValue(babelwires::getWildcardId());
                 babelwires::EnumValue chordTypeSourceValue(
-                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordType::Value::M7s11));
+                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::M7s11));
                 babelwires::TupleValue sourceValue({wildcardValue.clone(), chordTypeSourceValue.clone()});
 
                 babelwires::EnumValue wildcardMatchValue(babelwires::getWildcardMatchId());
                 babelwires::EnumValue chordTypeTargetValue(
-                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordType::Value::m7));
+                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m7));
                 babelwires::TupleValue targetValue({wildcardMatchValue.clone(), chordTypeTargetValue.clone()});
 
                 chordMaplet.setSourceValue(sourceValue.clone());
@@ -79,12 +79,12 @@ namespace {
             }
         }
         if (sourceMode == SourceMode::SilenceToChord) {
-            babelwires::EnumValue sourceValue(bw_music::NoChord::getNoChordValue());
+            babelwires::EnumValue sourceValue(bw_music::NoChordEnum::getNoChordValue());
 
             babelwires::EnumValue pitchClassTargetValue(
                 pitchClassEnum->getIdentifierFromValue(bw_music::PitchClass::Value::Fsh));
             babelwires::EnumValue chordTypeTargetValue(
-                chordTypeEnum->getIdentifierFromValue(bw_music::ChordType::Value::m7_11));
+                chordTypeEnum->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m7_11));
             babelwires::TupleValue targetValue({pitchClassTargetValue.clone(), chordTypeTargetValue.clone()});
 
             chordMaplet.setSourceValue(sourceValue.clone());
@@ -96,11 +96,11 @@ namespace {
                 babelwires::EnumValue pitchClassSourceValue(
                     pitchClassEnum->getIdentifierFromValue(bw_music::PitchClass::Value::Gsh));
                 babelwires::EnumValue chordTypeSourceValue(
-                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordType::Value::M6));
+                    chordTypeEnum->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::M6));
                 babelwires::TupleValue sourceValue({pitchClassSourceValue.clone(), chordTypeSourceValue.clone()});
 
                 babelwires::EnumValue targetValue;
-                targetValue.set(bw_music::NoChord::getNoChordValue());
+                targetValue.set(bw_music::NoChordEnum::getNoChordValue());
 
                 chordMaplet.setSourceValue(sourceValue.clone());
                 chordMaplet.setTargetValue(targetValue.clone());
@@ -113,7 +113,7 @@ namespace {
                 babelwires::TupleValue sourceValue({pitchClassSourceValue.clone(), wildcardValue.clone()});
 
                 babelwires::EnumValue targetValue;
-                targetValue.set(bw_music::NoChord::getNoChordValue());
+                targetValue.set(bw_music::NoChordEnum::getNoChordValue());
 
                 chordMaplet.setSourceValue(sourceValue.clone());
                 chordMaplet.setTargetValue(targetValue.clone());
@@ -136,16 +136,16 @@ namespace {
     bw_music::Track getTestInputTrack() {
         bw_music::TrackBuilder track;
 
-        testUtils::addChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M,
+        testUtils::addChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M,
                                babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                              {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m},
-                              {bw_music::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::M6},
-                              {bw_music::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::M},
-                              {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m},
-                              {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m,
+                              {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                              {bw_music::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M6},
+                              {bw_music::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                              {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                              {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m,
                                babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                              {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m},
-                              {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::M7s11}},
+                              {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                              {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M7s11}},
                              track);
 
         return track.finishAndGetTrack(bw_music::Duration(11, 2));
@@ -158,110 +158,110 @@ namespace {
         if (wildcardMode == WildcardMode::NoWildcards) {
             if ((sourceMode == SourceMode::ChordToChord) && (targetMode == TargetMode::ChordToChord)) {
                 testUtils::testChords(
-                    {{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M,
+                    {{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M,
                       babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::M6},
-                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::M},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m,
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M6},
+                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m,
                       babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::M7s11}},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M7s11}},
                     outputTrack);
             } else if ((sourceMode == SourceMode::ChordToChord) && (targetMode == TargetMode::ChordToSilence)) {
                 testUtils::testChords(
-                    {{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M,
+                    {{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M,
                       babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::M,
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M,
                       babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m,
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m,
                       babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::M7s11}},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M7s11}},
                     outputTrack);
             } else if ((sourceMode == SourceMode::SilenceToChord) && (targetMode == TargetMode::ChordToChord)) {
                 testUtils::testChords(
-                    {{bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::M6},
-                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::M},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                     {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::M7s11},
-                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11}},
+                    {{bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M6},
+                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                     {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M7s11},
+                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11}},
                     outputTrack);
             } else if ((sourceMode == SourceMode::SilenceToChord) && (targetMode == TargetMode::ChordToSilence)) {
                 testUtils::testChords(
-                    {{bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::M,
+                    {{bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M,
                       babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                     {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::M7s11},
-                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11}},
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                     {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M7s11},
+                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11}},
                     outputTrack);
             }
         } else {
             if ((sourceMode == SourceMode::ChordToChord) && (targetMode == TargetMode::ChordToChord)) {
-                testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M,
+                testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M,
                                         babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                                       {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                                       {bw_music::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::M6},
-                                       {bw_music::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::M},
-                                       {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m},
-                                       {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m,
+                                       {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                                       {bw_music::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M6},
+                                       {bw_music::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                                       {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                                       {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m,
                                         babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                                       {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                                       {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::m7}},
+                                       {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                                       {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7}},
                                       outputTrack);
             } else if ((sourceMode == SourceMode::ChordToChord) && (targetMode == TargetMode::ChordToSilence)) {
-                testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M,
+                testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M,
                                         babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                                       {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                                       {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m,
+                                       {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                                       {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m,
                                         babelwires::Rational(1, 2), babelwires::Rational(1)},
-                                       {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m,
+                                       {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m,
                                         babelwires::Rational(1, 2), babelwires::Rational(1, 2)},
-                                       {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                                       {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::m7}},
+                                       {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                                       {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7}},
                                       outputTrack);
             } else if ((sourceMode == SourceMode::SilenceToChord) && (targetMode == TargetMode::ChordToChord)) {
                 testUtils::testChords(
-                    {{bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::M6},
-                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordType::ChordType::Value::M},
-                     {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                     {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-                     {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::m7},
-                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11}},
+                    {{bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M6},
+                     {bw_music::PitchClass::Value::Dsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                     {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                     {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                     {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                     {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11}},
                     outputTrack);
             } else if ((sourceMode == SourceMode::SilenceToChord) && (targetMode == TargetMode::ChordToSilence)) {
                 testUtils::testChords(
                     {
-                        {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                        {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                        {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                        {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::m,
+                        {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                        {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m,
                          babelwires::Rational(1, 2), babelwires::Rational(1)},
-                        {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
-                        {bw_music::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-                        {bw_music::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::m7},
-                        {bw_music::PitchClass::Value::Csh, bw_music::ChordType::ChordType::Value::m7},
-                        {bw_music::PitchClass::Value::Fsh, bw_music::ChordType::ChordType::Value::m7_11},
+                        {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
+                        {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+                        {bw_music::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                        {bw_music::PitchClass::Value::Csh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7},
+                        {bw_music::PitchClass::Value::Fsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m7_11},
                     },
                     outputTrack);
             }
@@ -336,8 +336,8 @@ TEST(ChordMapProcessorTest, processor) {
     testUtils::TestEnvironment testEnvironment;
     bw_music::registerLib(testEnvironment.m_projectContext);
 
-    babelwires::TypePtrT<bw_music::ChordType> chordTypeEnum =
-        testEnvironment.m_typeSystem.getRegisteredType<bw_music::ChordType>();
+    babelwires::TypePtrT<bw_music::ChordTypeEnum> chordTypeEnum =
+        testEnvironment.m_typeSystem.getRegisteredType<bw_music::ChordTypeEnum>();
     babelwires::TypePtrT<bw_music::PitchClass> pitchClassEnum =
         testEnvironment.m_typeSystem.getRegisteredType<bw_music::PitchClass>();
 

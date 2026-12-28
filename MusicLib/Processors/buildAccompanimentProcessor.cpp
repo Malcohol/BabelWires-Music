@@ -104,11 +104,11 @@ babelwires::Result bw_music::BuildAccompanimentProcessor::processValue(babelwire
     const auto& [resultChild, resultStep, resultChildType] = outputRecordType->getChildNonConst(*outputChild, 0);
     const auto& resultRecordType = resultChildType->tryAs<babelwires::RecordType>();
 
-    const auto& chordType = typeSystem.getRegisteredType<ChordType>();
+    const auto& chordType = typeSystem.getRegisteredType<ChordTypeEnum>();
 
     std::map<babelwires::ShortId, bool> selectedChords;
     {
-        const std::set<ChordType::Value> chordSet = chordsArrayType->getChordTypesFromValue(typeSystem, *chordsArray);
+        const std::set<ChordTypeEnum::Value> chordSet = chordsArrayType->getChordTypesFromValue(typeSystem, *chordsArray);
         for (const auto& chordValue : chordSet) {
             const babelwires::ShortId chordId = chordType->getIdentifierFromValue(chordValue);
             selectedChords.emplace(chordId, true);

@@ -44,7 +44,7 @@ class BuildAccompanimentTest : public MusicLibTestFixture {
         input.assertSetValue(inputValue);
     }
 
-    void setInputValues(const std::set<bw_music::ChordType::Value>& chordTypes, babelwires::ValueHolder inputTracks) {
+    void setInputValues(const std::set<bw_music::ChordTypeEnum::Value>& chordTypes, babelwires::ValueHolder inputTracks) {
         const auto& typeSystem = m_testEnv.m_projectContext.get<babelwires::TypeSystem>();
         babelwires::ValueTreeRoot& input = m_processor.getInput();
         const babelwires::ValueHolder& inputValue = input.getValue();
@@ -79,9 +79,9 @@ TEST_F(BuildAccompanimentTest, trackTest) {
 
     babelwires::ValueHolder track = testUtils::getTrackOfSimpleNotes({60, 62, 64, 67, 71});
 
-    setInputValues({bw_music::ChordType::Value::m, bw_music::ChordType::Value::m7}, track);
+    setInputValues({bw_music::ChordTypeEnum::Value::m, bw_music::ChordTypeEnum::Value::m7}, track);
 
-    const auto& chordType = typeSystem.getRegisteredType<bw_music::ChordType>();
+    const auto& chordType = typeSystem.getRegisteredType<bw_music::ChordTypeEnum>();
 
     m_processor.process(m_testEnv.m_log);
 
@@ -89,7 +89,7 @@ TEST_F(BuildAccompanimentTest, trackTest) {
     ASSERT_EQ(output.getNumChildren(), 2);
     {
         unsigned int indexOfMinor = output.getType()->as<babelwires::RecordType>().getChildIndexFromStep(
-            output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordType::Value::m));
+            output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m));
         ASSERT_NE(indexOfMinor, -1);
         const babelwires::ValueTreeNode& minorNode = *output.getChild(indexOfMinor);
         EXPECT_TRUE(minorNode.getType()->tryAs<bw_music::DefaultTrackType>());
@@ -97,7 +97,7 @@ TEST_F(BuildAccompanimentTest, trackTest) {
     }
     {
         unsigned int indexOfMinor7 = output.getType()->as<babelwires::RecordType>().getChildIndexFromStep(
-        output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordType::Value::m7));
+        output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m7));
         ASSERT_NE(indexOfMinor7, -1);
         const babelwires::ValueTreeNode& minor7Node = *output.getChild(indexOfMinor7);
         EXPECT_TRUE(minor7Node.getType()->tryAs<bw_music::DefaultTrackType>());
@@ -117,17 +117,17 @@ TEST_F(BuildAccompanimentTest, testTrackContainerTest) {
     inputTracksInstance.gettrack2().set(testUtils::getTrackOfSimpleNotes({71, 67, 64, 62, 60}));
     inputTracksInstance.getother().set(42);
 
-    setInputValues({bw_music::ChordType::Value::m, bw_music::ChordType::Value::m7}, inputTracks.getValue());
+    setInputValues({bw_music::ChordTypeEnum::Value::m, bw_music::ChordTypeEnum::Value::m7}, inputTracks.getValue());
 
     m_processor.process(m_testEnv.m_log);
 
-    const auto& chordType = typeSystem.getRegisteredType<bw_music::ChordType>();
+    const auto& chordType = typeSystem.getRegisteredType<bw_music::ChordTypeEnum>();
 
     const babelwires::ValueTreeNode& output = getAccompanimentOutput();
     ASSERT_EQ(output.getNumChildren(), 2);
     {
         unsigned int indexOfMinor = output.getType()->as<babelwires::RecordType>().getChildIndexFromStep(
-            output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordType::Value::m));
+            output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m));
         ASSERT_NE(indexOfMinor, -1);
         const babelwires::ValueTreeNode& minorNode = *output.getChild(indexOfMinor);
         EXPECT_TRUE(minorNode.getType()->tryAs<bw_music_testplugin::TestTrackContainer>());
@@ -138,7 +138,7 @@ TEST_F(BuildAccompanimentTest, testTrackContainerTest) {
     }
     {
         unsigned int indexOfMinor7 = output.getType()->as<babelwires::RecordType>().getChildIndexFromStep(
-        output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordType::Value::m7));
+        output.getValue(), chordType->getIdentifierFromValue(bw_music::ChordTypeEnum::Value::m7));
         ASSERT_NE(indexOfMinor7, -1);
         const babelwires::ValueTreeNode& minor7Node = *output.getChild(indexOfMinor7);
         EXPECT_TRUE(minor7Node.getType()->tryAs<bw_music_testplugin::TestTrackContainer>());

@@ -10,8 +10,8 @@
 #include <MusicLib/Types/Track/track.hpp>
 #include <MusicLib/Types/Track/TrackEvents/chordEvents.hpp>
 
-babelwires::ResultT<std::set<bw_music::ChordType::Value>> bw_music::getChordTypesFunction(const Track& chordTrack) {
-    std::set<ChordType::Value> chordTypes;
+babelwires::ResultT<std::set<bw_music::ChordTypeEnum::Value>> bw_music::getChordTypesFunction(const Track& chordTrack) {
+    std::set<ChordTypeEnum::Value> chordTypes;
 
     // Iterate through the chord track and collect unique chord types.
     for (const auto& event : chordTrack) {

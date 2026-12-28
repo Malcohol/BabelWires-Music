@@ -14,18 +14,18 @@
 namespace {
     std::vector<babelwires::TypeExp> getTypesForOptionalFields() {
         std::vector<babelwires::TypeExp> types;
-        types.reserve(static_cast<unsigned int>(bw_music::ChordType::Value::NUM_VALUES));
-        for (unsigned int i = 0; i < static_cast<unsigned int>(bw_music::ChordType::Value::NUM_VALUES); ++i) {
+        types.reserve(static_cast<unsigned int>(bw_music::ChordTypeEnum::Value::NUM_VALUES));
+        for (unsigned int i = 0; i < static_cast<unsigned int>(bw_music::ChordTypeEnum::Value::NUM_VALUES); ++i) {
             types.emplace_back(babelwires::TypeVariableTypeConstructor::makeTypeExp());
         }
         return types;
     }
 
     std::vector<babelwires::ValueHolder> getValuesForOptionalFields() {
-        const auto& fieldIds = bw_music::ChordType::getStaticValueSet();
+        const auto& fieldIds = bw_music::ChordTypeEnum::getStaticValueSet();
         std::vector<babelwires::ValueHolder> values;
-        values.reserve(static_cast<unsigned int>(bw_music::ChordType::Value::NUM_VALUES));
-        for (unsigned int i = 0; i < static_cast<unsigned int>(bw_music::ChordType::Value::NUM_VALUES); ++i) {
+        values.reserve(static_cast<unsigned int>(bw_music::ChordTypeEnum::Value::NUM_VALUES));
+        for (unsigned int i = 0; i < static_cast<unsigned int>(bw_music::ChordTypeEnum::Value::NUM_VALUES); ++i) {
             values.emplace_back(
                 babelwires::FieldIdValue(fieldIds[i], babelwires::RecordType::Optionality::optionalDefaultInactive));
         }

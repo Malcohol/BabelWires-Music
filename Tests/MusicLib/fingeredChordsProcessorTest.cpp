@@ -47,8 +47,8 @@ TEST(FingeredChordsTest, functionBasicNotesPolicy) {
     EXPECT_EQ(chordTrack.getDuration(), 5);
 
     std::vector<testUtils::ChordInfo> expectedChords = {
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 1},
-        {bw_music::PitchClass::Value::D, bw_music::ChordType::Value::m, 1, 1}};
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 1},
+        {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::Value::m, 1, 1}};
 
     testUtils::testChords(expectedChords, chordTrack);
 }
@@ -87,8 +87,8 @@ TEST(FingeredChordsTest, functionBasicHoldPolicy) {
     EXPECT_EQ(chordTrack.getDuration(), 5);
 
     std::vector<testUtils::ChordInfo> expectedChords = {
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 2},
-        {bw_music::PitchClass::Value::D, bw_music::ChordType::Value::m, 2}};
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 2},
+        {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::Value::m, 2}};
 
     testUtils::testChords(expectedChords, chordTrack);
 }
@@ -114,7 +114,7 @@ TEST(FingeredChordsTest, rootPitchClass) {
     for (int o = 0; o < 10; ++o) {
         for (int pc = 0; pc < 12; ++pc) {
             expectedChords.emplace_back(testUtils::ChordInfo{static_cast<bw_music::PitchClass::Value>(pc),
-                                                             bw_music::ChordType::Value::M, 1, 1});
+                                                             bw_music::ChordTypeEnum::Value::M, 1, 1});
         }
     }
 
@@ -142,8 +142,8 @@ TEST(FingeredChordsTest, functionChordToChord) {
     EXPECT_EQ(chordTrack.getDuration(), 2);
 
     std::vector<testUtils::ChordInfo> expectedChords = {
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 1},
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::m, 1}};
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 1},
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::m, 1}};
 
     testUtils::testChords(expectedChords, chordTrack);
 }
@@ -182,9 +182,9 @@ TEST(FingeredChordsTest, majorInversions) {
     EXPECT_EQ(chordTrack.getDuration(), 5);
 
     std::vector<testUtils::ChordInfo> expectedChords = {
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 1, 0},
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 1, 1},
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 1, 1}};
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 1, 0},
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 1, 1},
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 1, 1}};
 
     testUtils::testChords(expectedChords, chordTrack);
 }
@@ -223,9 +223,9 @@ TEST(FingeredChordsTest, minorInversions) {
     EXPECT_EQ(chordTrack.getDuration(), 5);
 
     std::vector<testUtils::ChordInfo> expectedChords = {
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::m, 1, 0},
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::m, 1, 1},
-        {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::m, 1, 1}};
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::m, 1, 0},
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::m, 1, 1},
+        {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::m, 1, 1}};
 
     testUtils::testChords(expectedChords, chordTrack);
 }
@@ -367,22 +367,22 @@ TEST(FingeredChordsTest, schemeY) {
     BW_ASSERT_RESULT_ASSIGN(bw_music::Track chordTrack,
         bw_music::fingeredChordsFunction(track.finishAndGetTrack(), bw_music::FingeredChordsSustainPolicyEnum::Value::Notes));
 
-    std::vector<ChordType::Value> expectedChordType = {
-        ChordType::Value::_1p8,  ChordType::Value::_1p5,  ChordType::Value::M,      ChordType::Value::M9,
-        ChordType::Value::M6,    ChordType::Value::M6,    ChordType::Value::M6_9,   ChordType::Value::M6_9,
-        ChordType::Value::M7,    ChordType::Value::M7,    ChordType::Value::M7_9,   ChordType::Value::M7_9,
-        ChordType::Value::M7s11, ChordType::Value::M7s11, ChordType::Value::b5,     ChordType::Value::M7b5,
-        ChordType::Value::sus4,  ChordType::Value::aug,   ChordType::Value::Mj7aug, ChordType::Value::Mj7aug,
-        ChordType::Value::m,     ChordType::Value::m9,    ChordType::Value::m6,     ChordType::Value::m7,
-        ChordType::Value::m7,    ChordType::Value::m7_9,  ChordType::Value::m7_9,   ChordType::Value::m7_11,
-        ChordType::Value::m7_11, ChordType::Value::m7_11, ChordType::Value::m7_11,  ChordType::Value::mM7,
-        ChordType::Value::mM7,   ChordType::Value::mM7_9, ChordType::Value::mM7_9,  ChordType::Value::m7b5,
-        ChordType::Value::mM7b5, ChordType::Value::dim,   ChordType::Value::dim7,   ChordType::Value::_7,
-        ChordType::Value::_7,    ChordType::Value::_7b9,  ChordType::Value::_7b9,   ChordType::Value::_7b13,
-        ChordType::Value::_79,   ChordType::Value::_79,   ChordType::Value::_7s11,  ChordType::Value::_7s11,
-        ChordType::Value::_7_13, ChordType::Value::_7_13, ChordType::Value::_7s9,   ChordType::Value::_7s9,
-        ChordType::Value::_7b5,  ChordType::Value::_7aug, ChordType::Value::_7sus4, ChordType::Value::_7sus4,
-        ChordType::Value::_1p2p5};
+    std::vector<ChordTypeEnum::Value> expectedChordType = {
+        ChordTypeEnum::Value::_1p8,  ChordTypeEnum::Value::_1p5,  ChordTypeEnum::Value::M,      ChordTypeEnum::Value::M9,
+        ChordTypeEnum::Value::M6,    ChordTypeEnum::Value::M6,    ChordTypeEnum::Value::M6_9,   ChordTypeEnum::Value::M6_9,
+        ChordTypeEnum::Value::M7,    ChordTypeEnum::Value::M7,    ChordTypeEnum::Value::M7_9,   ChordTypeEnum::Value::M7_9,
+        ChordTypeEnum::Value::M7s11, ChordTypeEnum::Value::M7s11, ChordTypeEnum::Value::b5,     ChordTypeEnum::Value::M7b5,
+        ChordTypeEnum::Value::sus4,  ChordTypeEnum::Value::aug,   ChordTypeEnum::Value::Mj7aug, ChordTypeEnum::Value::Mj7aug,
+        ChordTypeEnum::Value::m,     ChordTypeEnum::Value::m9,    ChordTypeEnum::Value::m6,     ChordTypeEnum::Value::m7,
+        ChordTypeEnum::Value::m7,    ChordTypeEnum::Value::m7_9,  ChordTypeEnum::Value::m7_9,   ChordTypeEnum::Value::m7_11,
+        ChordTypeEnum::Value::m7_11, ChordTypeEnum::Value::m7_11, ChordTypeEnum::Value::m7_11,  ChordTypeEnum::Value::mM7,
+        ChordTypeEnum::Value::mM7,   ChordTypeEnum::Value::mM7_9, ChordTypeEnum::Value::mM7_9,  ChordTypeEnum::Value::m7b5,
+        ChordTypeEnum::Value::mM7b5, ChordTypeEnum::Value::dim,   ChordTypeEnum::Value::dim7,   ChordTypeEnum::Value::_7,
+        ChordTypeEnum::Value::_7,    ChordTypeEnum::Value::_7b9,  ChordTypeEnum::Value::_7b9,   ChordTypeEnum::Value::_7b13,
+        ChordTypeEnum::Value::_79,   ChordTypeEnum::Value::_79,   ChordTypeEnum::Value::_7s11,  ChordTypeEnum::Value::_7s11,
+        ChordTypeEnum::Value::_7_13, ChordTypeEnum::Value::_7_13, ChordTypeEnum::Value::_7s9,   ChordTypeEnum::Value::_7s9,
+        ChordTypeEnum::Value::_7b5,  ChordTypeEnum::Value::_7aug, ChordTypeEnum::Value::_7sus4, ChordTypeEnum::Value::_7sus4,
+        ChordTypeEnum::Value::_1p2p5};
 
     EXPECT_EQ(pitches.size(), expectedChordType.size());
 
@@ -531,64 +531,64 @@ TEST(FingeredChordsTest, schemeR) {
     BW_ASSERT_RESULT_ASSIGN(bw_music::Track chordTrack,
         bw_music::fingeredChordsFunction(track.finishAndGetTrack(), bw_music::FingeredChordsSustainPolicyEnum::Value::Notes));
 
-    std::vector<ChordType::Value> expectedChordType = {
-        ChordType::Value::M,
-        ChordType::Value::M6,
-        ChordType::Value::M6,
-        ChordType::Value::M7,
-        ChordType::Value::M7,
-        ChordType::Value::M7s11,
-        ChordType::Value::M7s11,
-        ChordType::Value::M7s11,
-        ChordType::Value::M9,
-        ChordType::Value::M7_9,
-        ChordType::Value::M7_9,
-        ChordType::Value::M6_9,
-        ChordType::Value::M6_9,
-        ChordType::Value::aug,
-        ChordType::Value::m,
-        ChordType::Value::m6,
-        ChordType::Value::m7,
-        ChordType::Value::m7,
-        ChordType::Value::m7b5,
-        ChordType::Value::m9,
-        ChordType::Value::m7_9,
-        ChordType::Value::m7_9,
-        ChordType::Value::m7_11,
-        ChordType::Value::m7_11,
-        ChordType::Value::m7_11,
-        ChordType::Value::m7_11,
-        ChordType::Value::mM7,
-        ChordType::Value::mM7,
-        ChordType::Value::mM7_9,
-        ChordType::Value::mM7_9,
-        ChordType::Value::dim,
-        ChordType::Value::dim7,
-        ChordType::Value::_7,
-        ChordType::Value::_7,
-        ChordType::Value::_7sus4,
-        ChordType::Value::_7b5,
-        ChordType::Value::_79,
-        ChordType::Value::_79,
-        ChordType::Value::_7s11,
-        ChordType::Value::_7s11,
-        ChordType::Value::_7_13,
-        ChordType::Value::_7_13,
-        ChordType::Value::_7b9,
-        ChordType::Value::_7b9,
-        ChordType::Value::_7b13,
-        ChordType::Value::_7s9,
+    std::vector<ChordTypeEnum::Value> expectedChordType = {
+        ChordTypeEnum::Value::M,
+        ChordTypeEnum::Value::M6,
+        ChordTypeEnum::Value::M6,
+        ChordTypeEnum::Value::M7,
+        ChordTypeEnum::Value::M7,
+        ChordTypeEnum::Value::M7s11,
+        ChordTypeEnum::Value::M7s11,
+        ChordTypeEnum::Value::M7s11,
+        ChordTypeEnum::Value::M9,
+        ChordTypeEnum::Value::M7_9,
+        ChordTypeEnum::Value::M7_9,
+        ChordTypeEnum::Value::M6_9,
+        ChordTypeEnum::Value::M6_9,
+        ChordTypeEnum::Value::aug,
+        ChordTypeEnum::Value::m,
+        ChordTypeEnum::Value::m6,
+        ChordTypeEnum::Value::m7,
+        ChordTypeEnum::Value::m7,
+        ChordTypeEnum::Value::m7b5,
+        ChordTypeEnum::Value::m9,
+        ChordTypeEnum::Value::m7_9,
+        ChordTypeEnum::Value::m7_9,
+        ChordTypeEnum::Value::m7_11,
+        ChordTypeEnum::Value::m7_11,
+        ChordTypeEnum::Value::m7_11,
+        ChordTypeEnum::Value::m7_11,
+        ChordTypeEnum::Value::mM7,
+        ChordTypeEnum::Value::mM7,
+        ChordTypeEnum::Value::mM7_9,
+        ChordTypeEnum::Value::mM7_9,
+        ChordTypeEnum::Value::dim,
+        ChordTypeEnum::Value::dim7,
+        ChordTypeEnum::Value::_7,
+        ChordTypeEnum::Value::_7,
+        ChordTypeEnum::Value::_7sus4,
+        ChordTypeEnum::Value::_7b5,
+        ChordTypeEnum::Value::_79,
+        ChordTypeEnum::Value::_79,
+        ChordTypeEnum::Value::_7s11,
+        ChordTypeEnum::Value::_7s11,
+        ChordTypeEnum::Value::_7_13,
+        ChordTypeEnum::Value::_7_13,
+        ChordTypeEnum::Value::_7b9,
+        ChordTypeEnum::Value::_7b9,
+        ChordTypeEnum::Value::_7b13,
+        ChordTypeEnum::Value::_7s9,
         // No root note,
         // ChordType::Value::_7s9,
-        ChordType::Value::_7s9,
+        ChordTypeEnum::Value::_7s9,
         // No root note,
         // ChordType::Value::_7s9,
-        ChordType::Value::Mj7aug,
-        ChordType::Value::_7aug,
+        ChordTypeEnum::Value::Mj7aug,
+        ChordTypeEnum::Value::_7aug,
         // ChordType::Value::No root note,
         // ChordType::Value::_7aug,
-        ChordType::Value::sus4,
-        ChordType::Value::_1p2p5,
+        ChordTypeEnum::Value::sus4,
+        ChordTypeEnum::Value::_1p2p5,
     };
 
     EXPECT_EQ(pitches.size(), expectedChordType.size());
@@ -665,13 +665,13 @@ TEST(FingeredChordsTest, schemeC) {
     BW_ASSERT_RESULT_ASSIGN(bw_music::Track chordTrack,
         bw_music::fingeredChordsFunction(track.finishAndGetTrack(), bw_music::FingeredChordsSustainPolicyEnum::Value::Notes));
 
-    std::vector<ChordType::Value> expectedChordType = {
-        ChordType::Value::M,    ChordType::Value::m,      ChordType::Value::dim, ChordType::Value::aug,
-        ChordType::Value::sus4, ChordType::Value::_7,     ChordType::Value::_7,  ChordType::Value::m7,
-        ChordType::Value::m7,   ChordType::Value::M7,     ChordType::Value::M7,  ChordType::Value::m7b5,
-        ChordType::Value::_7b5, ChordType::Value::_7sus4, ChordType::Value::M9,  ChordType::Value::M9,
-        ChordType::Value::m9,   ChordType::Value::m9,     ChordType::Value::mM7, ChordType::Value::mM7,
-        ChordType::Value::dim7};
+    std::vector<ChordTypeEnum::Value> expectedChordType = {
+        ChordTypeEnum::Value::M,    ChordTypeEnum::Value::m,      ChordTypeEnum::Value::dim, ChordTypeEnum::Value::aug,
+        ChordTypeEnum::Value::sus4, ChordTypeEnum::Value::_7,     ChordTypeEnum::Value::_7,  ChordTypeEnum::Value::m7,
+        ChordTypeEnum::Value::m7,   ChordTypeEnum::Value::M7,     ChordTypeEnum::Value::M7,  ChordTypeEnum::Value::m7b5,
+        ChordTypeEnum::Value::_7b5, ChordTypeEnum::Value::_7sus4, ChordTypeEnum::Value::M9,  ChordTypeEnum::Value::M9,
+        ChordTypeEnum::Value::m9,   ChordTypeEnum::Value::m9,     ChordTypeEnum::Value::mM7, ChordTypeEnum::Value::mM7,
+        ChordTypeEnum::Value::dim7};
 
     EXPECT_EQ(pitches.size(), expectedChordType.size());
 
@@ -718,8 +718,8 @@ TEST(FingeredChordsTest, processor) {
 
     testUtils::testChords(
         {
-            {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 1},
-            {bw_music::PitchClass::Value::D, bw_music::ChordType::Value::m, 1, 1},
+            {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 1},
+            {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::Value::m, 1, 1},
         },
         output.getChords().get());
 
@@ -729,8 +729,8 @@ TEST(FingeredChordsTest, processor) {
 
     testUtils::testChords(
         {
-            {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 2},
-            {bw_music::PitchClass::Value::D, bw_music::ChordType::Value::m, 1},
+            {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 2},
+            {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::Value::m, 1},
         },
         output.getChords().get());
 
@@ -755,8 +755,8 @@ TEST(FingeredChordsTest, processor) {
 
     testUtils::testChords(
         {
-            {bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, 2},
-            {bw_music::PitchClass::Value::E, bw_music::ChordType::Value::m, 1},
+            {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, 2},
+            {bw_music::PitchClass::Value::E, bw_music::ChordTypeEnum::Value::m, 1},
         },
         output.getChords().get());
 }

@@ -21,7 +21,7 @@ namespace {
         track.addEvent(bw_music::NoteOnEvent{0, 72});
         track.addEvent(bw_music::NoteOnEvent{0, 48});
         track.addEvent(
-            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}});
+            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}});
         track.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 72});
         track.addEvent(bw_music::NoteOffEvent{0, 48});
         track.addEvent(bw_music::NoteOnEvent{0, 74});
@@ -32,7 +32,7 @@ namespace {
         track.addEvent(bw_music::NoteOnEvent{0, 76});
         track.addEvent(bw_music::NoteOnEvent{0, 52});
         track.addEvent(
-            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}});
+            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}});
         track.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 76});
         track.addEvent(bw_music::NoteOffEvent{0, 52});
         track.addEvent(bw_music::NoteOnEvent{0, 77});
@@ -46,7 +46,7 @@ namespace {
     bw_music::Track getStaggeredPolyphonicTrack() {
         bw_music::TrackBuilder track;
         track.addEvent(
-            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}});
+            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}});
         track.addEvent(bw_music::NoteOnEvent{0, 48});
         track.addEvent(bw_music::NoteOnEvent{babelwires::Rational(1, 4), 60});
         track.addEvent(bw_music::NoteOnEvent{babelwires::Rational(1, 4), 72});
@@ -58,7 +58,7 @@ namespace {
         track.addEvent(bw_music::NoteOnEvent{0, 74});
         track.addEvent(bw_music::ChordOffEvent{0});
         track.addEvent(
-            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}});
+            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}});
         track.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 50});
         track.addEvent(bw_music::NoteOnEvent{0, 48});
         track.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 62});
@@ -75,7 +75,7 @@ namespace {
     bw_music::Track getStaggeredPolyphonicTrack2() {
         bw_music::TrackBuilder track;
         track.addEvent(
-            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}});
+            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}});
         track.addEvent(bw_music::NoteOnEvent{0, 72});
         track.addEvent(bw_music::NoteOnEvent{babelwires::Rational(1, 4), 60});
         track.addEvent(bw_music::NoteOnEvent{babelwires::Rational(1, 4), 48});
@@ -87,7 +87,7 @@ namespace {
         track.addEvent(bw_music::NoteOnEvent{0, 50});
         track.addEvent(bw_music::ChordOffEvent{0});
         track.addEvent(
-            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}});
+            bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}});
         track.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 74});
         track.addEvent(bw_music::NoteOnEvent{0, 72});
         track.addEvent(bw_music::NoteOffEvent{babelwires::Rational(1, 4), 62});
@@ -117,8 +117,8 @@ TEST(MonophonicSubtracksProcessorTest, simpleFunction) {
 
     testUtils::testSimpleNotes({72, 74, 76, 77}, result.m_noteTracks[0]);
     testUtils::testSimpleNotes({48, 50, 52, 53}, result.m_noteTracks[1]);
-    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                           {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                           {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
                           result.m_other);
 }
 
@@ -137,8 +137,8 @@ TEST(MonophonicSubtracksProcessorTest, FunctionLower) {
 
     testUtils::testSimpleNotes({48, 50, 52, 53}, result.m_noteTracks[0]);
     testUtils::testSimpleNotes({72, 74, 76, 77}, result.m_noteTracks[1]);
-    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                           {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                           {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
                           result.m_other);
 }
 
@@ -159,8 +159,8 @@ TEST(MonophonicSubtracksProcessorTest, redundantTracks) {
     testUtils::testSimpleNotes({72, 74, 76, 77}, result.m_noteTracks[0]);
     testUtils::testSimpleNotes({48, 50, 52, 53}, result.m_noteTracks[1]);
     EXPECT_EQ(result.m_noteTracks[2].getNumEvents(), 0);
-    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                           {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                           {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
                           result.m_other);
 }
 
@@ -179,12 +179,12 @@ TEST(MonophonicSubtracksProcessorTest, eventToOther) {
     testUtils::testSimpleNotes({72, 74, 76, 77}, result.m_noteTracks[0]);
 
     const std::vector<bw_music::TrackEventHolder> expectedEvents = {
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}},
         bw_music::NoteOnEvent{0, 48},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 48},
         bw_music::NoteOnEvent{0, 50},
         bw_music::ChordOffEvent{babelwires::Rational(1, 4)},
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
         bw_music::NoteOffEvent{0, 50},
         bw_music::NoteOnEvent{0, 52},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 52},
@@ -218,11 +218,11 @@ TEST(MonophonicSubtracksProcessorTest, higherPitchesEvictOneTrack) {
     testUtils::testNotesAndChords(monoEvents, result.m_noteTracks[0]);
 
     const std::vector<bw_music::TrackEventHolder> otherEvents = {
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}},
         bw_music::NoteOnEvent{babelwires::Rational(3, 4), 50},
         bw_music::NoteOnEvent{babelwires::Rational(1, 4), 62},
         bw_music::ChordOffEvent{babelwires::Rational(1, 4)},
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 50},
         bw_music::NoteOnEvent{0, 48},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 62},
@@ -268,10 +268,10 @@ TEST(MonophonicSubtracksProcessorTest, higherPitchesEvictTwoTracks) {
     testUtils::testNotesAndChords(monoEvents1, result.m_noteTracks[1]);
 
     const std::vector<bw_music::TrackEventHolder> otherEvents = {
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}},
         bw_music::NoteOnEvent{babelwires::Rational(3, 4), 50},
         bw_music::ChordOffEvent{babelwires::Rational(1, 2)},
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 50},
         bw_music::NoteOnEvent{0, 48},
         bw_music::NoteOffEvent{babelwires::Rational(3, 4), 48},
@@ -304,11 +304,11 @@ TEST(MonophonicSubtracksProcessorTest, lowerPitchesEvictOneTrack) {
     testUtils::testNotesAndChords(monoEvents, result.m_noteTracks[0]);
 
     const std::vector<bw_music::TrackEventHolder> otherEvents = {
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}},
         bw_music::NoteOnEvent{babelwires::Rational(3, 4), 74},
         bw_music::NoteOnEvent{babelwires::Rational(1, 4), 62},
         bw_music::ChordOffEvent{babelwires::Rational(1, 4)},
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 74},
         bw_music::NoteOnEvent{0, 72},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 62},
@@ -354,10 +354,10 @@ TEST(MonophonicSubtracksProcessorTest, lowerPitchesEvictTwoTracks) {
     testUtils::testNotesAndChords(monoEvents1, result.m_noteTracks[1]);
 
     const std::vector<bw_music::TrackEventHolder> otherEvents = {
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M}},
         bw_music::NoteOnEvent{babelwires::Rational(3, 4), 74},
         bw_music::ChordOffEvent{babelwires::Rational(1, 2)},
-        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+        bw_music::ChordOnEvent{0, {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
         bw_music::NoteOffEvent{babelwires::Rational(1, 4), 74},
         bw_music::NoteOnEvent{0, 72},
         bw_music::NoteOffEvent{babelwires::Rational(3, 4), 72},
@@ -388,8 +388,8 @@ TEST(MonophonicSubtracksProcessorTest, processor) {
     EXPECT_EQ(output.getSbtrks().getSize(), 2);
     testUtils::testSimpleNotes({48, 50, 52, 53}, output.getSbtrks().getEntry(0).get());
     testUtils::testSimpleNotes({72, 74, 76, 77}, output.getSbtrks().getEntry(1).get());
-    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                           {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                           {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
                           output.getOther().get());
 
     processor.getInput().clearChanges();
@@ -403,7 +403,7 @@ TEST(MonophonicSubtracksProcessorTest, processor) {
     testUtils::testSimpleNotes({72, 74, 76, 77}, output.getSbtrks().getEntry(0).get());
     testUtils::testSimpleNotes({48, 50, 52, 53}, output.getSbtrks().getEntry(1).get());
     EXPECT_EQ(output.getSbtrks().getEntry(2).get().getNumEvents(), 0);
-    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-                           {bw_music::PitchClass::Value::D, bw_music::ChordType::ChordType::Value::m}},
+    testUtils::testChords({{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+                           {bw_music::PitchClass::Value::D, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m}},
                           output.getOther().get());
 }

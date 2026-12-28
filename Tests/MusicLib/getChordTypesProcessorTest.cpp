@@ -19,20 +19,20 @@ class GetChordTypesProcessorTest : public ::testing::Test {
   protected:
     bw_music::Track getTrackOfChords() {
         return testUtils::getTrackOfChords({
-            {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordType::ChordType::Value::M},
-            {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordType::ChordType::Value::m},
-            {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordType::ChordType::Value::dim},
-            {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordType::ChordType::Value::aug},
-            {bw_music::PitchClass::PitchClass::Value::G, bw_music::ChordType::ChordType::Value::M},
+            {bw_music::PitchClass::PitchClass::Value::C, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
+            {bw_music::PitchClass::PitchClass::Value::E, bw_music::ChordTypeEnum::ChordTypeEnum::Value::m},
+            {bw_music::PitchClass::PitchClass::Value::Gsh, bw_music::ChordTypeEnum::ChordTypeEnum::Value::dim},
+            {bw_music::PitchClass::PitchClass::Value::A, bw_music::ChordTypeEnum::ChordTypeEnum::Value::aug},
+            {bw_music::PitchClass::PitchClass::Value::G, bw_music::ChordTypeEnum::ChordTypeEnum::Value::M},
         });
     }
 
-    void testSetOfChords(std::set<bw_music::ChordType::Value> chordTypes) {
+    void testSetOfChords(std::set<bw_music::ChordTypeEnum::Value> chordTypes) {
         EXPECT_EQ(chordTypes.size(), 4);
-        EXPECT_NE(chordTypes.find(bw_music::ChordType::Value::M), chordTypes.end());
-        EXPECT_NE(chordTypes.find(bw_music::ChordType::Value::m), chordTypes.end());
-        EXPECT_NE(chordTypes.find(bw_music::ChordType::Value::dim), chordTypes.end());
-        EXPECT_NE(chordTypes.find(bw_music::ChordType::Value::aug), chordTypes.end());
+        EXPECT_NE(chordTypes.find(bw_music::ChordTypeEnum::Value::M), chordTypes.end());
+        EXPECT_NE(chordTypes.find(bw_music::ChordTypeEnum::Value::m), chordTypes.end());
+        EXPECT_NE(chordTypes.find(bw_music::ChordTypeEnum::Value::dim), chordTypes.end());
+        EXPECT_NE(chordTypes.find(bw_music::ChordTypeEnum::Value::aug), chordTypes.end());
     }
 
     testUtils::TestLog m_log;

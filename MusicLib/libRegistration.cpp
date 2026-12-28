@@ -44,8 +44,8 @@ void bw_music::registerLib(babelwires::Context& context) {
     babelwires::ProcessorFactoryRegistry& processorFactoryRegistry = context.get<babelwires::ProcessorFactoryRegistry>();
 
     typeSystem.addType<DefaultTrackType>();
-    typeSystem.addType<ChordType>();
-    typeSystem.addType<NoChord>();
+    typeSystem.addType<ChordTypeEnum>();
+    typeSystem.addType<NoChordEnum>();
     typeSystem.addType<PitchClass>();
     typeSystem.addType<PitchEnum>();
     typeSystem.addType<BuiltInPercussionInstruments>();

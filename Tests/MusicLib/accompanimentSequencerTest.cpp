@@ -74,9 +74,9 @@ class AccompanimentSequencerTest : public MusicLibTestFixture {
 TEST_F(AccompanimentSequencerTest, SimpleContiguousChords) {
     // Set a chord track
     bw_music::Track chordTrack = testUtils::getTrackOfChords(
-        {{bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, bw_music::Duration(2)},
-         {bw_music::PitchClass::Value::F, bw_music::ChordType::Value::m, bw_music::Duration(2)},
-         {bw_music::PitchClass::Value::G, bw_music::ChordType::Value::dim, bw_music::Duration(2)}});
+        {{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, bw_music::Duration(2)},
+         {bw_music::PitchClass::Value::F, bw_music::ChordTypeEnum::Value::m, bw_music::Duration(2)},
+         {bw_music::PitchClass::Value::G, bw_music::ChordTypeEnum::Value::dim, bw_music::Duration(2)}});
     setChordTrack(std::move(chordTrack));
 
     // Process
@@ -104,8 +104,8 @@ TEST_F(AccompanimentSequencerTest, SimpleContiguousChords) {
 TEST_F(AccompanimentSequencerTest, GapBetweenChords) {
     // Set a chord track
     bw_music::Track chordTrack = testUtils::getTrackOfChords(
-        {{bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, bw_music::Duration(2)},
-         {bw_music::PitchClass::Value::G, bw_music::ChordType::Value::dim, bw_music::Duration(2),
+        {{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, bw_music::Duration(2)},
+         {bw_music::PitchClass::Value::G, bw_music::ChordTypeEnum::Value::dim, bw_music::Duration(2),
           bw_music::Duration(2)}});
     setChordTrack(std::move(chordTrack));
 
@@ -162,10 +162,10 @@ TEST_F(AccompanimentSequencerTest, GapBetweenChords) {
 TEST_F(AccompanimentSequencerTest, UnevenGapsAtStartAndEnd) {
     // Set a chord track
     bw_music::Track chordTrack = testUtils::getTrackOfChords(
-        {{bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, bw_music::Duration(2),
+        {{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, bw_music::Duration(2),
           bw_music::Duration(5, 4)},
-         {bw_music::PitchClass::Value::F, bw_music::ChordType::Value::m, bw_music::Duration(2)},
-         {bw_music::PitchClass::Value::G, bw_music::ChordType::Value::dim, bw_music::Duration(2)}});
+         {bw_music::PitchClass::Value::F, bw_music::ChordTypeEnum::Value::m, bw_music::Duration(2)},
+         {bw_music::PitchClass::Value::G, bw_music::ChordTypeEnum::Value::dim, bw_music::Duration(2)}});
     chordTrack.setDuration(bw_music::Duration(20));
     setChordTrack(std::move(chordTrack));
 
@@ -239,8 +239,8 @@ TEST_F(AccompanimentSequencerTest, UnevenGapsAtStartAndEnd) {
 TEST_F(AccompanimentSequencerTest, CleanGapBetweenChords) {
     // Set a chord track
     bw_music::Track chordTrack = testUtils::getTrackOfChords(
-        {{bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, bw_music::Duration(2)},
-         {bw_music::PitchClass::Value::G, bw_music::ChordType::Value::dim, bw_music::Duration(3, 2),
+        {{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, bw_music::Duration(2)},
+         {bw_music::PitchClass::Value::G, bw_music::ChordTypeEnum::Value::dim, bw_music::Duration(3, 2),
           bw_music::Duration(1, 2)}});
     setChordTrack(std::move(chordTrack));
 
@@ -296,8 +296,8 @@ TEST_F(AccompanimentSequencerTest, CleanGapBetweenChords) {
 TEST_F(AccompanimentSequencerTest, MessyGapBetweenChords) {
     // Set a chord track
     bw_music::Track chordTrack = testUtils::getTrackOfChords(
-        {{bw_music::PitchClass::Value::C, bw_music::ChordType::Value::M, bw_music::Duration(17, 8)},
-         {bw_music::PitchClass::Value::G, bw_music::ChordType::Value::dim, bw_music::Duration(9, 8),
+        {{bw_music::PitchClass::Value::C, bw_music::ChordTypeEnum::Value::M, bw_music::Duration(17, 8)},
+         {bw_music::PitchClass::Value::G, bw_music::ChordTypeEnum::Value::dim, bw_music::Duration(9, 8),
           bw_music::Duration(6, 8)}});
     setChordTrack(std::move(chordTrack));
 
