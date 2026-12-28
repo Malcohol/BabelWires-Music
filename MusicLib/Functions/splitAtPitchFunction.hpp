@@ -9,6 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
+#include <MusicLib/pitch.hpp>
 #include <MusicLib/Types/Track/track.hpp>
 
 #include <BaseLib/Result/result.hpp>

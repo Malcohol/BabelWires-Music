@@ -9,6 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
+#include <MusicLib/pitch.hpp>
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/startEventInterface.hpp>
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/transposable.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>

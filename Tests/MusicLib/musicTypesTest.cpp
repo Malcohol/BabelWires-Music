@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/pitch.hpp>
 
 #include <BaseLib/Result/result.hpp>
 

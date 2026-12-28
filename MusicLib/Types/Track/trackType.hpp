@@ -10,6 +10,7 @@
 #include <MusicLib/musicLibExport.hpp>
 
 #include <BabelWiresLib/TypeSystem/type.hpp>
+#include <BabelWiresLib/TypeSystem/registeredType.hpp>
 
 #include <MusicLib/musicTypes.hpp>
 

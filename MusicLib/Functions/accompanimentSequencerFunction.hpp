@@ -9,8 +9,10 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <BabelWiresLib/TypeSystem/valueHolder.hpp>
 #include <MusicLib/Types/Track/track.hpp>
+
+#include <BabelWiresLib/TypeSystem/valueHolder.hpp>
+#include <BabelWiresLib/TypeSystem/typeSystem.hpp>
 
 #include <BaseLib/Result/result.hpp>
 
