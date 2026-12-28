@@ -9,7 +9,7 @@
 
 namespace {
     babelwires::Range<babelwires::Fixed::NativeType> getBpmRangeNumerator() {
-        const auto bpmRange = bw_music::TempoValue::getBpmRangeRounded(2);
+        const auto bpmRange = bw_music::Tempo::getBpmRangeRounded(2);
         return {babelwires::Fixed::assertFromDouble(bpmRange.m_min, 2).getNumerator(),
                 babelwires::Fixed::assertFromDouble(bpmRange.m_max, 2).getNumerator()};
     }

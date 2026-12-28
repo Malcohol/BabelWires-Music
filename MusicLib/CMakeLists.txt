@@ -58,7 +58,7 @@ SET( MUSICLIB_SRCS
 	Percussion/builtInPercussionInstruments.cpp
 	Percussion/percussionSetWithPitchMap.cpp
 	Utilities/monophonicNoteIterator.cpp
-	Utilities/tempoValue.cpp
+	DataTypes/tempo.cpp
 	Utilities/musicUtilities.cpp
 	Utilities/trackValidator.cpp
 	libRegistration.cpp

@@ -110,7 +110,7 @@ std::unique_ptr<smf::SmfTrackEventConsumer> smf::SmfConsumer::onTrack(std::uint1
 
 babelwires::Result smf::SmfConsumer::readTempoEvent(int trackIndex, bw_music::Duration absoluteTime,
                                                     std::uint32_t tempoValue) {
-    ASSIGN_OR_ERROR(const auto tempo, bw_music::TempoValue::fromMicrosecondsPerQuaternote(tempoValue));
+    ASSIGN_OR_ERROR(const auto tempo, bw_music::Tempo::fromMicrosecondsPerQuaternote(tempoValue));
 
     // The byte parser delivers events in global time order.
     assert(!m_hasGlobalTempoEvents || (absoluteTime >= m_timeOfLastGlobalTempoEvent));

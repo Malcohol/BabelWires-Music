@@ -9,14 +9,14 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/Utilities/tempoValue.hpp>
+#include <MusicLib/DataTypes/tempo.hpp>
 
 #include <BabelWiresLib/Types/Fixed/fixedType.hpp>
 
 namespace bw_music {
 
     /// TempoType is a FixedType for holding a tempo value in bpm to 2 decimal places.
-    /// The range is defined by TempoValue::getBpmRangeRounded(2) and the default is 120.00.
+    /// The range is defined by Tempo::getBpmRangeRounded(2) and the default is 120.00.
     class MUSICLIB_API TempoType : public babelwires::FixedType {
       public:
         DOWNCASTABLE(TempoType, babelwires::FixedType);

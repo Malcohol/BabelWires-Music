@@ -15,7 +15,7 @@
 
 #include <MusicLib/Types/Track/TrackEvents/trackEventCommon.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
-#include <MusicLib/Utilities/tempoValue.hpp>
+#include <MusicLib/DataTypes/tempo.hpp>
 #include <MusicLib/duration.hpp>
 
 #include <BaseLib/IO/dataSource.hpp>

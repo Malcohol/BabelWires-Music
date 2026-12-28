@@ -118,7 +118,7 @@ void smf::SmfWriter::writeModelDuration(const bw_music::Duration& time,
     writeVariableLengthQuantity(static_cast<std::uint32_t>(std::min(ticks, maxDelta)));
 }
 
-void smf::SmfWriter::writeTempoEvent(bw_music::TempoValue tempo) {
+void smf::SmfWriter::writeTempoEvent(bw_music::Tempo tempo) {
     m_os->put(0xffu);
     m_os->put(0x51u);
     m_os->put(0x03u);

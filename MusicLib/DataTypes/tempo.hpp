@@ -10,45 +10,45 @@
 #include <MusicLib/musicLibExport.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
-#include <MusicLib/Utilities/tempoValue.hpp>
+#include <MusicLib/DataTypes/tempo.hpp>
 
 #include <BaseLib/Result/result.hpp>
 
 namespace bw_music {
 
     /// A representation of tempo that allows safe round-tripping to and from MIDI tempo storage.
-    class MUSICLIB_API TempoValue {
+    class MUSICLIB_API Tempo {
       public:
-        TempoValue() = default;
+        Tempo() = default;
 
-        /// Construct a TempoValue from a tempo in beats per minute.
+        /// Construct a Tempo from a tempo in beats per minute.
         /// Returns an error if the value cannot be represented (ignoring loss of precision within the accepted range).
-        static babelwires::ResultT<TempoValue> fromBpm(double bpm);
+        static babelwires::ResultT<Tempo> fromBpm(double bpm);
 
-        /// Construct a TempoValue from a tempo in beats per minute.
+        /// Construct a Tempo from a tempo in beats per minute.
         /// Clamps the value to the representable range if it cannot be represented (ignoring loss of precision within
         /// the accepted range).
-        static TempoValue tryFromBpm(double bpm);
+        static Tempo tryFromBpm(double bpm);
 
-        /// Construct a TempoValue from a tempo in beats per minute.
+        /// Construct a Tempo from a tempo in beats per minute.
         /// Asserts that the value can be represented (ignoring loss of precision within the accepted range).
-        static TempoValue assertFromBpm(double bpm);
+        static Tempo assertFromBpm(double bpm);
 
-        /// Construct a TempoValue from an integer in the range [0x000001, 0xFFFFFF] representing the number of
+        /// Construct a Tempo from an integer in the range [0x000001, 0xFFFFFF] representing the number of
         /// microseconds per quarter note. Returns an error if the value is out of range.
-        static babelwires::ResultT<TempoValue> fromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote);
+        static babelwires::ResultT<Tempo> fromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote);
 
-        /// Construct a TempoValue from an integer in the range [0x000001, 0xFFFFFF] representing the number of
+        /// Construct a Tempo from an integer in the range [0x000001, 0xFFFFFF] representing the number of
         /// microseconds per quarter note. Clamps the value if it is out of range.
-        static TempoValue tryFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote);
+        static Tempo tryFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote);
 
-        /// Construct a TempoValue from an integer in the range [0x000001, 0xFFFFFF] representing the number of
+        /// Construct a Tempo from an integer in the range [0x000001, 0xFFFFFF] representing the number of
         /// microseconds per quarter note. Asserts that the value is in range.
-        static TempoValue assertFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote);
+        static Tempo assertFromMicrosecondsPerQuaternote(std::uint32_t microsecondsPerQuaternote);
 
-        /// Get the range of representable TempoValue values.
+        /// Get the range of representable Tempo values.
         /// Note: Use getBpmRangeRounded rather than e.g. getRange.m_min.getRoundedBpm.
-        static babelwires::Range<TempoValue> getRange();
+        static babelwires::Range<Tempo> getRange();
 
         /// Get the tempo in beats per minute.
         double getBpm() const;
@@ -63,7 +63,7 @@ namespace bw_music {
         /// Get the tempo in beats per minute, rounded to the specified number of decimal places.
         /// Use this instead of roundTo(tempo.getBpm(), decimalPlaces), since the latter isn't guaranteed to be valid
         /// for all TempoValues. Decimal places must be between 0 and c_maxPrecisionDecimalPlaces inclusive.
-        /// If the returned value is converted back to a TempoValue, that value is not guaranteed to be the same as
+        /// If the returned value is converted back to a Tempo, that value is not guaranteed to be the same as
         /// this.
         double getBpmRounded(int decimalPlaces) const;
 
@@ -84,18 +84,18 @@ namespace bw_music {
         /// desirable. The returned ranges are: [4, 7811], [3.6, 2462.6], [3.58, 775.72] and [3.577, 245.316]
         static babelwires::Range<double> getBpmStableRangeRounded(int lowDecimalPlaces);
 
-        bool operator==(const TempoValue& other) const = default;
-        auto operator<=>(const TempoValue& other) const {
+        bool operator==(const Tempo& other) const = default;
+        auto operator<=>(const Tempo& other) const {
             return other.m_microsecondsPerQuaternote <=> m_microsecondsPerQuaternote;
         }
 
         /// Serialization
         std::string serializeToString() const;
-        static babelwires::ResultT<TempoValue> deserializeFromString(std::string_view str);
+        static babelwires::ResultT<Tempo> deserializeFromString(std::string_view str);
 
       private:
         /// Construct from a TempoStorage value.
-        TempoValue(std::uint32_t microsecondsPerQuaternote);
+        Tempo(std::uint32_t microsecondsPerQuaternote);
 
       private:
         // Default to 120 BPM
@@ -104,8 +104,8 @@ namespace bw_music {
 } // namespace bw_music
 
 namespace std {
-    template <> struct hash<bw_music::TempoValue> {
-        std::size_t operator()(const bw_music::TempoValue& tempo) const noexcept {
+    template <> struct hash<bw_music::Tempo> {
+        std::size_t operator()(const bw_music::Tempo& tempo) const noexcept {
             return std::hash<std::uint32_t>()(tempo.getMicrosecondsPerQuaternote());
         }
     };
