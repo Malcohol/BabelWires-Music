@@ -16,7 +16,6 @@
 #include <BaseLib/Result/result.hpp>
 #include <BaseLib/common.hpp>
 
-#include <cstdint>
 #include <string>
 
 /// Note: Not trying to match the representation from XF, because I don't currently know how to transpose those

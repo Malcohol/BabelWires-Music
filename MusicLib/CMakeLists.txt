@@ -33,6 +33,7 @@ SET( MUSICLIB_SRCS
 	Types/chord.cpp
 	Types/chordTypeSet.cpp
 	Types/genericAccompaniment.cpp
+	Types/keySignature.cpp
  	Types/pitch.cpp
 	Types/Tempo/tempoType.cpp
 	Types/Track/TrackEvents/chordEvents.cpp
