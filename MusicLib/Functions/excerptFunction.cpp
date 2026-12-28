@@ -11,13 +11,13 @@
 
 #include <set>
 
-babelwires::ResultT<bw_music::Track> bw_music::getTrackExcerpt(const Track& trackIn, ModelDuration start,
-                                                           ModelDuration duration) {
+babelwires::ResultT<bw_music::Track> bw_music::getTrackExcerpt(const Track& trackIn, Duration start,
+                                                           Duration duration) {
     TrackBuilder trackOut;
 
-    ModelDuration end = start + duration;
-    ModelDuration timeProcessed;
-    ModelDuration timeOfCurrentEvent;
+    Duration end = start + duration;
+    Duration timeProcessed;
+    Duration timeOfCurrentEvent;
 
     auto it = trackIn.begin();
 

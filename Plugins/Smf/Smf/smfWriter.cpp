@@ -93,10 +93,10 @@ void smf::SmfWriter::writeVariableLengthQuantity(std::uint32_t i) {
     m_os->put(i & 0x7f);
 }
 
-void smf::SmfWriter::writeModelDuration(const bw_music::ModelDuration& time,
-                                       const bw_music::ModelDuration& previousTime) {
+void smf::SmfWriter::writeModelDuration(const bw_music::Duration& time,
+                                       const bw_music::Duration& previousTime) {
     assert((previousTime >= 0) && (time >= previousTime));
-    const auto toTicks = [this](const bw_music::ModelDuration& absoluteTime) {
+    const auto toTicks = [this](const bw_music::Duration& absoluteTime) {
         const std::int64_t scaled = static_cast<std::int64_t>(absoluteTime.getNumerator()) * m_division * 4;
         const std::int64_t denominator = absoluteTime.getDenominator();
         if ((scaled % denominator != 0) && !m_warnedAboutRounding) {
@@ -148,7 +148,7 @@ void smf::SmfWriter::writeHeaderChunk(const OutputTracks& tracks) {
     constexpr std::uint64_t maxDivision = 0x7fff;
     std::uint64_t requiredDivision = 1;
     // Model durations are in whole notes; MIDI divisions are ticks per quarter note.
-    const auto includeDuration = [&requiredDivision](bw_music::ModelDuration duration) {
+    const auto includeDuration = [&requiredDivision](bw_music::Duration duration) {
         if (requiredDivision > maxDivision) {
             return;
         }
@@ -199,8 +199,8 @@ void smf::SmfWriter::write14bitControllerEventContents(int channelNumber, babelw
 }
 
 smf::SmfWriter::WriteTrackEventResult
-smf::SmfWriter::writeInstrumentSelection(int channelNumber, bw_music::ModelDuration eventTime,
-                                         bw_music::ModelDuration previousEventTime,
+smf::SmfWriter::writeInstrumentSelection(int channelNumber, bw_music::Duration eventTime,
+                                         bw_music::Duration previousEventTime,
                                          const bw_music::SelectInstrumentEvent& selection) {
     const auto spec = getSmfSequenceConst().getMeta().getSpec().get();
     if (m_channelSetup[channelNumber].m_kitIfPercussion) {
@@ -268,8 +268,8 @@ smf::SmfWriter::writeInstrumentSelection(int channelNumber, bw_music::ModelDurat
 }
 
 smf::SmfWriter::WriteTrackEventResult
-smf::SmfWriter::writeTrackEvent(int channelNumber, bw_music::ModelDuration eventTime,
-                               bw_music::ModelDuration previousEventTime, const bw_music::TrackEvent& e) {
+smf::SmfWriter::writeTrackEvent(int channelNumber, bw_music::Duration eventTime,
+                               bw_music::Duration previousEventTime, const bw_music::TrackEvent& e) {
     // Channel number -1 is used for global events such as tempo.
     assert(channelNumber >= -1);
     assert(channelNumber <= 15);
@@ -377,7 +377,7 @@ smf::SmfWriter::writeTrackEvent(int channelNumber, bw_music::ModelDuration event
 void smf::SmfWriter::writeTrackEvents(const std::vector<ChannelAndTrack>& tracks) {
     const int numTracks = tracks.size();
 
-    bw_music::ModelDuration trackDuration = 0;
+    bw_music::Duration trackDuration = 0;
 
     // TODO Use the mergeFunction to multiplex the channels.
 
@@ -389,11 +389,11 @@ void smf::SmfWriter::writeTrackEvents(const std::vector<ChannelAndTrack>& tracks
         traversers.back().leastUpperBoundDuration(trackDuration);
     }
 
-    bw_music::ModelDuration timeSinceStart = 0;
-    bw_music::ModelDuration timeOfLastEvent = 0;
+    bw_music::Duration timeSinceStart = 0;
+    bw_music::Duration timeOfLastEvent = 0;
     bool hasMoreEvents = true;
     while (hasMoreEvents) {
-        bw_music::ModelDuration timeToNextEvent = trackDuration - timeSinceStart;
+        bw_music::Duration timeToNextEvent = trackDuration - timeSinceStart;
         for (int i = 0; i < numTracks; ++i) {
             traversers[i].greatestLowerBoundNextEvent(timeToNextEvent);
         }
@@ -403,7 +403,7 @@ void smf::SmfWriter::writeTrackEvents(const std::vector<ChannelAndTrack>& tracks
             const int channelNumber = std::get<0>(tracks[i]);
             traversers[i].advance(timeToNextEvent, [this, &timeToNextEvent, &timeOfLastEvent, &timeSinceStart,
                                                     channelNumber](const bw_music::TrackEvent& event) {
-                const bw_music::ModelDuration eventTime = timeSinceStart + timeToNextEvent;
+                const bw_music::Duration eventTime = timeSinceStart + timeToNextEvent;
                 const auto result = writeTrackEvent(channelNumber, eventTime, timeOfLastEvent, event);
                 if (result == WriteTrackEventResult::Written) {
                     timeOfLastEvent = eventTime;

@@ -6,7 +6,7 @@
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
 
-inline bw_music::NoteEvent::NoteEvent(ModelDuration timeSinceLastEvent, Pitch pitch)
+inline bw_music::NoteEvent::NoteEvent(Duration timeSinceLastEvent, Pitch pitch)
     : TrackEvent(timeSinceLastEvent)
     , m_pitch(pitch) {}
 
@@ -24,22 +24,22 @@ inline void bw_music::NoteEventWithVelocity::setVelocityStorage(VelocityStorage 
 
 inline bw_music::VelocityStorage bw_music::NoteEventWithVelocity::getVelocityStorage() const { return m_velocity; }
 
-inline bw_music::NoteEventWithVelocity::NoteEventWithVelocity(ModelDuration timeSinceLastEvent, Pitch pitch, double velocity)
+inline bw_music::NoteEventWithVelocity::NoteEventWithVelocity(Duration timeSinceLastEvent, Pitch pitch, double velocity)
     : NoteEvent(timeSinceLastEvent, pitch)
     , m_velocity(VelocityStorage::assertFromNormalizedDouble(velocity)) {}
 
-inline bw_music::NoteEventWithVelocity::NoteEventWithVelocity(ModelDuration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity)
+inline bw_music::NoteEventWithVelocity::NoteEventWithVelocity(Duration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity)
     : NoteEvent(timeSinceLastEvent, pitch)
     , m_velocity(velocity) {}
 
-inline bw_music::NoteOnEvent::NoteOnEvent(ModelDuration timeSinceLastEvent, Pitch pitch, double velocity)
+inline bw_music::NoteOnEvent::NoteOnEvent(Duration timeSinceLastEvent, Pitch pitch, double velocity)
     : NoteEventWithVelocity(timeSinceLastEvent, pitch, velocity) {}
 
-inline bw_music::NoteOnEvent::NoteOnEvent(ModelDuration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity)
+inline bw_music::NoteOnEvent::NoteOnEvent(Duration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity)
     : NoteEventWithVelocity(timeSinceLastEvent, pitch, velocity) {}
 
-inline bw_music::NoteOffEvent::NoteOffEvent(ModelDuration timeSinceLastEvent, Pitch pitch, double velocity)
+inline bw_music::NoteOffEvent::NoteOffEvent(Duration timeSinceLastEvent, Pitch pitch, double velocity)
     : NoteEventWithVelocity(timeSinceLastEvent, pitch, velocity) {}
 
-inline bw_music::NoteOffEvent::NoteOffEvent(ModelDuration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity)
+inline bw_music::NoteOffEvent::NoteOffEvent(Duration timeSinceLastEvent, Pitch pitch, VelocityStorage velocity)
     : NoteEventWithVelocity(timeSinceLastEvent, pitch, velocity) {}

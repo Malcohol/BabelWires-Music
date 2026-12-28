@@ -27,7 +27,7 @@ namespace {
     };
 
     struct TrackInfo {
-        bw_music::ModelDuration m_timeSinceLastEvent;
+        bw_music::Duration m_timeSinceLastEvent;
         bw_music::TrackEvent::GroupKey::GroupValue m_activeValue = bw_music::TrackEvent::GroupKey::c_notAValue;
     };
 
@@ -40,7 +40,7 @@ namespace {
 
     using PitchSet = std::set<bw_music::TrackEvent::GroupKey::GroupValue>;
 
-    void moveEventToOtherTrack(bw_music::ModelDuration& timeSinceLastEventOther, bw_music::TrackEventHolder& event,
+    void moveEventToOtherTrack(bw_music::Duration& timeSinceLastEventOther, bw_music::TrackEventHolder& event,
                                TrackBuilders& result) {
         event->setTimeSinceLastEvent(timeSinceLastEventOther);
         result.m_other.addEvent(event.release());
@@ -112,7 +112,7 @@ namespace {
         return {trackToUse, shouldEvict};
     }
 
-    void assignNoteEventsToTracks(std::vector<TrackInfo>& trackInfos, bw_music::ModelDuration& timeSinceLastEventOther,
+    void assignNoteEventsToTracks(std::vector<TrackInfo>& trackInfos, bw_music::Duration& timeSinceLastEventOther,
                                   std::vector<NoteEventInfo>& noteEvents, PitchSet& evictedPitches,
                                   bw_music::MonophonicSubtracksPolicyEnum::Value policy,
                                   TrackBuilders& result) {
@@ -171,7 +171,7 @@ babelwires::ResultT<bw_music::MonophonicSubtracksResult> bw_music::getMonophonic
     std::vector<TrackInfo> trackInfos;
     trackInfos.resize(numTracks);
     builders.m_noteTracks.resize(numTracks);
-    ModelDuration timeSinceLastEventOther;
+    Duration timeSinceLastEventOther;
 
     std::vector<NoteEventInfo> noteEventsNow;
     PitchSet evictedPitches;

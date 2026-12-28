@@ -10,11 +10,11 @@
 #include <cassert>
 #include <cmath>
 
-inline bw_music::TempoEvent::TempoEvent(ModelDuration timeSinceLastEvent, double bpm)
+inline bw_music::TempoEvent::TempoEvent(Duration timeSinceLastEvent, double bpm)
     : TempoEvent(timeSinceLastEvent, bw_music::TempoValue::assertFromBpm(bpm)) {
 }
 
-inline bw_music::TempoEvent::TempoEvent(ModelDuration timeSinceLastEvent, bw_music::TempoValue value)
+inline bw_music::TempoEvent::TempoEvent(Duration timeSinceLastEvent, bw_music::TempoValue value)
     : TrackEvent(timeSinceLastEvent)
     , m_tempo(value) {
 }

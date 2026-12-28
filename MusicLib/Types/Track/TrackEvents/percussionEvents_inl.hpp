@@ -6,13 +6,13 @@
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
 
-inline bw_music::PercussionEvent::PercussionEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument,
+inline bw_music::PercussionEvent::PercussionEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument,
                                                   double velocity)
     : TrackEvent(timeSinceLastEvent)
     , m_instrument(instrument)
     , m_velocity(VelocityStorage::assertFromNormalizedDouble(velocity)) {}
 
-inline bw_music::PercussionEvent::PercussionEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument,
+inline bw_music::PercussionEvent::PercussionEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument,
                                                   VelocityStorage velocity)
     : TrackEvent(timeSinceLastEvent)
     , m_instrument(instrument)
@@ -32,18 +32,18 @@ inline void bw_music::PercussionEvent::setVelocityStorage(VelocityStorage veloci
 
 inline bw_music::VelocityStorage bw_music::PercussionEvent::getVelocityStorage() const { return m_velocity; }
 
-inline bw_music::PercussionOnEvent::PercussionOnEvent(ModelDuration timeSinceLastEvent,
+inline bw_music::PercussionOnEvent::PercussionOnEvent(Duration timeSinceLastEvent,
                                                       babelwires::ShortId instrument, double velocity)
     : PercussionEvent(timeSinceLastEvent, instrument, velocity) {}
 
-inline bw_music::PercussionOnEvent::PercussionOnEvent(ModelDuration timeSinceLastEvent,
+inline bw_music::PercussionOnEvent::PercussionOnEvent(Duration timeSinceLastEvent,
                                                       babelwires::ShortId instrument, VelocityStorage velocity)
     : PercussionEvent(timeSinceLastEvent, instrument, velocity) {}
 
-inline bw_music::PercussionOffEvent::PercussionOffEvent(ModelDuration timeSinceLastEvent,
+inline bw_music::PercussionOffEvent::PercussionOffEvent(Duration timeSinceLastEvent,
                                                         babelwires::ShortId instrument, double velocity)
     : PercussionEvent(timeSinceLastEvent, instrument, velocity) {}
 
-inline bw_music::PercussionOffEvent::PercussionOffEvent(ModelDuration timeSinceLastEvent,
+inline bw_music::PercussionOffEvent::PercussionOffEvent(Duration timeSinceLastEvent,
                                                         babelwires::ShortId instrument, VelocityStorage velocity)
     : PercussionEvent(timeSinceLastEvent, instrument, velocity) {}

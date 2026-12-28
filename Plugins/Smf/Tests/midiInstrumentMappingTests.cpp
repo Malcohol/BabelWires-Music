@@ -295,13 +295,13 @@ TEST(MidiInstrumentMappingTest, importsCompleteFixtureCatalogs) {
         ASSERT_EQ(sequence.getMeta().getSpec().get(), fixture.m_spec);
         ASSERT_EQ(sequence.getInstanceType().getIndexOfTag(sequence.getSelectedTag()), 0);
         const auto timeOf = [&raw](std::uint64_t ticks) {
-            return bw_music::ModelDuration(ticks, raw.m_division * 4);
+            return bw_music::Duration(ticks, raw.m_division * 4);
         };
 
         const auto state = sequence.getInstSt().tryGetTrack(0);
         ASSERT_TRUE(state);
         EXPECT_EQ(state->get().getDuration(), timeOf(raw.m_endTicks));
-        bw_music::ModelDuration selectionTime = 0;
+        bw_music::Duration selectionTime = 0;
         std::size_t selectionIndex = 0;
         for (const auto& event : state->get()) {
             selectionTime += event.getTimeSinceLastEvent();
@@ -319,7 +319,7 @@ TEST(MidiInstrumentMappingTest, importsCompleteFixtureCatalogs) {
         const auto channel = sequence.getTrcks0().tryGetTrack(0);
         ASSERT_TRUE(channel);
         EXPECT_EQ(channel->get().getDuration(), timeOf(raw.m_endTicks));
-        bw_music::ModelDuration noteTime = 0;
+        bw_music::Duration noteTime = 0;
         std::size_t noteIndex = 0;
         for (const auto& event : channel->get()) {
             noteTime += event.getTimeSinceLastEvent();

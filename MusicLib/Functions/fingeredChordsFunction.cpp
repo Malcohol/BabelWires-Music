@@ -206,7 +206,7 @@ babelwires::ResultT<bw_music::Track> bw_music::fingeredChordsFunction(const Trac
     TrackBuilder trackOut;
 
     ActivePitches activePitches;
-    ModelDuration timeSinceLastChordEvent = 0;
+    Duration timeSinceLastChordEvent = 0;
     Chord currentChord;
 
     for (const auto& event : iterateOver<NoteEvent>(sourceTrack)) {

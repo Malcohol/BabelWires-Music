@@ -42,9 +42,9 @@ namespace bw_music {
         void setVelocityStorage(VelocityStorage velocity);
 
       protected:
-        PercussionEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument, double velocity);
+        PercussionEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument, double velocity);
 
-        PercussionEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument, VelocityStorage velocity);
+        PercussionEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument, VelocityStorage velocity);
 
         bool doIsPayloadEqual(const TrackEvent& other) const override;
 
@@ -60,16 +60,16 @@ namespace bw_music {
         QUERYABLE_INTERFACE_PROVIDER(PercussionEvent, StartEventInterface);
         static constexpr VelocityStorage c_defaultVelocity = 0xffff_mmv16;
 
-        PercussionOnEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument, double velocity);
+        PercussionOnEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument, double velocity);
 
-        PercussionOnEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument,
+        PercussionOnEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument,
                           VelocityStorage velocity = c_defaultVelocity);
-        void createEndEvent(TrackEventHolder& dest, ModelDuration timeSinceLastEvent) const override;
+        void createEndEvent(TrackEventHolder& dest, Duration timeSinceLastEvent) const override;
         virtual std::size_t getHash() const override;
         virtual GroupingInfo getGroupingInfo() const override;
 
       public:
-        template <std::integral Integral> PercussionOnEvent(ModelDuration, babelwires::ShortId, Integral) = delete;
+        template <std::integral Integral> PercussionOnEvent(Duration, babelwires::ShortId, Integral) = delete;
     };
 
     /// The end of a percussion event.
@@ -78,16 +78,16 @@ namespace bw_music {
         STREAM_EVENT(PercussionOffEvent);
         static constexpr VelocityStorage c_defaultVelocity = MinMaxValue16::assertFromUnsigned<7>(64u);
 
-        PercussionOffEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument, double velocity);
+        PercussionOffEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument, double velocity);
 
-        PercussionOffEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument,
+        PercussionOffEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument,
                            VelocityStorage velocity = c_defaultVelocity);
 
         virtual std::size_t getHash() const override;
         virtual GroupingInfo getGroupingInfo() const override;
 
       public:
-        template <std::integral Integral> PercussionOffEvent(ModelDuration, babelwires::ShortId, Integral) = delete;
+        template <std::integral Integral> PercussionOffEvent(Duration, babelwires::ShortId, Integral) = delete;
     };
 
 } // namespace bw_music

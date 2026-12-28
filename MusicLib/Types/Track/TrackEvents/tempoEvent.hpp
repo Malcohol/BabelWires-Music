@@ -22,10 +22,10 @@ namespace bw_music {
 
         /// Construct from a tempo value in beats per minute.
         /// Asserts that the value is positive and representable in MIDI tempo storage.
-        TempoEvent(ModelDuration timeSinceLastEvent, double bpm);
+        TempoEvent(Duration timeSinceLastEvent, double bpm);
 
         /// Construct from a TempoStorage value.
-        TempoEvent(ModelDuration timeSinceLastEvent, TempoValue value);
+        TempoEvent(Duration timeSinceLastEvent, TempoValue value);
 
         /// Get the tempo in beats per minute.
         double getBpm() const;
@@ -37,7 +37,7 @@ namespace bw_music {
         std::size_t getHash() const override;
 
       public:
-        template <std::integral Integral> TempoEvent(ModelDuration, Integral) = delete;
+        template <std::integral Integral> TempoEvent(Duration, Integral) = delete;
 
       protected:
         bool doIsPayloadEqual(const TrackEvent& other) const override;

@@ -219,7 +219,7 @@ babelwires::ResultT<bw_music::Track> bw_music::mapChordsFunction(const babelwire
     ChordMapApplicator mapApplicator(typeSystem, chordMapValue);
 
     TrackBuilder trackOut;
-    ModelDuration totalEventDuration;
+    Duration totalEventDuration;
 
     std::optional<bw_music::Chord> silenceToChordChord = mapApplicator.getNoChordTarget();
 
@@ -231,7 +231,7 @@ babelwires::ResultT<bw_music::Track> bw_music::mapChordsFunction(const babelwire
         chordToSilencePending,
     } state = pending;
 
-    ModelDuration timeSinceLastEvent;
+    Duration timeSinceLastEvent;
 
     for (auto it = sourceTrack.begin(); it != sourceTrack.end(); ++it) {
         timeSinceLastEvent += it->getTimeSinceLastEvent();

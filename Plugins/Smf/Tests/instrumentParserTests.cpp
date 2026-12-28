@@ -39,7 +39,7 @@ namespace {
 
     void expectChannelOnsets(const bw_music::Track& track, std::span<const ExpectedOnset> expected) {
         EXPECT_EQ(track.getNumEvents(), expected.size() * 2);
-        bw_music::ModelDuration time = 0;
+        bw_music::Duration time = 0;
         std::size_t index = 0;
         for (const auto& event : track) {
             time += event.getTimeSinceLastEvent();

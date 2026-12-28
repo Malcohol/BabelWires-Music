@@ -12,7 +12,7 @@
 #include <BaseLib/BlockStream/streamEventHolder.hpp>
 #include <BaseLib/Utilities/queryableInterfaceProvider.hpp>
 
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/duration.hpp>
 
 namespace bw_music {
 
@@ -31,7 +31,7 @@ namespace bw_music {
         // MAYBEDO Consider providing an iterator so the implementation can traverse the group.
         // MAYBEDO If this returns nullptr for a start event, then it means the group cannot be truncated and the
         // group should be removed.
-        virtual void createEndEvent(TrackEventHolder& dest, ModelDuration timeSinceLastEvent) const = 0;
+        virtual void createEndEvent(TrackEventHolder& dest, Duration timeSinceLastEvent) const = 0;
     };
 
 } // namespace bw_music

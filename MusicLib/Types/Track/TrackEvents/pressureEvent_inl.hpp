@@ -6,11 +6,11 @@
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
 
-inline bw_music::PressureEvent::PressureEvent(ModelDuration timeSinceLastEvent, double value)
+inline bw_music::PressureEvent::PressureEvent(Duration timeSinceLastEvent, double value)
     : InstrumentEvent(timeSinceLastEvent)
     , m_pressure(ControllerStorage::assertFromNormalizedDouble(value)) {}
 
-inline bw_music::PressureEvent::PressureEvent(ModelDuration timeSinceLastEvent, ControllerStorage value)
+inline bw_music::PressureEvent::PressureEvent(Duration timeSinceLastEvent, ControllerStorage value)
     : InstrumentEvent(timeSinceLastEvent)
     , m_pressure(value) {}
 

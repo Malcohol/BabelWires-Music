@@ -9,7 +9,7 @@
 
 #include <MusicLib/Types/Track/track.hpp>
 
-bw_music::TrackType::TrackType(babelwires::TypeExp&& typeExpOfThis, ModelDuration defaultDuration)
+bw_music::TrackType::TrackType(babelwires::TypeExp&& typeExpOfThis, Duration defaultDuration)
     : babelwires::Type(std::move(typeExpOfThis))
     , m_defaultDuration(defaultDuration) {}
 bw_music::DefaultTrackType::DefaultTrackType()

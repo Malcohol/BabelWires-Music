@@ -10,7 +10,7 @@
 #include <map>
 
 bool bw_music::Detail::isTrackValidInternal(const bw_music::Track& track, bool assertIfInvalid = false) {
-    std::map<bw_music::TrackEvent::GroupKey, bw_music::ModelDuration> activeGroups;
+    std::map<bw_music::TrackEvent::GroupKey, bw_music::Duration> activeGroups;
     for (const auto& e : track) {
         if (e.getTimeSinceLastEvent() > 0) {
             for (auto& times : activeGroups) {

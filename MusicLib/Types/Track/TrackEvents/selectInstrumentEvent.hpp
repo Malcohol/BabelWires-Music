@@ -20,7 +20,7 @@ namespace bw_music {
         DOWNCASTABLE(SelectInstrumentEvent, InstrumentEvent);
         STREAM_EVENT(SelectInstrumentEvent);
 
-        SelectInstrumentEvent(ModelDuration timeSinceLastEvent, babelwires::ShortId instrument)
+        SelectInstrumentEvent(Duration timeSinceLastEvent, babelwires::ShortId instrument)
             : InstrumentEvent(timeSinceLastEvent)
             , m_instrument(instrument) {}
 

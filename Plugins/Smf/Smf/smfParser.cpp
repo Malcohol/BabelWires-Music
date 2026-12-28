@@ -81,8 +81,8 @@ smf::MidiMetadata::Instance smf::SmfConsumer::getMidiMetadata() {
     return getSmfSequence().getMeta();
 }
 
-bw_music::ModelDuration smf::SmfConsumer::ticksToDuration(std::uint64_t ticks) const {
-    return bw_music::ModelDuration(ticks, m_division * 4);
+bw_music::Duration smf::SmfConsumer::ticksToDuration(std::uint64_t ticks) const {
+    return bw_music::Duration(ticks, m_division * 4);
 }
 
 babelwires::Result smf::SmfConsumer::onSequenceStart(std::uint16_t numTracks, std::uint16_t format,
@@ -108,7 +108,7 @@ std::unique_ptr<smf::SmfTrackEventConsumer> smf::SmfConsumer::onTrack(std::uint1
     return std::make_unique<TrackConsumer>(*this, trackIndex, hasMainMetadata);
 }
 
-babelwires::Result smf::SmfConsumer::readTempoEvent(int trackIndex, bw_music::ModelDuration absoluteTime,
+babelwires::Result smf::SmfConsumer::readTempoEvent(int trackIndex, bw_music::Duration absoluteTime,
                                                     std::uint32_t tempoValue) {
     ASSIGN_OR_ERROR(const auto tempo, bw_music::TempoValue::fromMicrosecondsPerQuaternote(tempoValue));
 
@@ -127,7 +127,7 @@ babelwires::Result smf::SmfConsumer::readTempoEvent(int trackIndex, bw_music::Mo
     return {};
 }
 
-void smf::SmfConsumer::setGMSpec(GMSpecType::Value gmSpec, bw_music::ModelDuration absoluteTime) {
+void smf::SmfConsumer::setGMSpec(GMSpecType::Value gmSpec, bw_music::Duration absoluteTime) {
     const auto defaultInstrument =
         bw_music::BuiltInInstruments::getIdentifierFromValue(bw_music::BuiltInInstruments::Value::AcGrPi);
     for (unsigned int i = 0; i < MAX_CHANNELS; ++i) {
@@ -192,7 +192,7 @@ void smf::SmfConsumer::onChangeProgram(unsigned int channelNumber) {
     }
 }
 
-void smf::SmfConsumer::addInstrumentEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+void smf::SmfConsumer::addInstrumentEvent(unsigned int channelNumber, bw_music::Duration absoluteTime,
                                            bw_music::TrackEvent&& event) {
     ChannelState& channel = m_channelState[channelNumber];
     assert(absoluteTime >= channel.m_timeOfLastInstrumentEvent);
@@ -204,7 +204,7 @@ void smf::SmfConsumer::addInstrumentEvent(unsigned int channelNumber, bw_music::
 }
 
 void smf::SmfConsumer::interpretSysExForGMSpec(std::span<const std::uint8_t> data,
-                                               bw_music::ModelDuration absoluteTime) {
+                                               bw_music::Duration absoluteTime) {
     if (data.empty()) {
         return;
     }
@@ -359,12 +359,12 @@ smf::SmfConsumer::TrackConsumer::getChannelContentsState(unsigned int channelNum
     return channel.get();
 }
 
-bw_music::ModelDuration smf::SmfConsumer::TrackConsumer::absoluteTime(TimeInfo timeInfo) const {
+bw_music::Duration smf::SmfConsumer::TrackConsumer::absoluteTime(TimeInfo timeInfo) const {
     return m_owner.ticksToDuration(timeInfo.m_ticksSinceTrackStart);
 }
 
 bool smf::SmfConsumer::TrackConsumer::addNoteOn(unsigned int channelNumber,
-                                                bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
+                                                bw_music::Duration absoluteTime, bw_music::Pitch pitch,
                                                 bw_music::VelocityStorage velocity) {
     if (const bw_music::PercussionSetWithPitchMap* const percussionSet =
             m_owner.m_channelState[channelNumber].m_kitIfPercussion) {
@@ -378,7 +378,7 @@ bool smf::SmfConsumer::TrackConsumer::addNoteOn(unsigned int channelNumber,
 }
 
 bool smf::SmfConsumer::TrackConsumer::addNoteOff(unsigned int channelNumber,
-                                                 bw_music::ModelDuration absoluteTime, bw_music::Pitch pitch,
+                                                 bw_music::Duration absoluteTime, bw_music::Pitch pitch,
                                                  bw_music::VelocityStorage velocity) {
     if (const bw_music::PercussionSetWithPitchMap* const percussionSet =
             m_owner.m_channelState[channelNumber].m_kitIfPercussion) {
@@ -393,7 +393,7 @@ bool smf::SmfConsumer::TrackConsumer::addNoteOff(unsigned int channelNumber,
 }
 
 void smf::SmfConsumer::TrackConsumer::recordChannelEvent(unsigned int channelNumber,
-                                                         bw_music::ModelDuration absoluteTime) {
+                                                         bw_music::Duration absoluteTime) {
     assert(channelNumber < MAX_CHANNELS);
     assert(absoluteTime >= m_timeOfLastEvent);
     // Ensure that the channel contents state always exists for this channel even if no content events
@@ -402,7 +402,7 @@ void smf::SmfConsumer::TrackConsumer::recordChannelEvent(unsigned int channelNum
     m_timeOfLastEvent = absoluteTime;
 }
 
-bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_music::ModelDuration absoluteTime,
+bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_music::Duration absoluteTime,
                                                bw_music::TrackEvent&& event) {
     recordChannelEvent(channelNumber, absoluteTime);
     if (event.tryAs<bw_music::InstrumentEvent>()) {
@@ -416,7 +416,7 @@ bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_mu
     return true;
 }
 
-void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::ModelDuration duration) {
+void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::Duration duration) {
     for (int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
         if (m_channelContentsState[channelNumber] != nullptr) {
             m_channelContentsState[channelNumber]->m_trackDuration = std::max(m_channelContentsState[channelNumber]->m_trackDuration, duration);
@@ -511,7 +511,7 @@ smf::SmfConsumer::TrackConsumer::onPitchBend(TimeInfo timeInfo, std::uint8_t cha
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onControlChange(TimeInfo timeInfo, std::uint8_t channel4, std::uint8_t controller7,
                                                  std::uint8_t value7) {
-    const bw_music::ModelDuration time = absoluteTime(timeInfo);
+    const bw_music::Duration time = absoluteTime(timeInfo);
     ChannelState& channelState = m_owner.m_channelState[channel4];
 
     switch (controller7) {

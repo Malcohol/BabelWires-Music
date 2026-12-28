@@ -6,13 +6,13 @@
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
 
-inline bw_music::ExpressionEvent::ExpressionEvent(ModelDuration timeSinceLastEvent,
+inline bw_music::ExpressionEvent::ExpressionEvent(Duration timeSinceLastEvent,
                                                             bw_music::ControllerStorage value)
     : InstrumentEvent(timeSinceLastEvent)
     , m_expression(value) {
 }
 
-inline bw_music::ExpressionEvent::ExpressionEvent(ModelDuration timeSinceLastEvent, double normalizedLevel)
+inline bw_music::ExpressionEvent::ExpressionEvent(Duration timeSinceLastEvent, double normalizedLevel)
     : ExpressionEvent(timeSinceLastEvent, bw_music::ControllerStorage::assertFromNormalizedDouble(normalizedLevel)) {
 }
 

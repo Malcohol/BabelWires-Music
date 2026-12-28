@@ -11,7 +11,6 @@
 
 namespace bw_music {
 
-    using ModelDuration = babelwires::Rational;
-
+    using Duration = babelwires::Rational;
 
 } // namespace bw_music

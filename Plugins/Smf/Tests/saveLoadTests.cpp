@@ -292,8 +292,8 @@ namespace {
             return std::make_unique<TrackConsumer>(*this, track);
         }
 
-        bw_music::ModelDuration timeOf(std::uint64_t ticks) const {
-            return bw_music::ModelDuration(ticks, m_division * 4);
+        bw_music::Duration timeOf(std::uint64_t ticks) const {
+            return bw_music::Duration(ticks, m_division * 4);
         }
 
         std::uint16_t m_division = 0;
@@ -1008,8 +1008,8 @@ TEST(SmfSaveLoadTest, instrumentStateTimingLimits) {
     ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
 
     struct TestCase {
-        bw_music::ModelDuration m_time;
-        bw_music::ModelDuration m_expectedTime;
+        bw_music::Duration m_time;
+        bw_music::Duration m_expectedTime;
     };
     const std::array<TestCase, 8> cases{{
         {babelwires::Rational(1, 131068), babelwires::Rational(1, 131068)},
@@ -1380,7 +1380,7 @@ TEST(SmfSaveLoadTest, writesMappedInstrumentSelectionsFromBothTrackKinds) {
             ASSERT_EQ(events.size(), 2 + 2 * perSelection);
             EXPECT_EQ(events[0].m_kind, Kind::NoteOn);
             EXPECT_EQ(recorder.timeOf(events[0].m_ticks), babelwires::Rational(1, 8));
-            const auto checkSelection = [&](std::size_t index, bw_music::ModelDuration time, std::uint8_t msb,
+            const auto checkSelection = [&](std::size_t index, bw_music::Duration time, std::uint8_t msb,
                                             std::uint8_t lsb, std::uint8_t program) {
                 if (test.m_spec != Spec::GM) {
                     EXPECT_EQ(events[index].m_kind, Kind::Control);

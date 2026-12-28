@@ -20,10 +20,10 @@ namespace bw_music {
 
         /// Construct from a normalized level in the range [0.0, 1.0].
         /// Asserts that the value is in range.
-        SustainEvent(ModelDuration timeSinceLastEvent, double normalizedLevel);
+        SustainEvent(Duration timeSinceLastEvent, double normalizedLevel);
 
         /// Construct from a ControllerStorage value.
-        SustainEvent(ModelDuration timeSinceLastEvent, ControllerStorage value);
+        SustainEvent(Duration timeSinceLastEvent, ControllerStorage value);
 
         /// Get a value in the range [0.0, 1.0].
         double getLevelAsNormalizedValue() const;
@@ -42,7 +42,7 @@ namespace bw_music {
         std::size_t getHash() const override;
 
       public:
-        template <std::integral Integral> SustainEvent(ModelDuration, Integral) = delete;
+        template <std::integral Integral> SustainEvent(Duration, Integral) = delete;
 
       protected:
         bool doIsPayloadEqual(const TrackEvent& other) const override;

@@ -15,5 +15,5 @@
 
 namespace bw_music {
     /// Move the time at which events occur to the nearest beat.
-    MUSICLIB_API babelwires::ResultT<Track> quantize(const Track& trackIn, ModelDuration beat);
+    MUSICLIB_API babelwires::ResultT<Track> quantize(const Track& trackIn, Duration beat);
 }

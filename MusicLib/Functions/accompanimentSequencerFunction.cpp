@@ -30,19 +30,19 @@ namespace {
     constexpr static int s_topChordRoot = 6;
 
     /// Get a track segment that matches the required duration, repeating or truncating as needed.
-    babelwires::ResultT<bw_music::Track> getTrackSegmentForDuration(const bw_music::Track& sourceTrack, bw_music::ModelDuration offset,
-                                               bw_music::ModelDuration targetDuration) {
+    babelwires::ResultT<bw_music::Track> getTrackSegmentForDuration(const bw_music::Track& sourceTrack, bw_music::Duration offset,
+                                               bw_music::Duration targetDuration) {
         assert(targetDuration > 0 && "Target duration must be positive");
         assert(offset >= 0 && "Offset must be non-negative");
 
-        const bw_music::ModelDuration sourceDuration = sourceTrack.getDuration();
+        const bw_music::Duration sourceDuration = sourceTrack.getDuration();
         if (sourceDuration == 0) {
             return bw_music::Track(targetDuration);
         }
         assert(offset < sourceDuration && "Offset must be within source track duration");
 
         // Even if the offset is zero, call the first excerpt a lead-in.
-        const bw_music::ModelDuration leadInDuration = std::min(sourceDuration - offset, targetDuration);
+        const bw_music::Duration leadInDuration = std::min(sourceDuration - offset, targetDuration);
         auto [repeatCount, remainder] = (targetDuration - leadInDuration).divmod(sourceDuration);
 
         // Start with the lead-in excerpt.
@@ -84,7 +84,7 @@ namespace {
         std::map<bw_music::ChordType::Value, int> m_chordTypeToChildIndex;
         std::vector<TrackInStructure> m_tracksInStructure;
         /// Accompaniment tracks are expected to have this duration (or be empty).
-        bw_music::ModelDuration m_durationOfAccompanimentTracks = 0;
+        bw_music::Duration m_durationOfAccompanimentTracks = 0;
 
         AccompanimentSequencer(const babelwires::TypeSystem& typeSystem,
                                const babelwires::RecordType& typeOfAccompanimentTracks,
@@ -126,7 +126,7 @@ namespace {
         }
 
         babelwires::Result addAccompanimentToTracks(const babelwires::ValueHolder& accompanimentForChord,
-                                      bw_music::ModelDuration offset, bw_music::ModelDuration targetDuration,
+                                      bw_music::Duration offset, bw_music::Duration targetDuration,
                                       int pitchOffset) {
             for (auto& trackInStructure : m_tracksInStructure) {
                 auto optFieldValue =
@@ -149,7 +149,7 @@ namespace {
             return {};
         }
 
-        babelwires::Result addSilenceToTracks(bw_music::ModelDuration duration) {
+        babelwires::Result addSilenceToTracks(bw_music::Duration duration) {
             for (auto& trackInStructure : m_tracksInStructure) {
                 DO_OR_ERROR(bw_music::appendTrack(trackInStructure.m_track, bw_music::Track(duration)));
             }
@@ -157,8 +157,8 @@ namespace {
         }
 
         babelwires::Result sequenceAccompaniment(const bw_music::Track& chordTrack) {
-            std::optional<bw_music::ModelDuration> totalTimeSinceFirstChordEvent;
-            bw_music::ModelDuration timeSinceLastChordEvent = 0;
+            std::optional<bw_music::Duration> totalTimeSinceFirstChordEvent;
+            bw_music::Duration timeSinceLastChordEvent = 0;
             std::optional<bw_music::Chord> currentChord;
 
             for (const auto& event : chordTrack) {

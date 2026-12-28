@@ -10,7 +10,7 @@
 #include <MusicLib/musicLibExport.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/duration.hpp>
 
 #include <BabelWiresLib/TypeSystem/value.hpp>
 
@@ -37,25 +37,25 @@ namespace bw_music {
         Track();
 
         /// Create an empty track with a given duration.
-        Track(ModelDuration duration);
+        Track(Duration duration);
 
       public:
         /// Get the total number of events in the track.
         int getNumEvents() const;
 
         /// The duration of the track. Note: this can exceed the total duration of the events.
-        ModelDuration getDuration() const;
+        Duration getDuration() const;
 
         /// Sets the track to have the given duration, unless that is shorter than the total duration of the events,
         /// in which case, the operation is ignored.
-        void setDuration(ModelDuration d);
+        void setDuration(Duration d);
 
         /// Determine whether the data in this track and the other are exactly the same.
         /// Note: This is unconcerned with how events are laid out in their streams.
         bool operator==(const Value& other) const override;
 
         /// Return the total duration of the events in the track (which may be smaller than m_duration).
-        ModelDuration getTotalEventDuration() const;
+        Duration getTotalEventDuration() const;
 
         /// Get a hash corresponding to the state of the track's contents
         std::size_t getHash() const override;
@@ -91,10 +91,10 @@ namespace bw_music {
 
         /// The length of the track.
         /// May be longer than the events duration, but may not be shorter.
-        ModelDuration m_duration;
+        Duration m_duration;
 
         /// The total duration of the events in the track.
-        ModelDuration m_totalEventDuration = 0;
+        Duration m_totalEventDuration = 0;
 
         /// A hash computed from the events.
         std::size_t m_eventHash = 0;

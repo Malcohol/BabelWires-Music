@@ -11,7 +11,7 @@
 
 bw_music::Track::Track() = default;
 
-bw_music::Track::Track(ModelDuration duration) {
+bw_music::Track::Track(Duration duration) {
     setDuration(duration);
 }
 
@@ -19,15 +19,15 @@ int bw_music::Track::getNumEvents() const {
     return m_blockStream.getNumEvents();
 }
 
-bw_music::ModelDuration bw_music::Track::getDuration() const {
+bw_music::Duration bw_music::Track::getDuration() const {
     return m_duration;
 }
 
-bw_music::ModelDuration bw_music::Track::getTotalEventDuration() const {
+bw_music::Duration bw_music::Track::getTotalEventDuration() const {
     return m_totalEventDuration;
 }
 
-void bw_music::Track::setDuration(ModelDuration d) {
+void bw_music::Track::setDuration(Duration d) {
     assert((d >= getTotalEventDuration()) && "Attempt to set a duration shorter than the event duration");
     m_duration = d;
 }

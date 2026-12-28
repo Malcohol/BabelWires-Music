@@ -12,7 +12,7 @@
 #include <BaseLib/Result/error.hpp>
 #include <BaseLib/Result/resultDSL.hpp>
 
-babelwires::ResultT<bw_music::ModelDuration> bw_music::TrackTypeConstructor::extractValueArguments(
+babelwires::ResultT<bw_music::Duration> bw_music::TrackTypeConstructor::extractValueArguments(
     const std::vector<babelwires::ValueHolder>& valueArguments) {
     if (valueArguments.size() != 1) {
         return babelwires::Error()

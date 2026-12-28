@@ -16,7 +16,7 @@
 #include <BaseLib/Utilities/queryableInterfaceProvider.hpp>
 
 #include <MusicLib/Utilities/musicUtilities.hpp>
-#include <MusicLib/musicTypes.hpp>
+#include <MusicLib/duration.hpp>
 
 #include <BaseLib/BlockStream/streamEventHolder.hpp>
 
@@ -38,13 +38,13 @@ namespace bw_music {
         QUERYABLE_INTERFACE_PROVIDER_BASE();
 
         TrackEvent() = default;
-        TrackEvent(ModelDuration timeSinceLastEvent)
+        TrackEvent(Duration timeSinceLastEvent)
             : m_timeSinceLastEvent(timeSinceLastEvent) {}
 
         /// The amount of time passed since the last event occurred.
         /// This can be 0 if the events are intended to occur at the same time.
-        ModelDuration getTimeSinceLastEvent() const { return m_timeSinceLastEvent; }
-        void setTimeSinceLastEvent(ModelDuration timeSinceLastEvent) { m_timeSinceLastEvent = timeSinceLastEvent; }
+        Duration getTimeSinceLastEvent() const { return m_timeSinceLastEvent; }
+        void setTimeSinceLastEvent(Duration timeSinceLastEvent) { m_timeSinceLastEvent = timeSinceLastEvent; }
 
         /// Subclasses should ensure their hashes are distinct from other events
         /// which carry the same data. Mixing in a type-specific string or value should work.
@@ -119,7 +119,7 @@ namespace bw_music {
       protected:
         /// The amount of time passed since the last event occurred.
         /// This can be 0 if the events are intended to occur at the same time.
-        ModelDuration m_timeSinceLastEvent;
+        Duration m_timeSinceLastEvent;
     };
 
 } // namespace bw_music

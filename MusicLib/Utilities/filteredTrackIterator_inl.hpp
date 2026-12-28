@@ -59,7 +59,7 @@ bool bw_music::FilteredTrackIterator<EVENT>::operator!=(const FilteredTrackItera
 
 template <typename EVENT> void bw_music::FilteredTrackIterator<EVENT>::advance() {
     m_event.reset();
-    ModelDuration timeSinceLastEvent = 0;
+    Duration timeSinceLastEvent = 0;
     while (m_iterator != m_end) {
         timeSinceLastEvent += m_iterator->getTimeSinceLastEvent();
         if (isEventOfInterest(*m_iterator)) {

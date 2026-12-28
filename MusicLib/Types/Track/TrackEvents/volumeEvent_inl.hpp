@@ -6,12 +6,12 @@
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
 
-inline bw_music::VolumeEvent::VolumeEvent(ModelDuration timeSinceLastEvent, bw_music::ControllerStorage value)
+inline bw_music::VolumeEvent::VolumeEvent(Duration timeSinceLastEvent, bw_music::ControllerStorage value)
     : InstrumentEvent(timeSinceLastEvent)
     , m_volume(value) {
 }
 
-inline bw_music::VolumeEvent::VolumeEvent(ModelDuration timeSinceLastEvent, double normalizedLevel)
+inline bw_music::VolumeEvent::VolumeEvent(Duration timeSinceLastEvent, double normalizedLevel)
     : VolumeEvent(timeSinceLastEvent, bw_music::ControllerStorage::assertFromNormalizedDouble(normalizedLevel)) {
 }
 

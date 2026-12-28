@@ -20,10 +20,10 @@ namespace bw_music {
 
         /// Construct from a normalized level in the range [0.0, 1.0].
         /// Asserts that the value is in range.
-        ExpressionEvent(ModelDuration timeSinceLastEvent, double normalizedLevel);
+        ExpressionEvent(Duration timeSinceLastEvent, double normalizedLevel);
 
         /// Construct from a ControllerStorage value.
-        ExpressionEvent(ModelDuration timeSinceLastEvent, ControllerStorage value);
+        ExpressionEvent(Duration timeSinceLastEvent, ControllerStorage value);
 
         /// Get a value in the range [0.0, 1.0].4
         /// This is the preferred way to obtain the value for calculation.

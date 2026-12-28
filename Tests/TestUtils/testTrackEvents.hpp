@@ -5,7 +5,7 @@ namespace testUtils {
     struct TestTrackEvent : bw_music::TrackEvent {
         DOWNCASTABLE(TestTrackEvent, bw_music::TrackEvent);
         STREAM_EVENT(TestTrackEvent);
-        TestTrackEvent(bw_music::ModelDuration d, int value = 1)
+        TestTrackEvent(bw_music::Duration d, int value = 1)
             : TrackEvent(d)
             , m_value(value) {}
 
@@ -21,7 +21,7 @@ namespace testUtils {
     struct TestTrackEvent2 : bw_music::TrackEvent {
         DOWNCASTABLE(TestTrackEvent2, bw_music::TrackEvent);
         STREAM_EVENT(TestTrackEvent2);
-        TestTrackEvent2(bw_music::ModelDuration d, float value)
+        TestTrackEvent2(bw_music::Duration d, float value)
             : TrackEvent(d)
             , m_value(value) {}
 
@@ -37,7 +37,7 @@ namespace testUtils {
     struct alignas(16) BigTestTrackEvent : bw_music::TrackEvent {
         DOWNCASTABLE(BigTestTrackEvent, bw_music::TrackEvent);
         STREAM_EVENT(BigTestTrackEvent);
-        BigTestTrackEvent(bw_music::ModelDuration d)
+        BigTestTrackEvent(bw_music::Duration d)
             : TrackEvent(d) {}
 
         std::uint64_t m_big[5] = {};
@@ -56,7 +56,7 @@ namespace testUtils {
         DOWNCASTABLE(TestTrackEventWithPayload, bw_music::TrackEvent);
         STREAM_EVENT(TestTrackEventWithPayload);
 
-        TestTrackEventWithPayload(bw_music::ModelDuration d, int& payloadDestructionCounter)
+        TestTrackEventWithPayload(bw_music::Duration d, int& payloadDestructionCounter)
             : TrackEvent(d)
             , m_payload(std::make_unique<Payload>(payloadDestructionCounter)) {}
 

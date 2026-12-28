@@ -21,7 +21,7 @@ namespace bw_music {
         DOWNCASTABLE(ChordEvent, TrackEvent);
         STREAM_EVENT_ABSTRACT(ChordEvent);
         ChordEvent() = default;
-        ChordEvent(ModelDuration timeSinceLastEvent)
+        ChordEvent(Duration timeSinceLastEvent)
             : TrackEvent(timeSinceLastEvent) {}
 
         static GroupKey::Category getChordEventCategory();
@@ -34,11 +34,11 @@ namespace bw_music {
         STREAM_EVENT(ChordOnEvent);
         QUERYABLE_INTERFACE_PROVIDER(ChordEvent, Transposable, StartEventInterface);
         ChordOnEvent() = default;
-        ChordOnEvent(ModelDuration timeSinceLastEvent, Chord chord)
+        ChordOnEvent(Duration timeSinceLastEvent, Chord chord)
             : ChordEvent(timeSinceLastEvent)
             , m_chord(chord) {}
 
-        void createEndEvent(TrackEventHolder& dest, ModelDuration timeSinceLastEvent) const override;
+        void createEndEvent(TrackEventHolder& dest, Duration timeSinceLastEvent) const override;
         virtual std::size_t getHash() const override;
         virtual GroupingInfo getGroupingInfo() const override;
         virtual bool transpose(int pitchOffset, TransposeOutOfRangePolicy outOfRangePolicy) override;
@@ -53,7 +53,7 @@ namespace bw_music {
         DOWNCASTABLE(ChordOffEvent, ChordEvent);
         STREAM_EVENT(ChordOffEvent);
         ChordOffEvent() = default;
-        ChordOffEvent(ModelDuration timeSinceLastEvent)
+        ChordOffEvent(Duration timeSinceLastEvent)
             : ChordEvent(timeSinceLastEvent) {}
 
         virtual std::size_t getHash() const override;

@@ -29,7 +29,7 @@ namespace bw_music {
         std::unique_ptr<SimultaneousEventSession> createSimultaneousEventSession() override;
 
       protected:
-        explicit InstrumentEvent(ModelDuration timeSinceLastEvent)
+        explicit InstrumentEvent(Duration timeSinceLastEvent)
             : TrackEvent(timeSinceLastEvent) {}
     };
 } // namespace bw_music

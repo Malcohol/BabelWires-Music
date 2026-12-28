@@ -23,10 +23,10 @@ namespace bw_music {
 
         /// Construct from a signed normalized double value in the range [-1.0, 1.0].
         /// Asserts that the value is in range.
-        PanEvent(ModelDuration timeSinceLastEvent, double signedNormalizedValue);
+        PanEvent(Duration timeSinceLastEvent, double signedNormalizedValue);
 
         /// Construct from a CentredControllerStorage value.
-        PanEvent(ModelDuration timeSinceLastEvent, CentredControllerStorage value);
+        PanEvent(Duration timeSinceLastEvent, CentredControllerStorage value);
 
         /// Get a value in the range [-1.0, 1.0].
         double getPanAsSignedNormalizedValue() const;
@@ -38,7 +38,7 @@ namespace bw_music {
         std::size_t getHash() const override;
 
       public:
-        template <std::integral Integral> PanEvent(ModelDuration, Integral) = delete;
+        template <std::integral Integral> PanEvent(Duration, Integral) = delete;
 
       protected:
         bool doIsPayloadEqual(const TrackEvent& other) const override;

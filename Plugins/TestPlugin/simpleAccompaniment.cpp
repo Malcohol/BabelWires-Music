@@ -27,7 +27,7 @@ bw_music_testplugin::SimpleAccompaniment::SimpleAccompaniment(const babelwires::
 
 bw_music::Track bw_music_testplugin::SimpleAccompaniment::getCMajorArpeggioTrack() {
     bw_music::TrackBuilder trackBuilder;
-    const bw_music::ModelDuration duration(1, 4);
+    const bw_music::Duration duration(1, 4);
     trackBuilder.addEvent(bw_music::NoteOnEvent(0, 60)); // C4
     trackBuilder.addEvent(bw_music::NoteOffEvent(duration, 60));
     trackBuilder.addEvent(bw_music::NoteOnEvent(0, 64)); // E4
@@ -46,7 +46,7 @@ unsigned int bw_music_testplugin::SimpleAccompaniment::getNumEventsInTrack() {
     return 8;
 }
 
-bw_music::ModelDuration bw_music_testplugin::SimpleAccompaniment::getTrackDuration() {
+bw_music::Duration bw_music_testplugin::SimpleAccompaniment::getTrackDuration() {
     return 1;
 }
 

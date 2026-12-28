@@ -19,15 +19,15 @@ bw_music::TrackTraverser<TRACK_ITERATOR>::TrackTraverser(const Track& track, con
 }
 
 template <typename TRACK_ITERATOR>
-void bw_music::TrackTraverser<TRACK_ITERATOR>::leastUpperBoundDuration(ModelDuration& duration) const {
-    const ModelDuration d = m_track.getDuration();
+void bw_music::TrackTraverser<TRACK_ITERATOR>::leastUpperBoundDuration(Duration& duration) const {
+    const Duration d = m_track.getDuration();
     if (d > duration) {
         duration = d;
     }
 }
 
 template <typename TRACK_ITERATOR>
-void bw_music::TrackTraverser<TRACK_ITERATOR>::greatestLowerBoundNextEvent(ModelDuration& duration) const {
+void bw_music::TrackTraverser<TRACK_ITERATOR>::greatestLowerBoundNextEvent(Duration& duration) const {
     if (m_iterator != m_endIterator) {
         if (duration > m_timeToNextEvent) {
             duration = m_timeToNextEvent;
@@ -37,7 +37,7 @@ void bw_music::TrackTraverser<TRACK_ITERATOR>::greatestLowerBoundNextEvent(Model
 
 template <typename TRACK_ITERATOR>
 void bw_music::TrackTraverser<TRACK_ITERATOR>::advance(
-    ModelDuration time, const std::function<void(const typename TRACK_ITERATOR::value_type&)>& eventVisitor) {
+    Duration time, const std::function<void(const typename TRACK_ITERATOR::value_type&)>& eventVisitor) {
     if (m_iterator != m_endIterator) {
         assert((time <= m_timeToNextEvent) && "You cannot advance beyond the next event");
         m_timeToNextEvent -= time;
@@ -54,7 +54,7 @@ void bw_music::TrackTraverser<TRACK_ITERATOR>::advance(
 }
 
 template <typename TRACK_ITERATOR>
-void bw_music::TrackTraverser<TRACK_ITERATOR>::advance(ModelDuration time, EventsAtTime& eventsAtTimeOut,
+void bw_music::TrackTraverser<TRACK_ITERATOR>::advance(Duration time, EventsAtTime& eventsAtTimeOut,
                                                        bool clearEventsAtTimeOutFirst) {
     if (clearEventsAtTimeOutFirst) {
         eventsAtTimeOut.clear();
@@ -65,7 +65,7 @@ void bw_music::TrackTraverser<TRACK_ITERATOR>::advance(ModelDuration time, Event
 }
 
 template <typename TRACK_ITERATOR>
-bool bw_music::TrackTraverser<TRACK_ITERATOR>::isNextEventAt(ModelDuration time) const {
+bool bw_music::TrackTraverser<TRACK_ITERATOR>::isNextEventAt(Duration time) const {
     if (m_iterator == m_endIterator) {
         return false;
     }

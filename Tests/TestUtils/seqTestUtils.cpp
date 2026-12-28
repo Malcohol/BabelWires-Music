@@ -21,7 +21,7 @@ bw_music::Track testUtils::getTrackOfSimpleNotes(const std::vector<bw_music::Pit
 }
 
 void testUtils::testSimpleNotes(const std::vector<bw_music::Pitch>& expectedPitches, const bw_music::Track& track) {
-    const bw_music::ModelDuration expectedNoteDuration = babelwires::Rational(1, 4);
+    const bw_music::Duration expectedNoteDuration = babelwires::Rational(1, 4);
 
     // Note: right now, we only parse notes. As we add parsing of other event types, this test will fail.
     // (A temporarily fix would be to use a FilteredTrackIterator.)
@@ -61,7 +61,7 @@ void testUtils::testNotes(const std::vector<NoteInfo>& expectedNotes, const bw_m
     auto noteIterator = track.begin();
     const auto endIterator = track.end();
 
-    bw_music::ModelDuration durationSoFar;
+    bw_music::Duration durationSoFar;
 
     for (unsigned int i = 0; i < expectedNotes.size(); ++i) {
         auto note = expectedNotes[i];

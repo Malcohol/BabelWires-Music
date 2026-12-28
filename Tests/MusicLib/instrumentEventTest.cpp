@@ -27,7 +27,7 @@ namespace {
         DOWNCASTABLE(SelectionWithData, bw_music::SelectInstrumentEvent);
         STREAM_EVENT(SelectionWithData);
 
-        SelectionWithData(bw_music::ModelDuration timeSinceLastEvent, babelwires::ShortId instrument, int data)
+        SelectionWithData(bw_music::Duration timeSinceLastEvent, babelwires::ShortId instrument, int data)
             : SelectInstrumentEvent(timeSinceLastEvent, instrument)
             , m_data(data) {}
 
@@ -248,7 +248,7 @@ TEST(InstrumentEventTest, simultaneousSustainPreservesReleaseAndFinalValue) {
     for (std::size_t caseIndex = 0; caseIndex < cases.size(); ++caseIndex) {
         SCOPED_TRACE(caseIndex);
         bw_music::TrackBuilder trackBuilder;
-        bw_music::ModelDuration delta = babelwires::Rational(1, 4);
+        bw_music::Duration delta = babelwires::Rational(1, 4);
         for (const Storage value : cases[caseIndex].m_input) {
             trackBuilder.addEvent(bw_music::SustainEvent(delta, value));
             delta = 0;

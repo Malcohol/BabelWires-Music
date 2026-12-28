@@ -9,7 +9,7 @@
 
 #include <MusicLib/Functions/excerptFunction.hpp>
 #include <MusicLib/Types/Track/trackInstance.hpp>
-#include <MusicLib/Types/duration.hpp>
+#include <MusicLib/Types/durationType.hpp>
 
 #include <BabelWiresLib/Types/Rational/rationalValue.hpp>
 
@@ -18,8 +18,8 @@
 
 bw_music::ExcerptProcessorInput::ExcerptProcessorInput(const babelwires::TypeSystem& typeSystem)
     : babelwires::ParallelProcessorInputBase(getThisIdentifier(), typeSystem,
-          {{BW_SHORT_ID("Start", "Start", "4b95f5db-a542-4660-a8db-97d3a5f831ca"), Duration::getThisIdentifier()},
-           {BW_SHORT_ID("Duratn", "Duration", "d83ebbc2-1492-4578-a3b8-4969eb6a2042"), Duration::getThisIdentifier()}},
+          {{BW_SHORT_ID("Start", "Start", "4b95f5db-a542-4660-a8db-97d3a5f831ca"), DurationType::getThisIdentifier()},
+           {BW_SHORT_ID("Duratn", "Duration", "d83ebbc2-1492-4578-a3b8-4969eb6a2042"), DurationType::getThisIdentifier()}},
           ExcerptProcessor::getCommonArrayId(), bw_music::DefaultTrackType::getThisIdentifier()) {}
 
 bw_music::ExcerptProcessorOutput::ExcerptProcessorOutput(const babelwires::TypeSystem& typeSystem)
