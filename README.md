@@ -23,8 +23,27 @@ Currently, no plugins are included in the code base, but please watch this space
 
 ## Status
 
-Right now the SMF plugin only supports note on/off events.
-My current priority is on getting the infrastructure right.
+The following MIDI event types are not yet supported:
+* TimeSignature
+* InstrumentName
+* TextEvent
+* Lyric
+* ProgramName
+* DeviceName
+* ChannelMode
+* ChannelPrefix
+* MidiPort
+* Marker
+* CuePoint
+* SequenceNumber
+* SmpteOffset
+* SysExEvent
+* SysExContinuationEvent
+* SequencerSpecificEvent
+* MtcQuarterFrame
+* SongPositionPointer
+* SongSelect
+* TuneRequest
 
 # License
 
