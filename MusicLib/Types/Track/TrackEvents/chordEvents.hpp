@@ -12,7 +12,7 @@
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/startEventInterface.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/transposable.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 namespace bw_music {
 

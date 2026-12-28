@@ -12,7 +12,7 @@
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
 
 #include <MusicLib/Types/Track/track.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <BaseLib/Result/result.hpp>
 

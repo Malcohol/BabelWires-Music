@@ -10,7 +10,7 @@
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 #include <MusicLib/Types/Track/trackType.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <map>
 

@@ -11,7 +11,7 @@
 #include <MusicLib/Functions/transposeFunction.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <BabelWiresLib/Types/Record/recordValue.hpp>
 

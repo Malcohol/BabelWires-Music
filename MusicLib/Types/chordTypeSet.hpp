@@ -9,7 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <BabelWiresLib/Types/Array/arrayType.hpp>
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>

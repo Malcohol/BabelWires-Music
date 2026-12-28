@@ -5,7 +5,7 @@
  *
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 #include <BaseLib/Identifiers/identifierRegistry.hpp>
 

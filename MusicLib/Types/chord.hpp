@@ -9,7 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/pitch.hpp>
 
 #include <BabelWiresLib/Types/Enum/enumWithCppEnum.hpp>
 #include <BabelWiresLib/TypeSystem/registeredType.hpp>
@@ -62,8 +62,6 @@
     X(mM7b5, "mM7b5", "792e9dc3-c713-437f-a90e-d82e667cf2d0")                                                          \
     /* See Roland PMA-5 manual, page 108 */                                                                            \
     X(m6_9, "min6(9)", "1647d18d-db2a-4672-8e19-168ba1f53944")
-
-#define CHORD_TYPE_SELECT_FIRST_ARGUMENT(A, B, C) A,
 
 namespace bw_music {
 

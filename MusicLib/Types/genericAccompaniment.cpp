@@ -9,7 +9,7 @@
 
 #include <BabelWiresLib/Types/Generic/typeVariableTypeConstructor.hpp>
 #include <BabelWiresLib/Types/Record/recordTypeConstructor.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 
 namespace {
     std::vector<babelwires::TypeExp> getTypesForOptionalFields() {

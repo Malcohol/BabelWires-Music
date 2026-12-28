@@ -1,7 +1,7 @@
 #pragma once
 
 #include <MusicLib/duration.hpp>
-#include <MusicLib/chord.hpp>
+#include <MusicLib/Types/chord.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
 
 #include <vector>

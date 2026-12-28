@@ -9,7 +9,7 @@
 
 #include <MusicLib/musicLibExport.hpp>
 
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/pitch.hpp>
 #include <MusicLib/Percussion/builtInPercussionInstruments.hpp>
 
 #include <variant>

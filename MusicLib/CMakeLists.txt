@@ -29,8 +29,10 @@ SET( MUSICLIB_SRCS
 	Functions/quantizeFunction.cpp
 	Functions/splitAtPitchFunction.cpp
 	Functions/transposeFunction.cpp
+	Types/chord.cpp
 	Types/chordTypeSet.cpp
 	Types/genericAccompaniment.cpp
+ 	Types/pitch.cpp
 	Types/Tempo/tempo.cpp
 	Types/Track/TrackEvents/chordEvents.cpp
 	Types/Track/TrackEvents/notePressureEvent.cpp
@@ -49,12 +51,10 @@ SET( MUSICLIB_SRCS
 	Types/Track/track.cpp
 	Types/Track/trackType.cpp
 	Types/Track/trackTypeConstructor.cpp
-	chord.cpp
 	Instruments/builtInInstruments.cpp
 	Percussion/percussionTypeTag.cpp
 	Percussion/builtInPercussionInstruments.cpp
 	Percussion/percussionSetWithPitchMap.cpp
-	pitch.cpp
 	Utilities/monophonicNoteIterator.cpp
 	Utilities/minCentreMaxValue.cpp
 	Utilities/minMaxValue.cpp

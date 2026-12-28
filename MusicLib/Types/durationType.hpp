@@ -13,7 +13,7 @@
 
 namespace bw_music {
 
-    /// Duration is a RationalType for holding a duration.
+    /// DurationType is a RationalType for holding a duration.
     class MUSICLIB_API DurationType : public babelwires::RationalType {
       public:
         DOWNCASTABLE(DurationType, babelwires::RationalType);

@@ -8,8 +8,8 @@
 #include <MusicLib/Functions/mapChordsFunction.hpp>
 
 #include <MusicLib/Types/Track/TrackEvents/chordEvents.hpp>
-#include <MusicLib/chord.hpp>
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/chord.hpp>
+#include <MusicLib/Types/pitch.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 
 #include <BabelWiresLib/TypeSystem/typeSystem.hpp>

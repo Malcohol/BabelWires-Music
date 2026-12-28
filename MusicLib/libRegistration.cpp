@@ -31,8 +31,8 @@
 #include <MusicLib/Types/Track/trackTypeConstructor.hpp>
 #include <MusicLib/Types/Tempo/tempo.hpp>
 #include <MusicLib/Types/durationType.hpp>
-#include <MusicLib/chord.hpp>
-#include <MusicLib/pitch.hpp>
+#include <MusicLib/Types/chord.hpp>
+#include <MusicLib/Types/pitch.hpp>
 
 #include <BabelWiresLib/Processors/processorFactory.hpp>
 #include <BabelWiresLib/Processors/processorFactoryRegistry.hpp>
