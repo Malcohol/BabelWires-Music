@@ -7,9 +7,9 @@
  **/
 #pragma once
 
+#include <MusicLib/DataTypes/timeSignature.hpp>
 #include <MusicLib/Types/Track/TrackEvents/Interfaces/sameTypeSubsumingEventMixin.hpp>
 #include <MusicLib/Types/Track/TrackEvents/trackEvent.hpp>
-#include <MusicLib/Types/timeSignature.hpp>
 
 namespace bw_music {
     /// A timed track event for sequence-wide time signature changes.

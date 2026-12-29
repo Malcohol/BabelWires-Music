@@ -34,6 +34,7 @@
 #include <MusicLib/Types/chord.hpp>
 #include <MusicLib/Types/pitch.hpp>
 #include <MusicLib/Types/keySignature.hpp>
+#include <MusicLib/Types/timeSignatureType.hpp>
 
 #include <BabelWiresLib/Processors/processorFactory.hpp>
 #include <BabelWiresLib/Processors/processorFactoryRegistry.hpp>
@@ -63,6 +64,7 @@ void bw_music::registerLib(babelwires::Context& context) {
     typeSystem.addType<KeySignatureAccidentalsEnum>();
     typeSystem.addType<KeySignatureModeEnum>();
     typeSystem.addType<KeySignatureType>(typeSystem);
+    typeSystem.addType<TimeSignatureType>(typeSystem);
 
     typeSystem.addTypeConstructor<TrackTypeConstructor>();
     typeSystem.addTypeConstructor<PercussionMapType>();

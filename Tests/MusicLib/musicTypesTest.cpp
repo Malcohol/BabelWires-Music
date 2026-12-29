@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <MusicLib/Types/pitch.hpp>
-#include <MusicLib/Types/timeSignature.hpp>
+#include <MusicLib/DataTypes/timeSignature.hpp>
 
 #include <BaseLib/Result/result.hpp>
 

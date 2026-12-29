@@ -5,7 +5,7 @@
  *
  * Licensed under the GPLv3.0. See LICENSE file.
  **/
-#include "MusicLib/Types/timeSignature.hpp"
+#include "MusicLib/DataTypes/timeSignature.hpp"
 
 #include <BaseLib/Hash/hash.hpp>
 

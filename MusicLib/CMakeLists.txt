@@ -1,6 +1,7 @@
 SET( MUSICLIB_SRCS
 	DataTypes/minCentreMaxValue.cpp
 	DataTypes/minMaxValue.cpp
+	DataTypes/timeSignature.cpp
 	Processors/accompanimentSequencerProcessor.cpp
 	Processors/chordMapProcessor.cpp
 	Processors/concatenateProcessor.cpp
@@ -36,7 +37,7 @@ SET( MUSICLIB_SRCS
 	Types/keySignature.cpp
  	Types/pitch.cpp
 	Types/Tempo/tempoType.cpp
-	Types/timeSignature.cpp
+	Types/timeSignatureType.cpp
 	Types/Track/TrackEvents/chordEvents.cpp
 	Types/Track/TrackEvents/notePressureEvent.cpp
 	Types/Track/TrackEvents/expressionEvent.cpp
