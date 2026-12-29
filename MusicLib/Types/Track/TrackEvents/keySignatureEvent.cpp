@@ -11,7 +11,7 @@
 
 std::size_t bw_music::KeySignatureEvent::getHash() const {
     return babelwires::hash::mixtureOf(static_cast<const char*>("KeySignature"), m_timeSinceLastEvent,
-                                       m_keySignature.m_accidentals, m_keySignature.m_mode);
+                                       m_keySignature.getHash());
 }
 
 bool bw_music::KeySignatureEvent::doIsPayloadEqual(const TrackEvent& other) const {

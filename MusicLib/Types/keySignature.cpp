@@ -7,6 +7,8 @@
  **/
 #include <MusicLib/Types/keySignature.hpp>
 
+#include <BaseLib/Hash/hash.hpp>
+
 ENUM_DEFINE_ENUM_VALUE_SOURCE(bw_music::KeySignatureAccidentalsEnum, KEY_SIGNATURE_ACCIDENTALS_VALUES);
 ENUM_DEFINE_ENUM_VALUE_SOURCE(bw_music::KeySignatureModeEnum, KEY_SIGNATURE_MODE_VALUES);
 
@@ -25,3 +27,7 @@ bw_music::KeySignatureType::KeySignatureType(const babelwires::TypeSystem& typeS
         { BW_SHORT_ID("Mode", "Mode", "8b824665-a8ca-43fa-87fa-08f8d4d0b653"),
             KeySignatureModeEnum::getThisIdentifier() }
     }){}
+
+std::size_t bw_music::KeySignature::getHash() const {
+    return babelwires::hash::mixtureOf(m_accidentals, m_mode);
+}

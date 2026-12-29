@@ -65,6 +65,8 @@ namespace bw_music {
 
         bool operator==(KeySignature other) const { return (m_accidentals == other.m_accidentals) && (m_mode == other.m_mode); }
         bool operator!=(KeySignature other) const { return (m_accidentals != other.m_accidentals) || (m_mode != other.m_mode); }
+
+        std::size_t getHash() const;
     };
 
     /// Type representing a key signature.
