@@ -36,6 +36,7 @@ SET( MUSICLIB_SRCS
 	Types/keySignature.cpp
  	Types/pitch.cpp
 	Types/Tempo/tempoType.cpp
+	Types/timeSignature.cpp
 	Types/Track/TrackEvents/chordEvents.cpp
 	Types/Track/TrackEvents/notePressureEvent.cpp
 	Types/Track/TrackEvents/expressionEvent.cpp
@@ -49,6 +50,7 @@ SET( MUSICLIB_SRCS
 	Types/Track/TrackEvents/selectInstrumentEvent.cpp
 	Types/Track/TrackEvents/sustainEvent.cpp
 	Types/Track/TrackEvents/tempoEvent.cpp
+	Types/Track/TrackEvents/timeSignatureEvent.cpp
 	Types/Track/TrackEvents/trackEvent.cpp
 	Types/Track/TrackEvents/volumeEvent.cpp
 	Types/Track/track.cpp

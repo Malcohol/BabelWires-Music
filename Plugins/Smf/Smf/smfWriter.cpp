@@ -22,6 +22,7 @@
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/timeSignatureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
 #include <MusicLib/Utilities/trackTraverser.hpp>
@@ -279,6 +280,26 @@ smf::SmfWriter::WriteTrackEventResult smf::SmfWriter::writeTrackEvent(int channe
         if (const auto* tempo = e.tryAs<bw_music::TempoEvent>()) {
             writeModelDuration(eventTime, previousEventTime);
             writeTempoEvent(tempo->getTempoValue());
+            return WriteTrackEventResult::Written;
+        }
+        if (const auto* timeEvent = e.tryAs<bw_music::TimeSignatureEvent>()) {
+            const auto timeSignature = timeEvent->getTimeSignature();
+            const auto quarter = timeSignature.getQuarterNoteDuration();
+            // Invert the parser's notated-quarter duration of 2/bb.
+            const std::int64_t scaledDenominator = 2 * static_cast<std::int64_t>(quarter.getDenominator());
+            const std::int64_t numerator = quarter.getNumerator();
+            if ((scaledDenominator % numerator != 0) || (scaledDenominator / numerator > 255)) {
+                m_userLogger.logWarning() << "Ignoring time signature that cannot be represented in SMF (numerator "
+                                          << static_cast<unsigned int>(timeSignature.getNumerator())
+                                          << ", denominator 2^"
+                                          << static_cast<unsigned int>(timeSignature.getDenominatorPower())
+                                          << ", quarter-note duration " << quarter << ")";
+                return WriteTrackEventResult::Warned;
+            }
+            const auto num32ndNotes = static_cast<std::uint8_t>(scaledDenominator / numerator);
+            writeModelDuration(eventTime, previousEventTime);
+            writeMessage(std::array<std::uint8_t, 7>{0xff, 0x58, 0x04, timeSignature.getNumerator(),
+                                                    timeSignature.getDenominatorPower(), 24, num32ndNotes});
             return WriteTrackEventResult::Written;
         }
         if (const auto* keyEvent = e.tryAs<bw_music::KeySignatureEvent>()) {

@@ -1,8 +1,20 @@
 #include <gtest/gtest.h>
 
 #include <MusicLib/Types/pitch.hpp>
+#include <MusicLib/Types/timeSignature.hpp>
 
 #include <BaseLib/Result/result.hpp>
+
+TEST(MusicLib, timeSignatureConstruction) {
+    const bw_music::TimeSignature signature(1, 255, bw_music::Duration(3, 8));
+    EXPECT_EQ(signature.getNumerator(), 1);
+    EXPECT_EQ(signature.getDenominatorPower(), 255);
+    EXPECT_EQ(signature.getQuarterNoteDuration(), bw_music::Duration(3, 8));
+
+    EXPECT_DEBUG_DEATH((void)bw_music::TimeSignature(0, 2, bw_music::Duration(1, 4)), "numerator");
+    EXPECT_DEBUG_DEATH((void)bw_music::TimeSignature(4, 2, bw_music::Duration(0)), "quarter-note duration");
+    EXPECT_DEBUG_DEATH((void)bw_music::TimeSignature(4, 2, bw_music::Duration(-1, 4)), "quarter-note duration");
+}
 
 TEST(MusicLib, enumNames) {
     EXPECT_EQ(bw_music::PitchClass::valueToString(bw_music::PitchClass::Value::C), "C");

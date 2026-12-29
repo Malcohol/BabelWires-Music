@@ -24,7 +24,6 @@ Currently, no plugins are included in the code base, but please watch this space
 ## Status
 
 The following MIDI event types are not yet supported:
-* TimeSignature
 * InstrumentName
 * TextEvent
 * Lyric
@@ -44,6 +43,9 @@ The following MIDI event types are not yet supported:
 * SongPositionPointer
 * SongSelect
 * TuneRequest
+
+Partial:
+* TimeSignature events are supported, but the Metronome click information is currently ignored on import.
 
 # License
 

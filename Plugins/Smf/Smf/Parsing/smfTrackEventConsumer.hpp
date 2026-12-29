@@ -106,10 +106,11 @@ namespace smf {
             return EventHandlingResult::AccumulateTime;
         }
 
-        virtual babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo timeInfo, std::int8_t numerator,
-                                                                         std::int8_t denominatorPower,
-                                                                         std::int8_t midiClocksPerMetronomeClick,
-                                                                         std::int8_t num32ndNotesPerMidiQuarterNote) {
+        /// The fields are raw SMF bytes; their values are not validated here.
+        virtual babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo timeInfo, std::uint8_t numerator,
+                                                                         std::uint8_t denominatorPower,
+                                                                         std::uint8_t midiClocksPerMetronomeClick,
+                                                                         std::uint8_t num32ndNotesPerMidiQuarterNote) {
             return EventHandlingResult::AccumulateTime;
         }
 

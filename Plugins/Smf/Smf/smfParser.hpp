@@ -120,6 +120,10 @@ namespace smf {
                                                                      std::uint8_t program7) override;
             babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo timeInfo,
                                                                   std::uint32_t tempoValue24) override;
+            babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo timeInfo, std::uint8_t numerator,
+                                                                     std::uint8_t denominatorPower,
+                                                                     std::uint8_t midiClocksPerMetronomeClick,
+                                                                     std::uint8_t num32ndNotesPerMidiQuarterNote) override;
             babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo timeInfo,
                                                                     std::uint8_t numSharpsOrFlats,
                                                                     KeySignatureMode mode) override;

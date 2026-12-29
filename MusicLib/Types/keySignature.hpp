@@ -56,6 +56,7 @@ namespace bw_music {
 
         ENUM_DEFINE_CPP_ENUM(KEY_SIGNATURE_MODE_VALUES);
     };
+
     /// Data type representing a key signature.
     class KeySignature {
       public:

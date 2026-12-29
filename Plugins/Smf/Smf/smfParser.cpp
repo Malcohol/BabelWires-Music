@@ -26,6 +26,7 @@
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/timeSignatureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 #include <MusicLib/DataTypes/minCentreMaxValue.hpp>
@@ -628,6 +629,26 @@ babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
 smf::SmfConsumer::TrackConsumer::onTempoEvent(TimeInfo timeInfo, std::uint32_t tempoValue24) {
     DO_OR_ERROR(
         m_owner.readTempoEvent(m_trackIndex, m_owner.ticksToDuration(timeInfo.m_ticksSinceTrackStart), tempoValue24));
+    return EventHandlingResult::ResetTime;
+}
+
+babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
+smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::uint8_t numerator,
+                                                 std::uint8_t denominatorPower,
+                                                 std::uint8_t midiClocksPerMetronomeClick,
+                                                 std::uint8_t num32ndNotesPerMidiQuarterNote) {
+    if ((numerator == 0) || (num32ndNotesPerMidiQuarterNote == 0)) {
+        m_owner.m_userLogger.logWarning() << "Ignoring time signature in track " << m_trackIndex
+                                          << " with zero numerator or 32nd notes per MIDI quarter (numerator "
+                                          << static_cast<unsigned int>(numerator) << ", 32nd notes "
+                                          << static_cast<unsigned int>(num32ndNotesPerMidiQuarterNote) << ")";
+        return EventHandlingResult::AccumulateTime;
+    }
+
+    // A MIDI quarter is 1/4 in model time and contains bb/8 notated quarters.
+    const bw_music::TimeSignature timeSignature{
+        numerator, denominatorPower, bw_music::Duration(2, num32ndNotesPerMidiQuarterNote)};
+    m_owner.addGlobalEvent(absoluteTime(timeInfo), bw_music::TimeSignatureEvent{0, timeSignature});
     return EventHandlingResult::ResetTime;
 }
 
