@@ -57,7 +57,7 @@ namespace bw_music {
     /// Get a string representation of a Pitch.
     MUSICLIB_API std::string pitchToString(Pitch p);
 
-    /// Parse a Pitch from a string.
+    /// Parse a Pitch from a string, accepting either # or the Unicode sharp symbol.
     MUSICLIB_API babelwires::ResultT<Pitch> stringToPitch(std::string_view s);
 
     /// An enum for the 127 supported pitch values.

@@ -47,7 +47,7 @@ std::string bw_music::pitchToString(Pitch p) {
 babelwires::ResultT<bw_music::Pitch> bw_music::stringToPitch(std::string_view s) {
     const char* it = s.data();
     const char* const end = s.data() + s.length();
-    while ((it != end) && std::isspace(*it)) {
+    while ((it != end) && std::isspace(static_cast<unsigned char>(*it))) {
         ++it;
     }
 
@@ -90,11 +90,15 @@ babelwires::ResultT<bw_music::Pitch> bw_music::stringToPitch(std::string_view s)
             return babelwires::Error() << "Unexpected character when parsing pitch value";
     }
     ++it;
+    constexpr std::string_view unicodeSharp = "\u266f";
     if ((it != end) && (*it == '#')) {
         ++p;
         ++it;
+    } else if (std::string_view(it, end - it).substr(0, unicodeSharp.size()) == unicodeSharp) {
+        ++p;
+        it += unicodeSharp.size();
     }
-    if ((it == end) || std::isspace(*it)) {
+    if ((it == end) || std::isspace(static_cast<unsigned char>(*it))) {
         return babelwires::Error() << "No octave value when parsing pitch value";
     }
     int octave = 0;
@@ -107,7 +111,7 @@ babelwires::ResultT<bw_music::Pitch> bw_music::stringToPitch(std::string_view s)
     }
     it = result.ptr;
     while (it != end) {
-        if (!std::isspace(*it)) {
+        if (!std::isspace(static_cast<unsigned char>(*it))) {
             return babelwires::Error() << "Trailing characters when parsing pitch value";
         }
         ++it;
