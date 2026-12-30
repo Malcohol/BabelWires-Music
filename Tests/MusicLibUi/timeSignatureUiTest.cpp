@@ -58,7 +58,7 @@ TEST(TimeSignatureUiTest, registeredEditorPreservesAndValidatesWrittenSignatures
         ASSERT_TRUE(threeFour);
         EXPECT_EQ(threeFour->as<bw_music::TimeSignatureValue>().get(), bw_music::TimeSignature(3, 2));
     }
-    const bw_music::TimeSignature largestDenominator(255, 255);
+    const bw_music::TimeSignature largestDenominator(255, bw_music::TimeSignature::c_maxDenominatorPower);
     lineEditor->setText(QString::fromStdString(largestDenominator.serializeToString()));
     ASSERT_TRUE(model->validateEditor(lineEditor));
     changed = model->createValueFromEditorIfDifferent(lineEditor);

@@ -646,6 +646,12 @@ smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::uint8_t
                                           << static_cast<unsigned int>(num32ndNotesPerMidiQuarterNote) << ")";
         return EventHandlingResult::AccumulateTime;
     }
+    if (denominatorPower > bw_music::TimeSignature::c_maxDenominatorPower) {
+        m_owner.m_userLogger.logWarning() << "Ignoring time signature in track " << m_trackIndex
+                                          << " with unsupported denominator power "
+                                          << static_cast<unsigned int>(denominatorPower);
+        return EventHandlingResult::AccumulateTime;
+    }
 
     const bw_music::Duration time = absoluteTime(timeInfo);
     m_owner.addGlobalEvent(time, bw_music::TimeSignatureEvent{0, {numerator, denominatorPower}});

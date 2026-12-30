@@ -6,9 +6,9 @@
 #include <BaseLib/Result/result.hpp>
 
 TEST(MusicLib, timeSignatureConstruction) {
-    const bw_music::TimeSignature signature(1, 255);
+    const bw_music::TimeSignature signature(1, bw_music::TimeSignature::c_maxDenominatorPower);
     EXPECT_EQ(signature.getNumerator(), 1);
-    EXPECT_EQ(signature.getDenominatorPower(), 255);
+    EXPECT_EQ(signature.getDenominatorPower(), bw_music::TimeSignature::c_maxDenominatorPower);
     EXPECT_DEBUG_DEATH((void)bw_music::TimeSignature(0, 2), "numerator");
 }
 

@@ -20,7 +20,7 @@ TEST(TimeSignatureTypeTest, parsesWrittenSignaturesWithoutReducing) {
     EXPECT_NE(*sixEight, bw_music::TimeSignature(3, 2));
     EXPECT_EQ(bw_music::TimeSignature(4, 0).serializeToString(), "4/1");
 
-    for (unsigned int power = 0; power <= 255; ++power) {
+    for (unsigned int power = 0; power <= bw_music::TimeSignature::c_maxDenominatorPower; ++power) {
         const bw_music::TimeSignature original(255, static_cast<std::uint8_t>(power));
         const auto parsed = bw_music::TimeSignature::deserializeFromString(original.serializeToString());
         ASSERT_TRUE(parsed) << power;
@@ -36,6 +36,11 @@ TEST(TimeSignatureTypeTest, rejectsUnrepresentableAndMalformedText) {
                              "1/115792089237316195423570985008687907853269984665640564039457584007913129639936"}) {
         EXPECT_FALSE(bw_music::TimeSignature::deserializeFromString(text)) << text;
     }
+    const auto invalidDenominator = bw_music::TimeSignature::deserializeFromString("4/3");
+    ASSERT_FALSE(invalidDenominator);
+    EXPECT_NE(invalidDenominator.error().toString().find(
+                  std::to_string(bw_music::TimeSignature::c_maxDenominatorPower)),
+              std::string::npos);
 }
 
 TEST(TimeSignatureTypeTest, createsAndValidatesCustomValues) {

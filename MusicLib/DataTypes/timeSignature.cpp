@@ -16,9 +16,11 @@
 #include <cctype>
 
 namespace {
-    const std::array<std::string, 256>& denominatorStrings() {
+    using DenominatorStrings = std::array<std::string, bw_music::TimeSignature::c_maxDenominatorPower + 1>;
+
+    const DenominatorStrings& denominatorStrings() {
         static const auto denominators = [] {
-            std::array<std::string, 256> result;
+            DenominatorStrings result;
             result[0] = "1";
             for (std::size_t i = 1; i < result.size(); ++i) {
                 result[i] = result[i - 1];
@@ -77,7 +79,8 @@ babelwires::ResultT<bw_music::TimeSignature> bw_music::TimeSignature::deserializ
     const auto& denominators = denominatorStrings();
     const auto it = std::find(denominators.begin(), denominators.end(), denominatorString);
     if (it == denominators.end()) {
-        return babelwires::Error() << "A time signature denominator must be a power of two from 1 to 2^255";
+        return babelwires::Error() << "A time signature denominator must be a power of two from 1 to 2^"
+                                   << c_maxDenominatorPower;
     }
     return TimeSignature(static_cast<std::uint8_t>(numerator),
                          static_cast<std::uint8_t>(std::distance(denominators.begin(), it)));

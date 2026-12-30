@@ -13,6 +13,7 @@
 
 #include <cassert>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <string_view>
 
@@ -21,15 +22,20 @@ namespace bw_music {
     /// Represents a time signature in music.
     class MUSICLIB_API TimeSignature {
       public:
+        /// The largest supported power of two in a time signature denominator.
+        static constexpr unsigned int c_maxDenominatorPower = 255;
+        static_assert(c_maxDenominatorPower <= std::numeric_limits<std::uint8_t>::max());
+
         /// Defaults to 4/4.
         TimeSignature()
             : TimeSignature(4, 2) {}
 
-        /// The numerator must be positive.
+        /// The numerator must be positive and the denominator power must not exceed c_maxDenominatorPower.
         TimeSignature(std::uint8_t numerator, std::uint8_t denominatorPower)
             : m_numerator(numerator)
             , m_denominatorPower(denominatorPower) {
             assert((numerator > 0) && "A time signature numerator must be positive");
+            assert((denominatorPower <= c_maxDenominatorPower) && "Time signature denominator power is too large");
         }
 
         /// The numerator of the time signature. This is always strictly positive.
@@ -49,7 +55,7 @@ namespace bw_music {
         /// The written numerator and denominator, without reducing the fraction.
         std::string serializeToString() const;
 
-        /// Parse a numerator from 1 to 255 and a denominator from 1 to 2^255.
+        /// Parse a numerator from 1 to 255 and a denominator from 1 to 2^c_maxDenominatorPower.
         static babelwires::ResultT<TimeSignature> deserializeFromString(std::string_view str);
 
     private:
