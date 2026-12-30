@@ -28,7 +28,6 @@ namespace bw_music {
         DECLARE_INSTANCE_BEGIN(TimeSignatureType)
         DECLARE_INSTANCE_FIELD(Numerator, babelwires::IntType)
         DECLARE_INSTANCE_FIELD(DenominatorPower, babelwires::IntType)
-        DECLARE_INSTANCE_FIELD_OPTIONAL(QuarterNoteDuration, babelwires::RationalType)
         DECLARE_INSTANCE_END()
     };
 

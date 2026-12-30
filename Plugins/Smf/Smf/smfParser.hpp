@@ -193,6 +193,8 @@ namespace smf {
         bw_music::TrackBuilder m_globalTrack;
         bool m_hasGlobalEvents = false;
         bw_music::Duration m_timeOfLastGlobalEvent = 0;
+        babelwires::Rational m_notationRate = 1;
+        bw_music::Duration m_metronomeInterval{1, 4};
 
         /// Knowledge of how pitches map to percussion instruments.
         StandardPercussionSets m_standardPercussionSets;

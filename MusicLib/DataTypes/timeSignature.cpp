@@ -10,5 +10,5 @@
 #include <BaseLib/Hash/hash.hpp>
 
 std::size_t bw_music::TimeSignature::getHash() const {
-    return babelwires::hash::mixtureOf(m_numerator, m_denominatorPower, m_quarterNoteDuration);
+    return babelwires::hash::mixtureOf(m_numerator, m_denominatorPower);
 }

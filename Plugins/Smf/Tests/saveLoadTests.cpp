@@ -12,8 +12,10 @@
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/keySignatureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/metronomeIntervalEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/notationRateEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
@@ -576,11 +578,14 @@ TEST(SmfSaveLoadTest, keySignaturesRoundTripWithTempoInBothFormats) {
 
 TEST(SmfSaveLoadTest, timeSignaturesRoundTripInBothFormats) {
     const std::array signatures{
-        bw_music::TimeSignature{4, 2, babelwires::Rational(1, 4)},
-        bw_music::TimeSignature{6, 3, babelwires::Rational(1, 8)},
-        bw_music::TimeSignature{255, 255, babelwires::Rational(2, 255)},
-        bw_music::TimeSignature{3, 0, babelwires::Rational(2)}};
+        bw_music::TimeSignature{4, 2}, bw_music::TimeSignature{6, 3},
+        bw_music::TimeSignature{255, 255}, bw_music::TimeSignature{3, 0}};
+    const std::array notationRates{babelwires::Rational(1), babelwires::Rational(2),
+                                   babelwires::Rational(255, 8), babelwires::Rational(1, 8)};
+    const std::array intervals{babelwires::Rational(1, 4), babelwires::Rational(3, 8),
+                               babelwires::Rational(1, 96), babelwires::Rational(255, 96)};
     const std::array<std::uint8_t, 4> notesPerQuarter{8, 16, 255, 1};
+    const std::array<std::uint8_t, 4> clocksPerClick{24, 36, 1, 255};
 
     for (const int format : {0, 1}) {
         SCOPED_TRACE(format);
@@ -601,8 +606,12 @@ TEST(SmfSaveLoadTest, timeSignaturesRoundTripInBothFormats) {
             }
             bw_music::TrackBuilder global;
             global.addEvent(bw_music::TempoEvent(0, 100.0));
-            for (const auto& signature : signatures) {
-                global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), signature));
+            for (std::size_t i = 0; i < signatures.size(); ++i) {
+                global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), signatures[i]));
+                if (i > 0) {
+                    global.addEvent(bw_music::NotationRateEvent(0, notationRates[i]));
+                    global.addEvent(bw_music::MetronomeIntervalEvent(0, intervals[i]));
+                }
             }
             expectedGlobal = global.finishAndGetTrack();
             sequence.getGlobal().set(bw_music::Track(expectedGlobal));
@@ -624,13 +633,10 @@ TEST(SmfSaveLoadTest, timeSignaturesRoundTripInBothFormats) {
             EXPECT_EQ(recorder.timeOf(time.m_ticks), babelwires::Rational(i + 1, 16));
             EXPECT_EQ(time.m_numerator, signatures[i].getNumerator());
             EXPECT_EQ(time.m_denominatorPower, signatures[i].getDenominatorPower());
-            EXPECT_EQ(time.m_clocksPerClick, 24);
+            EXPECT_EQ(time.m_clocksPerClick, clocksPerClick[i]);
             EXPECT_EQ(time.m_notesPerQuarter, notesPerQuarter[i]);
         }
 
-        const auto firstTime = bytes.find(std::string("\xff\x58\x04\x04\x02\x18\x08", 7));
-        ASSERT_NE(firstTime, std::string::npos);
-        bytes[firstTime + 5] = 36;
         babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
         auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
         ASSERT_TRUE(result) << result.error().toString();
@@ -639,54 +645,149 @@ TEST(SmfSaveLoadTest, timeSignaturesRoundTripInBothFormats) {
     }
 }
 
-TEST(SmfSaveLoadTest, unrepresentableTimeSignaturesAreSkippedWhenWriting) {
-    testUtils::TestEnvironment env;
-    bw_music::registerLib(env.m_projectContext);
-    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
-    std::string bytes;
-    {
-        babelwires::ValueTreeRoot feature(env.m_projectContext.get<babelwires::TypeSystem>(),
-                                          babelwires::FileTypeT<smf::SmfSequence>::getType(
-                                              env.m_projectContext.get<babelwires::TypeSystem>()));
-        feature.setToDefault();
-        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
-        const std::array unrepresentable{
-            bw_music::TimeSignature{4, 2, babelwires::Rational(3, 8)},
-            bw_music::TimeSignature{4, 255, babelwires::Rational(1, 128)}};
-        bw_music::TrackBuilder global;
-        for (const auto& signature : unrepresentable) {
-            global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), signature));
-        }
-        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), bw_music::TimeSignature()));
-        global.addEvent(bw_music::TempoEvent(babelwires::Rational(1, 16), 100.0));
-        sequence.getGlobal().set(global.finishAndGetTrack());
+TEST(SmfSaveLoadTest, independentNotationAndMetronomeChangesWriteCompleteSignatures) {
+    for (const int format : {0, 1}) {
+        SCOPED_TRACE(format);
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot feature(env.m_projectContext.get<babelwires::TypeSystem>(),
+                                              babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                                  env.m_projectContext.get<babelwires::TypeSystem>()));
+            feature.setToDefault();
+            smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+            if (format == 1) {
+                sequence.selectTag("SMF1");
+                ASSERT_TRUE(sequence.getTrcks1().setSize(1));
+            }
+            bw_music::TrackBuilder global;
+            global.addEvent(bw_music::NotationRateEvent(babelwires::Rational(1, 16), 2));
+            global.addEvent(bw_music::TempoEvent(0, 100.0));
+            global.addEvent(bw_music::MetronomeIntervalEvent(0, babelwires::Rational(3, 8)));
+            global.addEvent(bw_music::NotationRateEvent(babelwires::Rational(1, 16), 1));
+            global.addEvent(bw_music::MetronomeIntervalEvent(babelwires::Rational(1, 16),
+                                                             babelwires::Rational(1, 4)));
+            global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {6, 3}));
+            sequence.getGlobal().set(global.finishAndGetTrack());
 
-        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
-        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
-        ASSERT_TRUE(output);
-        bytes = output.str();
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+            ASSERT_TRUE(output);
+            bytes = output.str();
+        }
+
+        babelwires::BufferDataSource rawSource(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser byteParser(rawSource, recorder, env.m_log);
+        ASSERT_TRUE(byteParser.parse());
+        ASSERT_EQ(recorder.m_timeSignatures.size(), 4);
+        const std::array<std::uint8_t, 4> expectedClocks{36, 36, 24, 24};
+        const std::array<std::uint8_t, 4> expectedNotes{16, 8, 8, 8};
+        for (std::size_t i = 0; i < recorder.m_timeSignatures.size(); ++i) {
+            const auto& time = recorder.m_timeSignatures[i];
+            EXPECT_EQ(time.m_track, 0);
+            EXPECT_EQ(recorder.timeOf(time.m_ticks), babelwires::Rational(i + 1, 16));
+            EXPECT_EQ(time.m_numerator, i == 3 ? 6 : 4);
+            EXPECT_EQ(time.m_denominatorPower, i == 3 ? 3 : 2);
+            EXPECT_EQ(time.m_clocksPerClick, expectedClocks[i]);
+            EXPECT_EQ(time.m_notesPerQuarter, expectedNotes[i]);
+        }
+
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(result) << result.error().toString();
+        smf::SmfSequence::ConstInstance loaded{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        const auto& global = loaded.getGlobal().get();
+        auto [rate, rateEnd] = bw_music::iterateOver<bw_music::NotationRateEvent>(global);
+        ASSERT_NE(rate, rateEnd);
+        EXPECT_EQ(rate->getRate(), 2);
+        ASSERT_NE(++rate, rateEnd);
+        EXPECT_EQ(rate->getRate(), 1);
+        EXPECT_EQ(++rate, rateEnd);
+        auto [interval, intervalEnd] = bw_music::iterateOver<bw_music::MetronomeIntervalEvent>(global);
+        ASSERT_NE(interval, intervalEnd);
+        EXPECT_EQ(interval->getInterval(), babelwires::Rational(3, 8));
+        ASSERT_NE(++interval, intervalEnd);
+        EXPECT_EQ(interval->getInterval(), babelwires::Rational(1, 4));
+        EXPECT_EQ(++interval, intervalEnd);
     }
-    const auto log = env.m_log.getLogContents();
-    const std::string warning = "time signature that cannot be represented in SMF";
-    std::size_t warningCount = 0;
-    for (auto pos = log.find(warning); pos != std::string::npos; pos = log.find(warning, pos + warning.size())) {
-        ++warningCount;
-    }
-    EXPECT_EQ(warningCount, 2);
-    EXPECT_NE(log.find("numerator 4, denominator 2^2, quarter-note duration 3/8"), std::string::npos);
-    EXPECT_NE(log.find("numerator 4, denominator 2^255, quarter-note duration 1/128"), std::string::npos);
-    babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
-    SmfEventRecorder recorder;
-    smf::SmfByteParser byteParser(source, recorder, env.m_log);
-    ASSERT_TRUE(byteParser.parse());
-    ASSERT_EQ(recorder.m_timeSignatures.size(), 1);
-    EXPECT_EQ(recorder.timeOf(recorder.m_timeSignatures[0].m_ticks), babelwires::Rational(3, 16));
-    ASSERT_EQ(recorder.m_tempos.size(), 2);
-    EXPECT_EQ(recorder.timeOf(recorder.m_tempos[0].m_ticks), 0);
-    EXPECT_EQ(recorder.timeOf(recorder.m_tempos[1].m_ticks), babelwires::Rational(1, 4));
 }
 
-TEST(SmfSaveLoadTest, invalidTimeSignatureBytesAreSkippedWhenReading) {
+TEST(SmfSaveLoadTest, unrepresentableTimeSignatureFieldsUseDefaultsWhenWriting) {
+    for (const int format : {0, 1}) {
+        SCOPED_TRACE(format);
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot feature(env.m_projectContext.get<babelwires::TypeSystem>(),
+                                              babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                                  env.m_projectContext.get<babelwires::TypeSystem>()));
+            feature.setToDefault();
+            smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+            if (format == 1) {
+                sequence.selectTag("SMF1");
+                ASSERT_TRUE(sequence.getTrcks1().setSize(1));
+            }
+            bw_music::TrackBuilder global;
+            global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {5, 3}));
+            global.addEvent(bw_music::NotationRateEvent(0, babelwires::Rational(2, 3)));
+            global.addEvent(bw_music::MetronomeIntervalEvent(0, babelwires::Rational(3, 8)));
+            global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {4, 255}));
+            global.addEvent(bw_music::NotationRateEvent(0, 64));
+            global.addEvent(bw_music::NotationRateEvent(babelwires::Rational(1, 16), 2));
+            global.addEvent(bw_music::MetronomeIntervalEvent(0, babelwires::Rational(1, 7)));
+            global.addEvent(bw_music::MetronomeIntervalEvent(babelwires::Rational(1, 16), babelwires::Rational(8, 3)));
+            global.addEvent(bw_music::NotationRateEvent(babelwires::Rational(1, 16), babelwires::Rational(2, 3)));
+            global.addEvent(bw_music::MetronomeIntervalEvent(0, babelwires::Rational(1, 7)));
+            global.addEvent(bw_music::NotationRateEvent(babelwires::Rational(1, 16), 2));
+            global.addEvent(bw_music::MetronomeIntervalEvent(0, babelwires::Rational(3, 8)));
+            global.addEvent(bw_music::TempoEvent(babelwires::Rational(1, 16), 100.0));
+            sequence.getGlobal().set(global.finishAndGetTrack());
+
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+            ASSERT_TRUE(output);
+            bytes = output.str();
+        }
+        const auto log = env.m_log.getLogContents();
+        const std::string warning = "cannot be represented in SMF; using default";
+        std::size_t warningCount = 0;
+        for (auto pos = log.find(warning); pos != std::string::npos; pos = log.find(warning, pos + warning.size())) {
+            ++warningCount;
+        }
+        EXPECT_EQ(warningCount, 6);
+        EXPECT_NE(log.find("notation rate 64"), std::string::npos);
+        EXPECT_NE(log.find("metronome interval 1/7"), std::string::npos);
+        EXPECT_NE(log.find("using default 1 at time"), std::string::npos);
+        EXPECT_NE(log.find("using default 1/4 at time"), std::string::npos);
+
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser byteParser(source, recorder, env.m_log);
+        ASSERT_TRUE(byteParser.parse());
+        ASSERT_EQ(recorder.m_timeSignatures.size(), 6);
+        const std::array<std::uint8_t, 6> expectedClocks{36, 36, 24, 24, 24, 36};
+        const std::array<std::uint8_t, 6> expectedNotes{8, 8, 16, 16, 8, 16};
+        for (std::size_t i = 0; i < recorder.m_timeSignatures.size(); ++i) {
+            const auto& time = recorder.m_timeSignatures[i];
+            EXPECT_EQ(time.m_track, 0);
+            EXPECT_EQ(recorder.timeOf(time.m_ticks), babelwires::Rational(i + 1, 16));
+            EXPECT_EQ(time.m_numerator, i == 0 ? 5 : 4);
+            EXPECT_EQ(time.m_denominatorPower, i == 0 ? 3 : 255);
+            EXPECT_EQ(time.m_clocksPerClick, expectedClocks[i]);
+            EXPECT_EQ(time.m_notesPerQuarter, expectedNotes[i]);
+        }
+        ASSERT_EQ(recorder.m_tempos.size(), 2);
+        EXPECT_EQ(recorder.timeOf(recorder.m_tempos[0].m_ticks), 0);
+        EXPECT_EQ(recorder.timeOf(recorder.m_tempos[1].m_ticks), babelwires::Rational(7, 16));
+    }
+}
+
+TEST(SmfSaveLoadTest, invalidTimeSignatureFieldsAreHandledWhenReading) {
     testUtils::TestEnvironment env;
     bw_music::registerLib(env.m_projectContext);
     ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
@@ -699,10 +800,12 @@ TEST(SmfSaveLoadTest, invalidTimeSignatureBytesAreSkippedWhenReading) {
         smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
         bw_music::TrackBuilder global;
         global.addEvent(bw_music::TempoEvent(0, 100.0));
-        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {4, 2, babelwires::Rational(1, 4)}));
-        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {5, 3, babelwires::Rational(1, 8)}));
+        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {4, 2}));
+        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {5, 3}));
+        global.addEvent(bw_music::NotationRateEvent(0, 2));
         global.addEvent(bw_music::TempoEvent(babelwires::Rational(1, 16), 120.0));
-        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {3, 2, babelwires::Rational(1, 4)}));
+        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {3, 2}));
+        global.addEvent(bw_music::NotationRateEvent(0, 1));
         sequence.getGlobal().set(global.finishAndGetTrack());
 
         std::ostringstream output(std::ios_base::out | std::ios_base::binary);
@@ -712,10 +815,13 @@ TEST(SmfSaveLoadTest, invalidTimeSignatureBytesAreSkippedWhenReading) {
     }
     const auto zeroNumerator = bytes.find(std::string("\xff\x58\x04\x04\x02\x18\x08", 7));
     const auto zeroNotes = bytes.find(std::string("\xff\x58\x04\x05\x03\x18\x10", 7));
+    const auto zeroClocks = bytes.find(std::string("\xff\x58\x04\x03\x02\x18\x08", 7));
     ASSERT_NE(zeroNumerator, std::string::npos);
     ASSERT_NE(zeroNotes, std::string::npos);
+    ASSERT_NE(zeroClocks, std::string::npos);
     bytes[zeroNumerator + 3] = 0;
     bytes[zeroNotes + 6] = 0;
+    bytes[zeroClocks + 5] = 0;
     babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
     auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
     ASSERT_TRUE(result) << result.error().toString();
@@ -731,7 +837,7 @@ TEST(SmfSaveLoadTest, invalidTimeSignatureBytesAreSkippedWhenReading) {
     ASSERT_NE(++it, global.end());
     ASSERT_NE(it->tryAs<bw_music::TimeSignatureEvent>(), nullptr);
     EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 16));
-    const bw_music::TimeSignature threeFour{3, 2, babelwires::Rational(1, 4)};
+    const bw_music::TimeSignature threeFour{3, 2};
     EXPECT_EQ(it->as<bw_music::TimeSignatureEvent>().getTimeSignature(), threeFour);
     EXPECT_EQ(++it, global.end());
     const auto log = env.m_log.getLogContents();
@@ -739,6 +845,7 @@ TEST(SmfSaveLoadTest, invalidTimeSignatureBytesAreSkippedWhenReading) {
     const auto firstWarning = log.find(warning);
     ASSERT_NE(firstWarning, std::string::npos);
     EXPECT_NE(log.find(warning, firstWarning + warning.size()), std::string::npos);
+    EXPECT_NE(log.find("zero metronome clocks per click"), std::string::npos);
 }
 
 TEST(SmfSaveLoadTest, format1ReadsGlobalEventsFromNonPrimaryTrack) {
@@ -765,7 +872,8 @@ TEST(SmfSaveLoadTest, format1ReadsGlobalEventsFromNonPrimaryTrack) {
         global.addEvent(bw_music::KeySignatureEvent(babelwires::Rational(1, 16), {Accidentals::Flat7, Mode::Minor}));
         global.addEvent(bw_music::TempoEvent(babelwires::Rational(1, 16), 120.0));
         global.addEvent(bw_music::KeySignatureEvent(babelwires::Rational(1, 16), {Accidentals::Sharp7, Mode::Major}));
-        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {6, 3, babelwires::Rational(1, 8)}));
+        global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {6, 3}));
+        global.addEvent(bw_music::NotationRateEvent(0, 2));
         expectedGlobal = global.finishAndGetTrack();
         sequence.getGlobal().set(bw_music::Track(expectedGlobal));
         std::ostringstream output(std::ios_base::out | std::ios_base::binary);

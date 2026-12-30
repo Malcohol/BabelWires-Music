@@ -18,8 +18,10 @@
 #include <MusicLib/Percussion/builtInPercussionInstruments.hpp>
 #include <MusicLib/Types/Track/TrackEvents/instrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/keySignatureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/metronomeIntervalEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notePressureEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/notationRateEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/panEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/percussionEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/pitchBendEvent.hpp>
@@ -645,10 +647,24 @@ smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::uint8_t
         return EventHandlingResult::AccumulateTime;
     }
 
-    // A MIDI quarter is 1/4 in model time and contains bb/8 notated quarters.
-    const bw_music::TimeSignature timeSignature{
-        numerator, denominatorPower, bw_music::Duration(2, num32ndNotesPerMidiQuarterNote)};
-    m_owner.addGlobalEvent(absoluteTime(timeInfo), bw_music::TimeSignatureEvent{0, timeSignature});
+    const bw_music::Duration time = absoluteTime(timeInfo);
+    m_owner.addGlobalEvent(time, bw_music::TimeSignatureEvent{0, {numerator, denominatorPower}});
+
+    const babelwires::Rational notationRate(num32ndNotesPerMidiQuarterNote, 8);
+    if (notationRate != m_owner.m_notationRate) {
+        m_owner.addGlobalEvent(time, bw_music::NotationRateEvent{0, notationRate});
+        m_owner.m_notationRate = notationRate;
+    }
+
+    if (midiClocksPerMetronomeClick > 0) {
+        const bw_music::Duration metronomeInterval(midiClocksPerMetronomeClick, 96);
+        if (metronomeInterval != m_owner.m_metronomeInterval) {
+            m_owner.addGlobalEvent(time, bw_music::MetronomeIntervalEvent{0, metronomeInterval});
+            m_owner.m_metronomeInterval = metronomeInterval;
+        }
+    } else {
+        m_owner.m_userLogger.logWarning() << "Ignoring zero metronome clocks per click in track " << m_trackIndex;
+    }
     return EventHandlingResult::ResetTime;
 }
 

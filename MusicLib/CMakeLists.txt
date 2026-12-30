@@ -43,7 +43,9 @@ SET( MUSICLIB_SRCS
 	Types/Track/TrackEvents/expressionEvent.cpp
 	Types/Track/TrackEvents/instrumentEvent.cpp
 	Types/Track/TrackEvents/keySignatureEvent.cpp
+	Types/Track/TrackEvents/metronomeIntervalEvent.cpp
 	Types/Track/TrackEvents/noteEvents.cpp
+	Types/Track/TrackEvents/notationRateEvent.cpp
 	Types/Track/TrackEvents/panEvent.cpp
 	Types/Track/TrackEvents/pitchBendEvent.cpp
 	Types/Track/TrackEvents/percussionEvents.cpp
