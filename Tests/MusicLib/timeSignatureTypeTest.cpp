@@ -26,14 +26,14 @@ TEST(TimeSignatureTypeTest, parsesWrittenSignaturesWithoutReducing) {
         ASSERT_TRUE(parsed) << power;
         EXPECT_EQ(*parsed, original) << power;
     }
-    EXPECT_EQ(bw_music::TimeSignature(1, 255).serializeToString(),
-              "1/57896044618658097711785492504343953926634992332820282019728792003956564819968");
+    EXPECT_EQ(bw_music::TimeSignature(1, 8).serializeToString(),
+              "1/256");
 }
 
 TEST(TimeSignatureTypeTest, rejectsUnrepresentableAndMalformedText) {
     for (const char* text : {"", "4", "/4", "4/", "0/4", "-1/4", "256/4", "99999999999999999999/4",
                              "4/0", "4/3", "4/-4", "4/4/2", "4.0/4", "4/4x",
-                             "1/115792089237316195423570985008687907853269984665640564039457584007913129639936"}) {
+                             "1/65536"}) {
         EXPECT_FALSE(bw_music::TimeSignature::deserializeFromString(text)) << text;
     }
     const auto invalidDenominator = bw_music::TimeSignature::deserializeFromString("4/3");

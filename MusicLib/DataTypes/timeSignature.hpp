@@ -20,10 +20,13 @@
 namespace bw_music {
 
     /// Represents a time signature in music.
+    /// Note: The MIDI standard supports denominators up to 2^255, but high
+    /// values are absurd so we limit the denominator power to a more reasonable
+    /// range.
     class MUSICLIB_API TimeSignature {
       public:
         /// The largest supported power of two in a time signature denominator.
-        static constexpr unsigned int c_maxDenominatorPower = 255;
+        static constexpr unsigned int c_maxDenominatorPower = 10;
         static_assert(c_maxDenominatorPower <= std::numeric_limits<std::uint8_t>::max());
 
         /// Defaults to 4/4.

@@ -579,7 +579,7 @@ TEST(SmfSaveLoadTest, keySignaturesRoundTripWithTempoInBothFormats) {
 TEST(SmfSaveLoadTest, timeSignaturesRoundTripInBothFormats) {
     const std::array signatures{
         bw_music::TimeSignature{4, 2}, bw_music::TimeSignature{6, 3},
-        bw_music::TimeSignature{255, 255}, bw_music::TimeSignature{3, 0}};
+        bw_music::TimeSignature{255, 8}, bw_music::TimeSignature{3, 0}};
     const std::array notationRates{babelwires::Rational(1), babelwires::Rational(2),
                                    babelwires::Rational(255, 8), babelwires::Rational(1, 8)};
     const std::array intervals{babelwires::Rational(1, 4), babelwires::Rational(3, 8),
@@ -736,7 +736,7 @@ TEST(SmfSaveLoadTest, unrepresentableTimeSignatureFieldsUseDefaultsWhenWriting) 
             global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {5, 3}));
             global.addEvent(bw_music::NotationRateEvent(0, babelwires::Rational(2, 3)));
             global.addEvent(bw_music::MetronomeIntervalEvent(0, babelwires::Rational(3, 8)));
-            global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {4, 255}));
+            global.addEvent(bw_music::TimeSignatureEvent(babelwires::Rational(1, 16), {4, 8}));
             global.addEvent(bw_music::NotationRateEvent(0, 64));
             global.addEvent(bw_music::NotationRateEvent(babelwires::Rational(1, 16), 2));
             global.addEvent(bw_music::MetronomeIntervalEvent(0, babelwires::Rational(1, 7)));
@@ -777,7 +777,7 @@ TEST(SmfSaveLoadTest, unrepresentableTimeSignatureFieldsUseDefaultsWhenWriting) 
             EXPECT_EQ(time.m_track, 0);
             EXPECT_EQ(recorder.timeOf(time.m_ticks), babelwires::Rational(i + 1, 16));
             EXPECT_EQ(time.m_numerator, i == 0 ? 5 : 4);
-            EXPECT_EQ(time.m_denominatorPower, i == 0 ? 3 : 255);
+            EXPECT_EQ(time.m_denominatorPower, i == 0 ? 3 : 8);
             EXPECT_EQ(time.m_clocksPerClick, expectedClocks[i]);
             EXPECT_EQ(time.m_notesPerQuarter, expectedNotes[i]);
         }

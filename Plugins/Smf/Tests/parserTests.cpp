@@ -169,7 +169,7 @@ TEST(SmfParserTest, timeSignaturesShareGlobalTimelineAcrossTracks) {
     ASSERT_TRUE(track0->onKeySignature(at(24), 1, Consumer::KeySignatureMode::Major));
     ASSERT_TRUE(track1->onTempoEvent(at(48), 500000));
     ASSERT_TRUE(track0->onTimeSignature(at(72), 6, 3, 36, 16));
-    ASSERT_TRUE(track1->onTimeSignature(at(72), 255, 255, 0, 255));
+    ASSERT_TRUE(track1->onTimeSignature(at(72), 255, 8, 0, 255));
     const auto zeroNumerator = track0->onTimeSignature(at(96), 0, 2, 24, 8);
     ASSERT_TRUE(zeroNumerator);
     EXPECT_EQ(*zeroNumerator, Consumer::EventHandlingResult::AccumulateTime);
@@ -204,7 +204,7 @@ TEST(SmfParserTest, timeSignaturesShareGlobalTimelineAcrossTracks) {
     EXPECT_EQ(it->getTimeSinceLastEvent(), babelwires::Rational(1, 16));
     ASSERT_NE(++it, global.end());
     ASSERT_NE(it->tryAs<bw_music::TimeSignatureEvent>(), nullptr);
-    const bw_music::TimeSignature unusual{255, 255};
+    const bw_music::TimeSignature unusual{255, 8};
     EXPECT_EQ(it->as<bw_music::TimeSignatureEvent>().getTimeSignature(), unusual);
     EXPECT_EQ(it->getTimeSinceLastEvent(), 0);
     ASSERT_NE(++it, global.end());
