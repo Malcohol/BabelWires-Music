@@ -33,15 +33,19 @@
 #include <MusicLib/Types/durationType.hpp>
 #include <MusicLib/Types/chord.hpp>
 #include <MusicLib/Types/pitch.hpp>
+#include <MusicLib/Types/keySignature.hpp>
+#include <MusicLib/Types/timeSignatureType.hpp>
 
 #include <BabelWiresLib/Processors/processorFactory.hpp>
 #include <BabelWiresLib/Processors/processorFactoryRegistry.hpp>
 #include <BaseLib/Context/context.hpp>
+#include <BaseLib/Serialization/deserializationRegistry.hpp>
 #include <BabelWiresLib/TypeSystem/typeSystem.hpp>
 
 void bw_music::registerLib(babelwires::Context& context) {
     babelwires::TypeSystem& typeSystem = context.get<babelwires::TypeSystem>();
     babelwires::ProcessorFactoryRegistry& processorFactoryRegistry = context.get<babelwires::ProcessorFactoryRegistry>();
+    babelwires::DeserializationRegistry& deserializationRegistry = context.get<babelwires::DeserializationRegistry>();
 
     typeSystem.addType<DefaultTrackType>();
     typeSystem.addType<ChordTypeEnum>();
@@ -59,6 +63,12 @@ void bw_music::registerLib(babelwires::Context& context) {
     typeSystem.addType<DurationType>();
     typeSystem.addType<TempoType>();
     typeSystem.addType<ChordTypeSet>(typeSystem);
+    typeSystem.addType<KeySignatureAccidentalsEnum>();
+    typeSystem.addType<KeySignatureModeEnum>();
+    typeSystem.addType<KeySignatureType>(typeSystem);
+
+    typeSystem.addType<TimeSignatureType>();
+    deserializationRegistry.registerClass<TimeSignatureValue>();
 
     typeSystem.addTypeConstructor<TrackTypeConstructor>();
     typeSystem.addTypeConstructor<PercussionMapType>();

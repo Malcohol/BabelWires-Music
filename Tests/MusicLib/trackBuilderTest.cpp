@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
+#include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
@@ -228,7 +229,6 @@ TEST(TrackBuilderTest, builder_subsumption) {
     ASSERT_NE(it->tryAs<bw_music::NoteOffEvent>(), nullptr);
     EXPECT_EQ(it->as<bw_music::NoteOffEvent>().getPitch(), 64);    
 }
-
 
 TEST(TrackBuilderTest, builder_InvalidSimpleZeroLengthNote) {
     testUtils::TestLog log;

@@ -1,4 +1,5 @@
 SET( MUSICLIBUI_SRCS
+    ValueModels/timeSignatureValueModel.cpp
     ValueModels/trackValueModel.cpp
     libRegistration.cpp
 )

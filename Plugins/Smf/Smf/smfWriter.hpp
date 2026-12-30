@@ -26,6 +26,7 @@ namespace bw_music {
     class SelectInstrumentEvent;
     class Track;
     class TrackEvent;
+    class TimeSignature;
 } // namespace bw_music
 
 namespace smf {
@@ -59,6 +60,9 @@ namespace smf {
         bool writeGlobalTrackEvent(bw_music::Duration timeSinceLastEvent, const bw_music::TrackEvent& e);
 
         void writeTempoEvent(bw_music::Tempo tempo);
+        void writeTimeSignature(bw_music::Duration eventTime, bw_music::Duration previousEventTime,
+                                const bw_music::TimeSignature& signature, babelwires::Rational notationRate,
+                                bw_music::Duration metronomeInterval);
 
         /// type is the integer 0..15 which defines which type of text meta-event should be issued.
         void writeTextMetaEvent(int type, const babelwires::Text& text);

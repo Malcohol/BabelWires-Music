@@ -2,6 +2,7 @@ SET( SMF_TESTS_SRCS
       percussionTests.cpp
       instrumentParserTests.cpp
       midiInstrumentMappingTests.cpp
+      parserTests.cpp
       smfTests.cpp
       sampleProjectLoadTest.cpp
       saveLoadTests.cpp

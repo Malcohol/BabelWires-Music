@@ -16,7 +16,6 @@
 
 #include <cstdint>
 #include <memory>
-#include <vector>
 
 namespace smf {
     /// Low-level big-endian byte reading over a DataSource, shared by the

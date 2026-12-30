@@ -11,9 +11,12 @@
 #include <BaseLib/Context/context.hpp>
 
 #include <MusicLib/Types/Track/trackType.hpp>
+#include <MusicLib/Types/timeSignatureType.hpp>
 
+#include <MusicLibUi/ValueModels/timeSignatureValueModel.hpp>
 #include <MusicLibUi/ValueModels/trackValueModel.hpp>
 
 void bw_musicUi::registerLib(babelwires::Context& context) {
     context.get<babelwires::ValueModelRegistry>().registryHandler<bw_music::TrackType, TrackValueModel>();
+    context.get<babelwires::ValueModelRegistry>().registryHandler<bw_music::TimeSignatureType, TimeSignatureValueModel>();
 }

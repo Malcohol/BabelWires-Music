@@ -12,6 +12,7 @@ SET( SEQUENCELIB_TESTS_SRCS
       getChordTypesProcessorTest.cpp
       instrumentEventTest.cpp
       instrumentsTest.cpp
+      keySignatureEventTest.cpp
       mergeProcessorTest.cpp
       monophonicNoteIteratorTest.cpp
       monophonicSubtracksProcessorTest.cpp
@@ -19,12 +20,14 @@ SET( SEQUENCELIB_TESTS_SRCS
       minMaxValueTest.cpp
       musicTypesTest.cpp
       musicUtilitiesTest.cpp
-      tempoValueTest.cpp
       percussionMapProcessorTest.cpp
       percussionSetWithPitchMapTest.cpp
       quantizeProcessorTest.cpp
       repeatProcessorTest.cpp
       splitAtPitchProcessorTest.cpp
+      tempoValueTest.cpp
+      timeSignatureEventTest.cpp
+      timeSignatureTypeTest.cpp
       trackBuilderTest.cpp
       trackTest.cpp
       trackTraverserTest.cpp

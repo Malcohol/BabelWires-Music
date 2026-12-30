@@ -363,9 +363,7 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
             ASSIGN_OR_ERROR(const babelwires::Byte dd, getNext());
             ASSIGN_OR_ERROR(const babelwires::Byte cc, getNext());
             ASSIGN_OR_ERROR(const babelwires::Byte bb, getNext());
-            return fireCallback(delta, &SmfTrackEventConsumer::onTimeSignature, static_cast<std::int8_t>(nn),
-                                static_cast<std::int8_t>(dd), static_cast<std::int8_t>(cc),
-                                static_cast<std::int8_t>(bb));
+            return fireCallback(delta, &SmfTrackEventConsumer::onTimeSignature, nn, dd, cc, bb);
         }
         case 0x59: // Key signature
         {
