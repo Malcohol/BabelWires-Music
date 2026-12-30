@@ -44,9 +44,6 @@ The following MIDI event types are not yet supported:
 * SongSelect
 * TuneRequest
 
-Partial:
-* TimeSignature events are supported, but the Metronome click information is currently ignored on import.
-
 # License
 
 BabelWires-Music is licensed under the GPLv3.
