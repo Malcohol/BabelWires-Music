@@ -13,4 +13,5 @@ ADD_SUBDIRECTORY( Seq2tapeExe )
 
 ADD_SUBDIRECTORY( Tests/TestUtils )
 ADD_SUBDIRECTORY( Tests/MusicLib )
+ADD_SUBDIRECTORY( Tests/MusicLibUi )
 ADD_SUBDIRECTORY( Tests/Seq2tapeLib )
