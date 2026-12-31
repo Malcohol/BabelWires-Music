@@ -218,7 +218,8 @@ namespace smf {
             return EventHandlingResult::AccumulateTime;
         }
 
-        /// The initial F0 packet, without the F0 byte. If there is no closing F7, then it should be considered
+        /// A SysEx event. `data` carries the payload, which excludes the initial F0 byte and the length, and
+        /// may or may not include a final F7 byte. If there is no final F7, then it should be considered
         /// an incomplete multi-packet message, to be followed up by a SysExContinuationEvent.
         virtual babelwires::ResultT<EventHandlingResult> onSysExEvent(TimeInfo timeInfo,
                                                                       std::optional<std::uint8_t> channelPrefix,
@@ -226,8 +227,9 @@ namespace smf {
             return EventHandlingResult::AccumulateTime;
         }
 
-        /// An F7 packet of an open SysEx, without the F7 packet marker.
-        /// A final F7 in the payload terminates the SysEx and is included in data.
+        /// An F7 event judged to be a SysEx continuation event. `data` carries the payload, which excludes the
+        /// initial F7 byte and the length, and may or may not include a final F7 byte. If there is no final F7,
+        /// then more continuation events are expected.
         virtual babelwires::ResultT<EventHandlingResult> onSysExContinuationEvent(TimeInfo timeInfo,
                                                                                   std::optional<std::uint8_t> channelPrefix,
                                                                                   std::span<const std::uint8_t> data) {
