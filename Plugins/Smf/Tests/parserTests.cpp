@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <Smf/Parsing/smfTrackByteParser.hpp>
 #include <Smf/libRegistration.hpp>
 #include <Smf/smfParser.hpp>
 
@@ -10,6 +11,8 @@
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/timeSignatureEvent.hpp>
 #include <MusicLib/libRegistration.hpp>
+
+#include <BaseLib/IO/bufferDataSource.hpp>
 
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 
@@ -23,6 +26,61 @@ namespace {
         return {0, ticks};
     }
 } // namespace
+
+TEST(SmfParserTest, skipsRawSystemCommonEventsAndPreservesEscapesAndTiming) {
+    testUtils::TestLogWithListener log;
+    struct TrackConsumer : Consumer {
+        TimeInfo m_escapeTime{};
+        TimeInfo m_noteTime{};
+        std::vector<std::uint8_t> m_escape;
+
+        babelwires::ResultT<EventHandlingResult> onSysExContinuationEvent(
+            TimeInfo time, std::span<const std::uint8_t> data) override {
+            m_escapeTime = time;
+            m_escape.assign(data.begin(), data.end());
+            return EventHandlingResult::AccumulateTime;
+        }
+
+        babelwires::ResultT<EventHandlingResult> onNoteOn(
+            TimeInfo time, std::uint8_t, std::uint8_t, std::uint8_t) override {
+            m_noteTime = time;
+            return EventHandlingResult::ResetTime;
+        }
+    } consumer;
+
+    std::vector<babelwires::Byte> bytes{
+        2, 0xf1, 0x7f,
+        3, 0xf2, 0x01, 0x02,
+        5, 0xf3, 0x03,
+        7, 0xf6,
+        11, 0xf7, 0x02, 0xf1, 0x7f,
+        13, 0x90, 60, 100,
+        0, 0xff, 0x2f, 0
+    };
+    const auto length = static_cast<std::uint32_t>(bytes.size());
+    babelwires::BufferDataSource source(std::move(bytes));
+    smf::SmfTrackByteParser parser(source, consumer, length, 4, log);
+
+    for (int i = 0; i < 4; ++i) {
+        ASSERT_TRUE(parser.parseNextEvent());
+    }
+    for (const char* status : {"0xf1", "0xf2", "0xf3", "0xf6"}) {
+        EXPECT_TRUE(log.hasSubstring(status)) << status;
+    }
+    EXPECT_TRUE(log.hasSubstring("in track 4"));
+    const auto warnings = log.getLogContents();
+
+    ASSERT_TRUE(parser.parseNextEvent());
+    EXPECT_EQ(log.getLogContents(), warnings);
+    EXPECT_EQ(consumer.m_escape, (std::vector<std::uint8_t>{0xf1, 0x7f}));
+    EXPECT_EQ(consumer.m_escapeTime.m_ticksSinceLastHandledEvent, 28);
+    EXPECT_EQ(consumer.m_escapeTime.m_ticksSinceTrackStart, 28);
+    ASSERT_TRUE(parser.parseNextEvent());
+    EXPECT_EQ(consumer.m_noteTime.m_ticksSinceLastHandledEvent, 41);
+    EXPECT_EQ(consumer.m_noteTime.m_ticksSinceTrackStart, 41);
+    ASSERT_TRUE(parser.parseNextEvent());
+    EXPECT_EQ(parser.getState(), smf::SmfTrackByteParser::State::Done);
+}
 
 TEST(SmfParserTest, keySignatureWithoutTempoCreatesGlobalTrack) {
     testUtils::TestEnvironment env;

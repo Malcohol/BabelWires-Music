@@ -212,28 +212,6 @@ namespace smf {
             return EventHandlingResult::AccumulateTime;
         }
 
-        /// MTC Quarter Frame (system common message 0xF1), which may legally appear in an SMF track.
-        virtual babelwires::ResultT<EventHandlingResult> onMtcQuarterFrame(TimeInfo timeInfo, std::uint8_t value7) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
-        /// Song Position Pointer (system common message 0xF2), which may legally appear in an SMF track.
-        /// The value is in MIDI beats (16th notes) since the start of the song.
-        virtual babelwires::ResultT<EventHandlingResult> onSongPositionPointer(TimeInfo timeInfo,
-                                                                               std::uint16_t value14) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
-        /// Song Select (system common message 0xF3), which may legally appear in an SMF track.
-        virtual babelwires::ResultT<EventHandlingResult> onSongSelect(TimeInfo timeInfo, std::uint8_t song7) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
-        /// Tune Request (system common message 0xF6), which may legally appear in an SMF track.
-        virtual babelwires::ResultT<EventHandlingResult> onTuneRequest(TimeInfo timeInfo) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
         virtual babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo timeInfo) {
             return EventHandlingResult::AccumulateTime;
         }

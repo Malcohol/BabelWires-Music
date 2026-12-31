@@ -24,13 +24,13 @@ Currently, no plugins are included in the code base, but please watch this space
 ## Status
 
 The following MIDI event types are not yet supported:
+* ChannelPrefix
 * InstrumentName
 * TextEvent
 * Lyric
 * ProgramName
 * DeviceName
 * ChannelMode
-* ChannelPrefix
 * MidiPort
 * Marker
 * CuePoint
@@ -39,10 +39,6 @@ The following MIDI event types are not yet supported:
 * SysExEvent
 * SysExContinuationEvent
 * SequencerSpecificEvent
-* MtcQuarterFrame
-* SongPositionPointer
-* SongSelect
-* TuneRequest
 
 # License
 

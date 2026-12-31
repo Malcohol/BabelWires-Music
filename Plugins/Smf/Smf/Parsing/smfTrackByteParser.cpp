@@ -214,21 +214,20 @@ babelwires::Result smf::SmfTrackByteParser::parseSystemMessage(babelwires::Byte 
         DO_OR_ERROR(readMessageBytes(length));
         return fireCallback(delta, &SmfTrackEventConsumer::onSysExContinuationEvent,
                             std::span<const std::uint8_t>(m_messageBuffer.data(), m_messageBuffer.size()));
-    } else if (statusLo == 0x01) {
-        // MTC Quarter Frame (0xF1).
-        ASSIGN_OR_ERROR(const std::uint8_t value, readU7());
-        return fireCallback(delta, &SmfTrackEventConsumer::onMtcQuarterFrame, value);
-    } else if (statusLo == 0x02) {
-        // Song Position Pointer (0xF2).
-        ASSIGN_OR_ERROR(const std::uint16_t value14, readU14());
-        return fireCallback(delta, &SmfTrackEventConsumer::onSongPositionPointer, value14);
-    } else if (statusLo == 0x03) {
-        // Song Select (0xF3).
-        ASSIGN_OR_ERROR(const std::uint8_t song, readU7());
-        return fireCallback(delta, &SmfTrackEventConsumer::onSongSelect, song);
-    } else if (statusLo == 0x06) {
-        // Tune Request (0xF6).
-        return fireCallback(delta, &SmfTrackEventConsumer::onTuneRequest);
+    } else if ((statusLo >= 0x01 && statusLo <= 0x03) || statusLo == 0x06) {
+        if (statusLo != 0x06) {
+            DO_OR_ERROR(readU7());
+        }
+        if (statusLo == 0x02) {
+            DO_OR_ERROR(readU7());
+        }
+        // The SMF specification explicitly says these are not legal (although they may be
+        // carried inside F7 escape messages).
+        m_log.logWarning() << "Skipping non-standard MIDI system common event 0x" << std::hex
+                           << static_cast<int>(0xF0 | statusLo) << " in track " << std::dec << m_trackIndex;
+        m_ticksSinceLastHandledEvent += delta;
+        m_ticksSinceTrackStart += delta;
+        return {};
     } else if (statusLo == 0x0f) {
         // Meta-event (0xFF).
         return parseMetaEvent(delta);
