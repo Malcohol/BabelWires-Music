@@ -628,14 +628,16 @@ smf::SmfConsumer::TrackConsumer::onProgramChange(TimeInfo timeInfo, std::uint8_t
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onTempoEvent(TimeInfo timeInfo, std::uint32_t tempoValue24) {
+smf::SmfConsumer::TrackConsumer::onTempoEvent(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                               std::uint32_t tempoValue24) {
     DO_OR_ERROR(
         m_owner.readTempoEvent(m_trackIndex, m_owner.ticksToDuration(timeInfo.m_ticksSinceTrackStart), tempoValue24));
     return EventHandlingResult::ResetTime;
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::uint8_t numerator,
+smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                                 std::uint8_t numerator,
                                                  std::uint8_t denominatorPower,
                                                  std::uint8_t midiClocksPerMetronomeClick,
                                                  std::uint8_t num32ndNotesPerMidiQuarterNote) {
@@ -675,7 +677,8 @@ smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::uint8_t
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onKeySignature(TimeInfo timeInfo, std::uint8_t numSharpsOrFlats,
+smf::SmfConsumer::TrackConsumer::onKeySignature(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                                std::uint8_t numSharpsOrFlats,
                                                 KeySignatureMode mode) {
     const int accidentals = (numSharpsOrFlats < 0x80) ? numSharpsOrFlats : static_cast<int>(numSharpsOrFlats) - 256;
     if ((accidentals < -7) || (accidentals > 7)) {
@@ -699,7 +702,8 @@ smf::SmfConsumer::TrackConsumer::onKeySignature(TimeInfo timeInfo, std::uint8_t 
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onCopyright(TimeInfo timeInfo, std::span<const std::uint8_t> copyright) {
+smf::SmfConsumer::TrackConsumer::onCopyright(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                             std::span<const std::uint8_t> copyright) {
     if (m_hasMainMetadata) {
         std::string text(copyright.begin(), copyright.end());
         m_owner.getMidiMetadata().activateAndGetCopyR().set(babelwires::Text::tryFromPrintableAscii(text));
@@ -708,7 +712,8 @@ smf::SmfConsumer::TrackConsumer::onCopyright(TimeInfo timeInfo, std::span<const 
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onSequenceOrTrackName(TimeInfo timeInfo, std::span<const std::uint8_t> name) {
+smf::SmfConsumer::TrackConsumer::onSequenceOrTrackName(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                                       std::span<const std::uint8_t> name) {
     if (m_hasMainMetadata) {
         std::string text(name.begin(), name.end());
         m_owner.getMidiMetadata().activateAndGetName().set(babelwires::Text::tryFromPrintableAscii(text));
@@ -717,13 +722,14 @@ smf::SmfConsumer::TrackConsumer::onSequenceOrTrackName(TimeInfo timeInfo, std::s
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onSysExEvent(TimeInfo timeInfo, std::span<const std::uint8_t> data) {
+smf::SmfConsumer::TrackConsumer::onSysExEvent(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                               std::span<const std::uint8_t> data) {
     m_owner.interpretSysExForGMSpec(data, absoluteTime(timeInfo));
     return EventHandlingResult::AccumulateTime;
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onEndOfTrack(TimeInfo timeInfo) {
+smf::SmfConsumer::TrackConsumer::onEndOfTrack(TimeInfo timeInfo, std::optional<std::uint8_t>) {
     setDurationsForAllChannels(absoluteTime(timeInfo));
     finalizeTrack();
     return EventHandlingResult::AccumulateTime;

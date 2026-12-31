@@ -119,21 +119,29 @@ namespace smf {
             babelwires::ResultT<EventHandlingResult> onProgramChange(TimeInfo timeInfo, std::uint8_t channel4,
                                                                      std::uint8_t program7) override;
             babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo timeInfo,
+                                                                  std::optional<std::uint8_t> channelPrefix,
                                                                   std::uint32_t tempoValue24) override;
-            babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo timeInfo, std::uint8_t numerator,
+            babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo timeInfo,
+                                                                     std::optional<std::uint8_t> channelPrefix,
+                                                                     std::uint8_t numerator,
                                                                      std::uint8_t denominatorPower,
                                                                      std::uint8_t midiClocksPerMetronomeClick,
                                                                      std::uint8_t num32ndNotesPerMidiQuarterNote) override;
             babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo timeInfo,
+                                                                    std::optional<std::uint8_t> channelPrefix,
                                                                     std::uint8_t numSharpsOrFlats,
                                                                     KeySignatureMode mode) override;
             babelwires::ResultT<EventHandlingResult> onCopyright(TimeInfo timeInfo,
+                                                                 std::optional<std::uint8_t> channelPrefix,
                                                                  std::span<const std::uint8_t> copyright) override;
             babelwires::ResultT<EventHandlingResult> onSequenceOrTrackName(TimeInfo timeInfo,
+                                                                           std::optional<std::uint8_t> channelPrefix,
                                                                            std::span<const std::uint8_t> name) override;
             babelwires::ResultT<EventHandlingResult> onSysExEvent(TimeInfo timeInfo,
+                                                                  std::optional<std::uint8_t> channelPrefix,
                                                                   std::span<const std::uint8_t> data) override;
-            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo timeInfo) override;
+            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo timeInfo,
+                                                                  std::optional<std::uint8_t> channelPrefix) override;
 
           private:
             /// The state of a single channel within a track, including its event track and timing information.

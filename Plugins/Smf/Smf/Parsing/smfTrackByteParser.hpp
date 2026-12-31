@@ -17,6 +17,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace smf {
@@ -110,6 +111,9 @@ namespace smf {
 
         /// The running status byte, or 0 if there is none.
         babelwires::Byte m_lastStatusByte = 0;
+
+        std::optional<std::uint8_t> m_channelPrefix;
+        bool m_sysExInProgress = false;
 
         /// Scratch buffer for SysEx and other variable-length message data.
         std::vector<babelwires::Byte> m_messageBuffer;

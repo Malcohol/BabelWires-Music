@@ -279,6 +279,7 @@ namespace {
             }
 
             babelwires::ResultT<EventHandlingResult> onSysExEvent(TimeInfo time,
+                                                                  std::optional<std::uint8_t>,
                                                                   std::span<const std::uint8_t> data) override {
                 RecordedMidiEvent event{RecordedMidiEvent::Kind::SysEx, m_track, time.m_ticksSinceTrackStart};
                 event.m_sysex.assign(data.begin(), data.end());
@@ -286,23 +287,26 @@ namespace {
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo time) override {
+            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo time, std::optional<std::uint8_t>) override {
                 m_owner.m_endTicks[m_track] = time.m_ticksSinceTrackStart;
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo time, std::uint32_t) override {
+            babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo time, std::optional<std::uint8_t>,
+                                                                  std::uint32_t) override {
                 m_owner.m_tempos.push_back({m_track, time.m_ticksSinceTrackStart});
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo time, std::uint8_t accidentals,
+            babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo time, std::optional<std::uint8_t>,
+                                                                     std::uint8_t accidentals,
                                                                      KeySignatureMode mode) override {
                 m_owner.m_keySignatures.push_back({m_track, time.m_ticksSinceTrackStart, accidentals, mode});
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo time, std::uint8_t numerator,
+            babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo time, std::optional<std::uint8_t>,
+                                                                     std::uint8_t numerator,
                                                                      std::uint8_t denominatorPower,
                                                                      std::uint8_t clocksPerClick,
                                                                      std::uint8_t notesPerQuarter) override {
