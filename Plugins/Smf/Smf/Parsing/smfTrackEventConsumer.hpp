@@ -189,12 +189,6 @@ namespace smf {
             return EventHandlingResult::AccumulateTime;
         }
 
-        /// The handling of channel prefix events is built into the abstract parser and provided, as appropriate, to the other
-        /// callbacks. Most consumers will not need to implement this callback.
-        virtual babelwires::ResultT<EventHandlingResult> onChannelPrefix(TimeInfo timeInfo, std::uint8_t channel4) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
         /// MIDI Port meta-event: routes subsequent events to an output port.
         virtual babelwires::ResultT<EventHandlingResult> onMidiPort(
             TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix, std::uint8_t port7) {
@@ -251,6 +245,13 @@ namespace smf {
 
         virtual babelwires::ResultT<EventHandlingResult> onEndOfTrack(
             TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix) {
+            return EventHandlingResult::AccumulateTime;
+        }
+
+        /// The handling of channel prefix events is built into the abstract parser and the channel prefix is
+        /// provided as an optional to the appropriate callbacks. It follows that most consumers will not need
+        /// to implement this callback.
+        virtual babelwires::ResultT<EventHandlingResult> onChannelPrefix(TimeInfo timeInfo, std::uint8_t channel4) {
             return EventHandlingResult::AccumulateTime;
         }
     };
