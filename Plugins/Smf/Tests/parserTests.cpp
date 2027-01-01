@@ -9,6 +9,7 @@
 #include <MusicLib/Types/Track/TrackEvents/noteEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/notationRateEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/textEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/timeSignatureEvent.hpp>
 #include <MusicLib/libRegistration.hpp>
 
@@ -16,6 +17,7 @@
 
 #include <Tests/BabelWiresLib/TestUtils/testEnvironment.hpp>
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -29,6 +31,71 @@ namespace {
         return {0, ticks};
     }
 } // namespace
+
+TEST(SmfParserTest, textAndLyricsFollowChannelPrefixAndSourceTrack) {
+    for (const std::uint16_t format : {0, 1}) {
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        smf::SmfConsumer consumer(env.m_projectContext, env.m_log);
+        ASSERT_TRUE(consumer.onSequenceStart((format == 0 ? 1 : 2), format, 96));
+        if (format == 1) {
+            auto emptyTrack = consumer.onTrack(0);
+            ASSERT_TRUE(emptyTrack->onEndOfTrack(at(12), std::nullopt));
+        }
+
+        auto track = consumer.onTrack(format == 0 ? 0 : 1);
+        const std::array<std::uint8_t, 3> lossy{'A', '\n', 0xff};
+        const std::array<std::uint8_t, 2> lyric{'h', 'i'};
+        const std::array<std::uint8_t, 1> tail{'z'};
+        ASSERT_TRUE(track->onTextEvent(at(24), std::nullopt, lossy));
+        ASSERT_TRUE(track->onTextEvent(at(24), std::nullopt, lossy));
+        ASSERT_TRUE(track->onLyric(at(24), std::nullopt, {}));
+        ASSERT_TRUE(track->onLyric(at(48), std::uint8_t{2}, lyric));
+        ASSERT_TRUE(track->onTextEvent(at(48), std::uint8_t{2}, tail));
+        ASSERT_TRUE(track->onTextEvent(at(72), std::uint8_t{15}, tail));
+        ASSERT_TRUE(track->onTextEvent(at(96), std::nullopt, tail));
+        ASSERT_TRUE(track->onEndOfTrack(at(192), std::nullopt));
+        track.reset();
+        ASSERT_TRUE(consumer.finalize());
+        auto result = consumer.getResult();
+        smf::SmfSequence::ConstInstance sequence{result->getChild(0)->as<babelwires::ValueTreeNode>()};
+
+        if (format == 1) {
+            EXPECT_FALSE(sequence.getTrcks1().getEntry(0).tryGetOther());
+        }
+        const auto tracks = format == 0 ? sequence.getTrcks0() : sequence.getTrcks1().getEntry(1);
+        const auto other = tracks.tryGetOther();
+        ASSERT_TRUE(other);
+        ASSERT_EQ(other->get().getNumEvents(), 4);
+        EXPECT_EQ(other->get().getDuration(), babelwires::Rational(1, 2));
+        auto event = other->get().begin();
+        ASSERT_NE(event->tryAs<bw_music::GenericTextEvent>(), nullptr);
+        EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(), u8"A??");
+        EXPECT_EQ(event->getTimeSinceLastEvent(), babelwires::Rational(1, 16));
+        ++event;
+        EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(), u8"A??");
+        EXPECT_EQ(event->getTimeSinceLastEvent(), 0);
+        ++event;
+        EXPECT_EQ(event->as<bw_music::LyricEvent>().getText(), u8"");
+        ++event;
+        EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(), u8"z");
+        EXPECT_EQ(event->getTimeSinceLastEvent(), babelwires::Rational(3, 16));
+
+        const auto channel2 = tracks.tryGetTrack(2);
+        const auto channel15 = tracks.tryGetTrack(15);
+        ASSERT_TRUE(channel2);
+        ASSERT_TRUE(channel15);
+        ASSERT_EQ(channel2->get().getNumEvents(), 2);
+        auto channelEvent = channel2->get().begin();
+        EXPECT_EQ(channelEvent->as<bw_music::LyricEvent>().getText(), u8"hi");
+        EXPECT_EQ(channelEvent->getTimeSinceLastEvent(), babelwires::Rational(1, 8));
+        ++channelEvent;
+        EXPECT_EQ(channelEvent->as<bw_music::GenericTextEvent>().getText(), u8"z");
+        ASSERT_EQ(channel15->get().getNumEvents(), 1);
+        EXPECT_EQ(channel15->get().begin()->as<bw_music::GenericTextEvent>().getText(), u8"z");
+    }
+}
 
 TEST(SmfParserTest, skipsRawSystemCommonEventsAndPreservesEscapesAndTiming) {
     testUtils::TestLogWithListener log;

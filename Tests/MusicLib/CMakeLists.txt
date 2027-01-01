@@ -26,6 +26,7 @@ SET( SEQUENCELIB_TESTS_SRCS
       repeatProcessorTest.cpp
       splitAtPitchProcessorTest.cpp
       tempoValueTest.cpp
+      textEventTest.cpp
       timeSignatureEventTest.cpp
       timeSignatureTypeTest.cpp
       trackBuilderTest.cpp

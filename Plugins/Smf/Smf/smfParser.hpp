@@ -131,6 +131,12 @@ namespace smf {
                                                                     std::optional<std::uint8_t> channelPrefix,
                                                                     std::uint8_t numSharpsOrFlats,
                                                                     KeySignatureMode mode) override;
+            babelwires::ResultT<EventHandlingResult> onTextEvent(TimeInfo timeInfo,
+                                                                std::optional<std::uint8_t> channelPrefix,
+                                                                std::span<const std::uint8_t> text) override;
+            babelwires::ResultT<EventHandlingResult> onLyric(TimeInfo timeInfo,
+                                                             std::optional<std::uint8_t> channelPrefix,
+                                                             std::span<const std::uint8_t> lyric) override;
             babelwires::ResultT<EventHandlingResult> onCopyright(TimeInfo timeInfo,
                                                                  std::optional<std::uint8_t> channelPrefix,
                                                                  std::span<const std::uint8_t> copyright) override;
@@ -165,6 +171,8 @@ namespace smf {
             }
             bool addEvent(unsigned int channelNumber, bw_music::Duration absoluteTime,
                           bw_music::TrackEvent&& event);
+            void addTextEvent(std::optional<std::uint8_t> channelPrefix, bw_music::Duration absoluteTime,
+                              bw_music::TrackEvent&& event);
             void recordChannelEvent(unsigned int channelNumber, bw_music::Duration absoluteTime);
 
             /// Record the source-track duration for every represented channel.
@@ -186,6 +194,7 @@ namespace smf {
             bool m_finalized = false;
             bw_music::Duration m_timeOfLastEvent = 0;
             std::array<std::unique_ptr<ChannelContentsState>, 16> m_channelContentsState;
+            std::unique_ptr<ChannelContentsState> m_otherContentsState;
         };
 
       private:
@@ -243,9 +252,14 @@ namespace smf {
         /// An array of MIDI channel number and track.
         using ChannelTracks = std::vector<std::pair<unsigned int, bw_music::Track>>;
 
-        /// For each MIDI track, the associated ChannelTracks.
+        struct TracksForMidiTrack {
+            ChannelTracks m_channels;
+            std::optional<bw_music::Track> m_other;
+        };
+
+        /// For each MIDI track, the associated channels and unscoped events.
         /// Includes empty tracks so their original positions are preserved.
-        std::map<std::uint16_t, ChannelTracks> m_normalizedTracks;
+        std::map<std::uint16_t, TracksForMidiTrack> m_tracksForMidiTrack;
     };
 
     babelwires::ResultT<std::unique_ptr<babelwires::ValueTreeRoot>>

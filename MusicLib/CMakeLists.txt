@@ -53,6 +53,7 @@ SET( MUSICLIB_SRCS
 	Types/Track/TrackEvents/selectInstrumentEvent.cpp
 	Types/Track/TrackEvents/sustainEvent.cpp
 	Types/Track/TrackEvents/tempoEvent.cpp
+	Types/Track/TrackEvents/textEvents.cpp
 	Types/Track/TrackEvents/timeSignatureEvent.cpp
 	Types/Track/TrackEvents/trackEvent.cpp
 	Types/Track/TrackEvents/volumeEvent.cpp
