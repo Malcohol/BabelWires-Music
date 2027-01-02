@@ -22,6 +22,18 @@ TEST(TextEventTest, equalityAndHashing) {
     EXPECT_NE(first.getHash(), lyric.getHash());
 }
 
+TEST(TextEventTest, groupCategories) {
+    testUtils::TestLog log;
+    
+    bw_music::GenericTextEvent text(0, u8"foo");
+    bw_music::LyricEvent lyric(0, u8"bar");
+    
+    const auto textCategory = bw_music::TextEvent::getTextEventCategory();
+    EXPECT_NE(textCategory, bw_music::TrackEvent::GroupKey::getGenericCategory());
+    EXPECT_EQ(text.getGroupingInfo().m_groupKey.m_category, textCategory);
+    EXPECT_EQ(lyric.getGroupingInfo().m_groupKey.m_category, textCategory);
+}
+
 TEST(TextEventTest, simultaneousTextEventsRemainDistinct) {
     testUtils::TestLog log;
     bw_music::TrackBuilder builder;

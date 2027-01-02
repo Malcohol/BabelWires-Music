@@ -22,6 +22,10 @@ namespace bw_music {
         const babelwires::Text& getText() const { return m_text; }
         std::size_t getHash() const override;
 
+        static GroupKey::Category getTextEventCategory();
+
+        GroupingInfo getGroupingInfo() const override;
+
       protected:
         TextEvent(Duration timeSinceLastEvent, babelwires::Text text)
             : TrackEvent(timeSinceLastEvent)
