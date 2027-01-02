@@ -116,7 +116,7 @@ namespace {
             explicit TrackConsumer(CatalogConsumer& owner) : m_owner(owner) {}
 
             babelwires::ResultT<EventHandlingResult>
-            onTextEvent(TimeInfo, std::span<const std::uint8_t> text) override {
+            onTextEvent(TimeInfo, std::optional<std::uint8_t>, std::span<const std::uint8_t> text) override {
                 m_text.assign(text.begin(), text.end());
                 return EventHandlingResult::AccumulateTime;
             }
@@ -190,7 +190,7 @@ namespace {
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo time) override {
+            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo time, std::optional<std::uint8_t>) override {
                 m_owner.m_endTicks = time.m_ticksSinceTrackStart;
                 return EventHandlingResult::AccumulateTime;
             }

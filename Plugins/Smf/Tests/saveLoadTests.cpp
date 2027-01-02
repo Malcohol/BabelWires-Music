@@ -4,6 +4,7 @@
 #include <Smf/Parsing/smfEventConsumer.hpp>
 #include <Smf/libRegistration.hpp>
 #include <Smf/smfCommon.hpp>
+#include <Smf/smfFormat.hpp>
 #include <Smf/smfParser.hpp>
 #include <Smf/smfWriter.hpp>
 #include <Smf/unknownMidiInstrumentEvent.hpp>
@@ -23,6 +24,7 @@
 #include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/sustainEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/textEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/timeSignatureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
@@ -279,6 +281,7 @@ namespace {
             }
 
             babelwires::ResultT<EventHandlingResult> onSysExEvent(TimeInfo time,
+                                                                  std::optional<std::uint8_t>,
                                                                   std::span<const std::uint8_t> data) override {
                 RecordedMidiEvent event{RecordedMidiEvent::Kind::SysEx, m_track, time.m_ticksSinceTrackStart};
                 event.m_sysex.assign(data.begin(), data.end());
@@ -286,23 +289,26 @@ namespace {
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo time) override {
+            babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo time, std::optional<std::uint8_t>) override {
                 m_owner.m_endTicks[m_track] = time.m_ticksSinceTrackStart;
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo time, std::uint32_t) override {
+            babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo time, std::optional<std::uint8_t>,
+                                                                  std::uint32_t) override {
                 m_owner.m_tempos.push_back({m_track, time.m_ticksSinceTrackStart});
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo time, std::uint8_t accidentals,
+            babelwires::ResultT<EventHandlingResult> onKeySignature(TimeInfo time, std::optional<std::uint8_t>,
+                                                                     std::uint8_t accidentals,
                                                                      KeySignatureMode mode) override {
                 m_owner.m_keySignatures.push_back({m_track, time.m_ticksSinceTrackStart, accidentals, mode});
                 return EventHandlingResult::AccumulateTime;
             }
 
-            babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo time, std::uint8_t numerator,
+            babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo time, std::optional<std::uint8_t>,
+                                                                     std::uint8_t numerator,
                                                                      std::uint8_t denominatorPower,
                                                                      std::uint8_t clocksPerClick,
                                                                      std::uint8_t notesPerQuarter) override {
@@ -339,6 +345,17 @@ namespace {
         std::vector<RecordedMidiEvent> m_events;
         std::vector<std::uint64_t> m_endTicks;
     };
+
+    bw_music::Track makeAllPitchesTrack() {
+        bw_music::TrackBuilder track;
+        for (unsigned int pitch = 0; pitch < 128; ++pitch) {
+            track.addEvent(bw_music::NoteOnEvent(pitch == 0 ? 1 : 0, pitch));
+        }
+        for (unsigned int pitch = 0; pitch < 128; ++pitch) {
+            track.addEvent(bw_music::NoteOffEvent(pitch == 0 ? bw_music::Duration(1, 4) : bw_music::Duration(0), pitch));
+        }
+        return track.finishAndGetTrack();
+    }
 } // namespace
 
 TEST(SmfSaveLoadTest, cMajorScaleWithMetadata) {
@@ -1626,33 +1643,60 @@ TEST(SmfSaveLoadTest, roundsIncompatibleContributingTrackDivisions) {
     EXPECT_EQ(recorder.m_controls[1].m_value, 127);
 }
 
-// Verify overlong event and end-of-track deltas are reported without failing the write.
-// Write each oversized gap independently and check for the warning.
-TEST(SmfSaveLoadTest, warnsAboutOverlongEventAndEndDeltas) {
-    constexpr int longDuration = 67108864;
+TEST(SmfSaveLoadTest, preservesOverlongEventAndEndDeltas) {
+    constexpr int maxDelta = 0x0fffffff;
+    struct Case {
+        int m_ticks;
+        int m_paddingEvents;
+    };
+    const std::array<Case, 3> cases{{{maxDelta, 0}, {maxDelta + 1, 1}, {2 * maxDelta + 2, 2}}};
     for (const bool longEventDelta : {true, false}) {
-        SCOPED_TRACE(longEventDelta ? "event delta" : "end-of-track delta");
-        testUtils::TestEnvironment testEnvironment;
-        bw_music::registerLib(testEnvironment.m_projectContext);
-        ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
+        for (const auto& test : cases) {
+            SCOPED_TRACE(longEventDelta ? "event delta" : "end-of-track delta");
+            SCOPED_TRACE(test.m_ticks);
+            testUtils::TestEnvironment testEnvironment;
+            bw_music::registerLib(testEnvironment.m_projectContext);
+            ASSERT_TRUE(smf::registerLib(testEnvironment.m_projectContext, testEnvironment.m_log));
+            const bw_music::Duration duration(test.m_ticks, 4);
+            std::string bytes;
+            {
+                babelwires::ValueTreeRoot feature(testEnvironment.m_projectContext.get<babelwires::TypeSystem>(),
+                                                 babelwires::FileTypeT<smf::SmfSequence>::getType(
+                                                     testEnvironment.m_projectContext.get<babelwires::TypeSystem>()));
+                feature.setToDefault();
+                smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+                sequence.getTrcks0().activateAndGetTrack(2);
 
-        {
-            babelwires::ValueTreeRoot feature(testEnvironment.m_projectContext.get<babelwires::TypeSystem>(),
-                                             babelwires::FileTypeT<smf::SmfSequence>::getType(
-                                                 testEnvironment.m_projectContext.get<babelwires::TypeSystem>()));
-            feature.setToDefault();
-            smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
-            sequence.getTrcks0().activateAndGetTrack(2);
+                bw_music::TrackBuilder state;
+                state.addEvent(bw_music::SustainEvent(longEventDelta ? duration : bw_music::Duration(0), 1.0));
+                sequence.getInstSt().activateAndGetTrack(2).set(state.finishAndGetTrack(duration));
 
-            bw_music::TrackBuilder state;
-            state.addEvent(bw_music::SustainEvent(longEventDelta ? longDuration : 0, 1.0));
-            sequence.getInstSt().activateAndGetTrack(2).set(state.finishAndGetTrack(longDuration));
-
-            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
-            smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, feature, output);
-            ASSERT_TRUE(output);
+                std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+                smf::writeToSmf(testEnvironment.m_projectContext, testEnvironment.m_log, feature, output);
+                ASSERT_TRUE(output);
+                bytes = output.str();
+            }
+            EXPECT_FALSE(testEnvironment.m_log.hasSubstring("A MIDI no-op may stop a note"));
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            SmfEventRecorder recorder;
+            smf::SmfByteParser parser(source, recorder, testEnvironment.m_log);
+            ASSERT_TRUE(parser.parse());
+            ASSERT_EQ(recorder.m_division, 1);
+            ASSERT_EQ(recorder.m_controls.size(), 1);
+            EXPECT_EQ(recorder.m_controls.front().m_ticks, longEventDelta ? test.m_ticks : 0);
+            ASSERT_EQ(recorder.m_endTicks.size(), 1);
+            EXPECT_EQ(recorder.m_endTicks.front(), test.m_ticks);
+            int paddingEvents = 0;
+            for (const auto& event : recorder.m_events) {
+                if (event.m_kind == RecordedMidiEvent::Kind::NoteOff) {
+                    ++paddingEvents;
+                    EXPECT_EQ(event.m_channel, 2);
+                    EXPECT_EQ(event.m_data1, 0);
+                    EXPECT_EQ(event.m_ticks, static_cast<std::uint64_t>(paddingEvents) * maxDelta);
+                }
+            }
+            EXPECT_EQ(paddingEvents, test.m_paddingEvents);
         }
-        EXPECT_TRUE(testEnvironment.m_log.hasSubstring("delta exceeded the maximum"));
     }
 }
 
@@ -2374,5 +2418,774 @@ TEST(SmfSaveLoadTest, unmappedCustomInstrumentSelectionIsWarnedAndSkipped) {
         EXPECT_EQ(std::count_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
             return event.m_kind == RecordedMidiEvent::Kind::Program;
         }), 0);
+    }
+}
+
+TEST(SmfSaveLoadTest, textAndLyricsRoundTripWithChannelPrefixes) {
+    for (const bool format1 : {false, true}) {
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot feature(env.m_typeSystem,
+                babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+            feature.setToDefault();
+            smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+            if (format1) {
+                sequence.selectTag("SMF1");
+                ASSERT_TRUE(sequence.getTrcks1().setSize(2));
+            }
+            auto tracks = format1 ? sequence.getTrcks1().getEntry(1) : sequence.getTrcks0();
+
+            bw_music::TrackBuilder other;
+            other.addEvent(bw_music::GenericTextEvent(0, u8"intro"));
+            other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"café\n"));
+            other.addEvent(bw_music::LyricEvent(0, u8"line"));
+            other.addEvent(bw_music::GenericTextEvent(0, u8""));
+            tracks.activateAndGetOther().set(other.finishAndGetTrack(babelwires::Rational(3, 4)));
+
+            bw_music::TrackBuilder channel2;
+            channel2.addEvent(bw_music::NoteOnEvent(0, 0));
+            channel2.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 16), u8"channel text"));
+            channel2.addEvent(bw_music::LyricEvent(0, u8"lyric"));
+            channel2.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 2), u8"later"));
+            tracks.activateAndGetTrack(2).set(channel2.finishAndGetTrack());
+
+            bw_music::TrackBuilder channel15;
+            channel15.addEvent(bw_music::NoteOnEvent(0, 0));
+            channel15.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"voice"));
+            channel15.addEvent(bw_music::NoteOffEvent(babelwires::Rational(3, 8), 0));
+            tracks.activateAndGetTrack(15).set(channel15.finishAndGetTrack());
+
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+            ASSERT_TRUE(output);
+            bytes = output.str();
+        }
+        {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            SmfEventRecorder recorder;
+            smf::SmfByteParser parser(source, recorder, env.m_log);
+            ASSERT_TRUE(parser.parse());
+            const auto reset = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+                return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) &&
+                       (event.m_channel == 2) && (event.m_data1 == 1);
+            });
+            ASSERT_NE(reset, recorder.m_events.end());
+            EXPECT_EQ(recorder.timeOf(reset->m_ticks), babelwires::Rational(1, 4));
+        }
+        {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+            ASSERT_TRUE(result) << result.error().toString();
+            smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+            const auto tracks = format1 ? sequence.getTrcks1().getEntry(1) : sequence.getTrcks0();
+            if (format1) {
+                EXPECT_FALSE(sequence.getTrcks1().getEntry(0).tryGetOther());
+            }
+            const auto other = tracks.tryGetOther();
+            ASSERT_TRUE(other);
+            EXPECT_EQ(other->get().getDuration(), babelwires::Rational(3, 4));
+            ASSERT_EQ(other->get().getNumEvents(), 4);
+            auto event = other->get().begin();
+            EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(), u8"intro");
+            ++event;
+            EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(), u8"caf???");
+            EXPECT_EQ(event->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+            ++event;
+            EXPECT_EQ(event->as<bw_music::LyricEvent>().getText(), u8"line");
+            ++event;
+            EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(), u8"");
+
+            const auto channel2 = tracks.tryGetTrack(2);
+            ASSERT_TRUE(channel2);
+            ASSERT_EQ(channel2->get().getNumEvents(), 5);
+            auto channelEvent = channel2->get().begin();
+            EXPECT_EQ(channelEvent->as<bw_music::NoteOnEvent>().getPitch(), 0);
+            ++channelEvent;
+            EXPECT_EQ(channelEvent->as<bw_music::GenericTextEvent>().getText(), u8"channel text");
+            EXPECT_EQ(channelEvent->getTimeSinceLastEvent(), babelwires::Rational(1, 16));
+            ++channelEvent;
+            EXPECT_EQ(channelEvent->as<bw_music::LyricEvent>().getText(), u8"lyric");
+            ++channelEvent;
+            EXPECT_EQ(channelEvent->as<bw_music::GenericTextEvent>().getText(), u8"later");
+
+            const auto channel15 = tracks.tryGetTrack(15);
+            ASSERT_TRUE(channel15);
+            ASSERT_EQ(channel15->get().getNumEvents(), 3);
+            auto voice = channel15->get().begin();
+            EXPECT_NE(voice->tryAs<bw_music::NoteOnEvent>(), nullptr);
+            ++voice;
+            EXPECT_EQ(voice->as<bw_music::LyricEvent>().getText(), u8"voice");
+            ++voice;
+            EXPECT_NE(voice->tryAs<bw_music::NoteOffEvent>(), nullptr);
+        }
+    }
+}
+
+TEST(SmfSaveLoadTest, channelPrefixResetWarnsWhenAllPitchesAreActive) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    testUtils::TempFilePath path("prefix-reset-warning.mid");
+    const std::string warning = "A MIDI no-op may stop a note on channel 0, pitch 0";
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        auto tracks = sequence.getTrcks0();
+
+        bw_music::TrackBuilder channel;
+        for (unsigned int pitch = 0; pitch < 128; ++pitch) {
+            channel.addEvent(bw_music::NoteOnEvent(0, pitch));
+        }
+        channel.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"channel text"));
+        for (unsigned int pitch = 0; pitch < 128; ++pitch) {
+            channel.addEvent(bw_music::NoteOffEvent(pitch == 0 ? babelwires::Rational(3, 8) : 0, pitch));
+        }
+        tracks.activateAndGetTrack(0).set(channel.finishAndGetTrack());
+
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"non-channel text"));
+        other.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"unscoped lyric"));
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"after reset"));
+        tracks.activateAndGetOther().set(other.finishAndGetTrack());
+
+        env.m_log.clear();
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        bytes = output.str();
+        const auto log = env.m_log.getLogContents();
+        const auto firstWarning = log.find("Warning: " + warning);
+        ASSERT_NE(firstWarning, std::string::npos);
+        EXPECT_EQ(log.find("Warning: " + warning, firstWarning + warning.size()), std::string::npos);
+
+        env.m_log.clear();
+        const smf::SmfTargetFormat format;
+        ASSERT_TRUE(format.writeToFile(env.m_projectContext, env.m_log, feature, path));
+        EXPECT_TRUE(env.m_log.hasSubstring(warning));
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        int originalNoteOffs = 0;
+        int resetNoteOffs = 0;
+        for (const auto& event : recorder.m_events) {
+            if (event.m_kind == RecordedMidiEvent::Kind::NoteOff) {
+                if (recorder.timeOf(event.m_ticks) == babelwires::Rational(1, 4)) {
+                    ++resetNoteOffs;
+                    EXPECT_EQ(event.m_data1, 0);
+                } else {
+                    ++originalNoteOffs;
+                    EXPECT_EQ(recorder.timeOf(event.m_ticks), babelwires::Rational(1, 2));
+                }
+            }
+        }
+        EXPECT_EQ(resetNoteOffs, 1);
+        EXPECT_EQ(originalNoteOffs, 128);
+    }
+    {
+        auto fileResult = babelwires::FileDataSource::open(path);
+        ASSERT_TRUE(fileResult);
+        auto source = std::move(*fileResult);
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(source.close());
+        ASSERT_TRUE(result) << result.error().toString();
+        smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        const auto tracks = sequence.getTrcks0();
+        const auto channel = tracks.tryGetTrack(0);
+        const auto other = tracks.tryGetOther();
+        ASSERT_TRUE(channel);
+        ASSERT_TRUE(other);
+        int lyricCount = 0;
+        bw_music::Duration time = 0;
+        for (const auto& event : channel->get()) {
+            time += event.getTimeSinceLastEvent();
+            if (const auto* noteOff = event.tryAs<bw_music::NoteOffEvent>(); noteOff && noteOff->getPitch() == 0) {
+                EXPECT_EQ(time, babelwires::Rational(1, 4));
+            } else if (const auto* lyric = event.tryAs<bw_music::LyricEvent>()) {
+                ++lyricCount;
+                EXPECT_EQ(lyric->getText(), u8"channel text");
+                EXPECT_EQ(time, babelwires::Rational(1, 8));
+            }
+        }
+        EXPECT_EQ(lyricCount, 1);
+        ASSERT_EQ(other->get().getNumEvents(), 3);
+        auto text = other->get().begin();
+        EXPECT_EQ(text->as<bw_music::GenericTextEvent>().getText(), u8"non-channel text");
+        EXPECT_EQ(text->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+        ++text;
+        EXPECT_EQ(text->as<bw_music::LyricEvent>().getText(), u8"unscoped lyric");
+        EXPECT_EQ(text->getTimeSinceLastEvent(), babelwires::Rational(1, 8));
+        ++text;
+        EXPECT_EQ(text->as<bw_music::GenericTextEvent>().getText(), u8"after reset");
+        EXPECT_EQ(text->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetDoesNotReorderSimultaneousChannelEvents) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        auto tracks = sequence.getTrcks0();
+
+        bw_music::TrackBuilder channel;
+        for (unsigned int pitch = 0; pitch < 128; ++pitch) {
+            channel.addEvent(bw_music::NoteOnEvent(0, pitch));
+        }
+
+        channel.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"first"));
+        channel.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 0));
+        channel.addEvent(bw_music::LyricEvent(0, u8"second"));
+        for (unsigned int pitch = 1; pitch < 128; ++pitch) {
+            channel.addEvent(bw_music::NoteOffEvent(pitch == 1 ? babelwires::Rational(1, 4) : 0, pitch));
+        }
+        tracks.activateAndGetTrack(0).set(channel.finishAndGetTrack());
+
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"non-channel text"));
+        tracks.activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        EXPECT_TRUE(env.m_log.hasSubstring("A MIDI no-op may stop a note on channel 0, pitch 0"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        EXPECT_EQ(std::count_if(recorder.m_events.begin(), recorder.m_events.end(), [&recorder](const auto& event) {
+            return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_channel == 0) &&
+                   (event.m_data1 == 0) && (recorder.timeOf(event.m_ticks) == babelwires::Rational(1, 4));
+        }), 2);
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(result) << result.error().toString();
+        smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        const auto tracks = sequence.getTrcks0();
+        const auto other = tracks.tryGetOther();
+        const auto channel = tracks.tryGetTrack(0);
+        ASSERT_TRUE(other);
+        ASSERT_TRUE(channel);
+        ASSERT_EQ(other->get().getNumEvents(), 1);
+        EXPECT_EQ(other->get().begin()->as<bw_music::GenericTextEvent>().getText(), u8"non-channel text");
+        auto lyrics = bw_music::iterateOver<bw_music::LyricEvent>(channel->get());
+        auto it = lyrics.begin();
+        ASSERT_NE(it, lyrics.end());
+        EXPECT_EQ(it->getText(), u8"first");
+        ASSERT_NE(++it, lyrics.end());
+        EXPECT_EQ(it->getText(), u8"second");
+        EXPECT_EQ(++it, lyrics.end());
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetAvoidsNotesInOtherSourceTracks) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(3));
+        tracks.getEntry(2).activateAndGetTrack(4).set(makeAllPitchesTrack());
+
+        bw_music::TrackBuilder notes;
+        notes.addEvent(bw_music::NoteOnEvent(0, 0));
+        notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(3, 8), 1));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 0));
+        notes.addEvent(bw_music::NoteOffEvent(0, 1));
+        tracks.getEntry(0).activateAndGetTrack(4).set(notes.finishAndGetTrack());
+
+        bw_music::TrackBuilder lyrics;
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"channel text"));
+        tracks.getEntry(1).activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"non-channel text"));
+        tracks.getEntry(1).activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const auto reset = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+            return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_track == 1) &&
+                   (event.m_channel == 4);
+        });
+        ASSERT_NE(reset, recorder.m_events.end());
+        EXPECT_EQ(reset->m_data1, 1);
+        EXPECT_EQ(recorder.timeOf(reset->m_ticks), babelwires::Rational(1, 4));
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetPreservesLongGapAndFutureNote) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    constexpr int maxDelta = 0x0fffffff;
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(2));
+
+        bw_music::TrackBuilder notes;
+        notes.addEvent(bw_music::NoteOnEvent(0, 0));
+        notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(maxDelta + 1, 4), 1));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 0));
+        notes.addEvent(bw_music::NoteOffEvent(0, 1));
+        tracks.getEntry(0).activateAndGetTrack(4).set(notes.finishAndGetTrack());
+
+        bw_music::TrackBuilder lyrics;
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(maxDelta - 1, 4), u8"channel text"));
+        tracks.getEntry(1).activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(maxDelta, 4), u8"non-channel text"));
+        tracks.getEntry(1).activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const auto reset = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+            return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_track == 1) &&
+                   (event.m_channel == 4);
+        });
+        ASSERT_NE(reset, recorder.m_events.end());
+        EXPECT_EQ(reset->m_data1, 2);
+        const auto note = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+            return (event.m_kind == RecordedMidiEvent::Kind::NoteOn) && (event.m_track == 0) &&
+                   (event.m_channel == 4) && (event.m_data1 == 1);
+        });
+        ASSERT_NE(note, recorder.m_events.end());
+        EXPECT_EQ(reset->m_ticks, maxDelta);
+        EXPECT_EQ(note->m_ticks, maxDelta + 1);
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetPrefersLowestNeverActivePitch) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(2));
+
+        bw_music::TrackBuilder notes;
+        notes.addEvent(bw_music::NoteOnEvent(0, 0));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 0));
+        notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(1, 2), 1));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 1));
+        tracks.getEntry(0).activateAndGetTrack(4).set(notes.finishAndGetTrack());
+
+        bw_music::TrackBuilder lyrics;
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"channel text"));
+        tracks.getEntry(1).activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 2), u8"non-channel text"));
+        tracks.getEntry(1).activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        EXPECT_FALSE(env.m_log.hasSubstring("A MIDI no-op may stop a note"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const auto reset = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+            return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_track == 1) &&
+                   (event.m_channel == 4);
+        });
+        ASSERT_NE(reset, recorder.m_events.end());
+        EXPECT_EQ(reset->m_data1, 2);
+        EXPECT_EQ(recorder.timeOf(reset->m_ticks), babelwires::Rational(1, 2));
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetReusesPitchBeforeFirstNote) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(2));
+        tracks.getEntry(0).activateAndGetTrack(4).set(makeAllPitchesTrack());
+
+        bw_music::TrackBuilder lyrics;
+        lyrics.addEvent(bw_music::LyricEvent(0, u8"channel text"));
+        tracks.getEntry(1).activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"non-channel text"));
+        tracks.getEntry(1).activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        EXPECT_FALSE(env.m_log.hasSubstring("A MIDI no-op may stop a note"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const auto reset = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+            return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_track == 1) &&
+                   (event.m_channel == 4);
+        });
+        ASSERT_NE(reset, recorder.m_events.end());
+        EXPECT_EQ(reset->m_data1, 0);
+        EXPECT_EQ(recorder.timeOf(reset->m_ticks), babelwires::Rational(1, 4));
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetReusesPitchesAcrossTracks) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(4));
+        tracks.getEntry(3).activateAndGetTrack(4).set(makeAllPitchesTrack());
+
+        bw_music::TrackBuilder first;
+        first.addEvent(bw_music::NoteOnEvent(0, 0));
+        first.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 0));
+        tracks.getEntry(0).activateAndGetTrack(4).set(first.finishAndGetTrack());
+
+        bw_music::TrackBuilder second;
+        second.addEvent(bw_music::NoteOnEvent(0, 0));
+        second.addEvent(bw_music::NoteOnEvent(0, 1));
+        second.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 1));
+        second.addEvent(bw_music::NoteOffEvent(babelwires::Rational(3, 8), 0));
+        tracks.getEntry(1).activateAndGetTrack(4).set(second.finishAndGetTrack());
+
+        bw_music::TrackBuilder lyrics;
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"first"));
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(3, 8), u8"second"));
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(3, 8), u8"third"));
+        tracks.getEntry(2).activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(3, 8), u8"first"));
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"second"));
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(3, 4), u8"third"));
+        tracks.getEntry(2).activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        EXPECT_FALSE(env.m_log.hasSubstring("A MIDI no-op may stop a note"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        std::vector<RecordedMidiEvent> resets;
+        for (const auto& event : recorder.m_events) {
+            if ((event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_track == 2) &&
+                (event.m_channel == 4)) {
+                resets.push_back(event);
+            }
+        }
+        ASSERT_EQ(resets.size(), 3);
+        EXPECT_EQ(resets[0].m_data1, 1);
+        EXPECT_EQ(recorder.timeOf(resets[0].m_ticks), babelwires::Rational(3, 8));
+        EXPECT_EQ(resets[1].m_data1, 0);
+        EXPECT_EQ(recorder.timeOf(resets[1].m_ticks), babelwires::Rational(5, 8));
+        EXPECT_EQ(resets[2].m_data1, 0);
+        EXPECT_EQ(recorder.timeOf(resets[2].m_ticks), babelwires::Rational(11, 8));
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetProtectsNotesAtSameOutputTick) {
+    for (const bool rounded : {false, true}) {
+        SCOPED_TRACE(rounded);
+        testUtils::TestEnvironment env;
+        bw_music::registerLib(env.m_projectContext);
+        ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+        std::string bytes;
+        {
+            babelwires::ValueTreeRoot feature(env.m_typeSystem,
+                babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+            feature.setToDefault();
+            smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+            sequence.selectTag("SMF1");
+            auto tracks = sequence.getTrcks1();
+            ASSERT_TRUE(tracks.setSize(3));
+            tracks.getEntry(2).activateAndGetTrack(4).set(makeAllPitchesTrack());
+
+            bw_music::TrackBuilder notes;
+            if (rounded) {
+                notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(5, 524272), 0));
+                notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 131068), 0));
+            } else {
+                notes.addEvent(bw_music::NoteOnEvent(0, 0));
+                notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 0));
+                notes.addEvent(bw_music::NoteOnEvent(0, 1));
+                notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 1));
+            }
+            tracks.getEntry(0).activateAndGetTrack(4).set(notes.finishAndGetTrack());
+
+            bw_music::TrackBuilder lyrics;
+            lyrics.addEvent(bw_music::LyricEvent(
+                rounded ? babelwires::Rational(1, 262136) : babelwires::Rational(1, 8), u8"channel text"));
+            tracks.getEntry(1).activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+            bw_music::TrackBuilder other;
+            other.addEvent(bw_music::GenericTextEvent(
+                rounded ? babelwires::Rational(1, 131068) : babelwires::Rational(1, 4), u8"non-channel text"));
+            tracks.getEntry(1).activateAndGetOther().set(other.finishAndGetTrack());
+
+            std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+            smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+            ASSERT_TRUE(output);
+            EXPECT_FALSE(env.m_log.hasSubstring("A MIDI no-op may stop a note"));
+            bytes = output.str();
+        }
+        {
+            babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+            SmfEventRecorder recorder;
+            smf::SmfByteParser parser(source, recorder, env.m_log);
+            ASSERT_TRUE(parser.parse());
+            const auto reset = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+                return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_track == 1) &&
+                       (event.m_channel == 4);
+            });
+            ASSERT_NE(reset, recorder.m_events.end());
+            EXPECT_EQ(reset->m_data1, rounded ? 1 : 2);
+            if (rounded) {
+                EXPECT_EQ(recorder.m_division, 32767);
+                EXPECT_EQ(reset->m_ticks, 1);
+            } else {
+                EXPECT_EQ(recorder.timeOf(reset->m_ticks), babelwires::Rational(1, 4));
+            }
+        }
+    }
+}
+
+TEST(SmfSaveLoadTest, prefixResetReusesPitchOnTickAfterNoteEnds) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        sequence.selectTag("SMF1");
+        auto tracks = sequence.getTrcks1();
+        ASSERT_TRUE(tracks.setSize(3));
+        tracks.getEntry(2).activateAndGetTrack(4).set(makeAllPitchesTrack());
+
+        bw_music::TrackBuilder notes;
+        notes.addEvent(bw_music::NoteOnEvent(0, 0));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 4), 0));
+        notes.addEvent(bw_music::NoteOnEvent(babelwires::Rational(1, 16), 1));
+        notes.addEvent(bw_music::NoteOffEvent(babelwires::Rational(1, 8), 1));
+        tracks.getEntry(0).activateAndGetTrack(4).set(notes.finishAndGetTrack());
+
+        bw_music::TrackBuilder lyrics;
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"first"));
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(1, 8), u8"second"));
+        tracks.getEntry(1).activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 4), u8"first"));
+        other.addEvent(bw_music::GenericTextEvent(babelwires::Rational(1, 16), u8"second"));
+        tracks.getEntry(1).activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        EXPECT_FALSE(env.m_log.hasSubstring("A MIDI no-op may stop a note"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        ASSERT_EQ(recorder.m_division, 4);
+        std::vector<RecordedMidiEvent> resets;
+        for (const auto& event : recorder.m_events) {
+            if ((event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_track == 1) &&
+                (event.m_channel == 4)) {
+                resets.push_back(event);
+            }
+        }
+        ASSERT_EQ(resets.size(), 2);
+        EXPECT_EQ(resets[0].m_ticks, 4);
+        EXPECT_EQ(resets[0].m_data1, 1);
+        EXPECT_EQ(resets[1].m_ticks, 5);
+        EXPECT_EQ(resets[1].m_data1, 0);
+    }
+}
+
+TEST(SmfSaveLoadTest, longGapPaddingRestoresChannelPrefix) {
+    constexpr int maxDelta = 0x0fffffff;
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        bw_music::TrackBuilder lyrics;
+        lyrics.addEvent(bw_music::LyricEvent(0, u8"first"));
+        lyrics.addEvent(bw_music::LyricEvent(babelwires::Rational(maxDelta + 1, 4), u8"second"));
+        sequence.getTrcks0().activateAndGetTrack(4).set(lyrics.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        EXPECT_FALSE(env.m_log.hasSubstring("A MIDI no-op may stop a note"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        const auto padding = std::find_if(recorder.m_events.begin(), recorder.m_events.end(), [](const auto& event) {
+            return (event.m_kind == RecordedMidiEvent::Kind::NoteOff) && (event.m_channel == 4);
+        });
+        ASSERT_NE(padding, recorder.m_events.end());
+        EXPECT_EQ(padding->m_ticks, maxDelta);
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(result) << result.error().toString();
+        smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        const auto tracks = sequence.getTrcks0();
+        EXPECT_FALSE(tracks.tryGetOther());
+        const auto channel = tracks.tryGetTrack(4);
+        ASSERT_TRUE(channel);
+        ASSERT_EQ(channel->get().getNumEvents(), 2);
+        auto lyric = channel->get().begin();
+        EXPECT_EQ(lyric->as<bw_music::LyricEvent>().getText(), u8"first");
+        ++lyric;
+        EXPECT_EQ(lyric->as<bw_music::LyricEvent>().getText(), u8"second");
+        EXPECT_EQ(lyric->getTimeSinceLastEvent(), babelwires::Rational(maxDelta + 1, 4));
+    }
+}
+
+TEST(SmfSaveLoadTest, longGapPaddingWithNoChannelTracks) {
+    constexpr int maxDelta = 0x0fffffff;
+    const bw_music::Duration duration(2 * maxDelta + 2, 4);
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+    std::string bytes;
+    {
+        babelwires::ValueTreeRoot feature(env.m_typeSystem,
+            babelwires::FileTypeT<smf::SmfSequence>::getType(env.m_typeSystem));
+        feature.setToDefault();
+        smf::SmfSequence::Instance sequence{feature.getChild(0)->as<babelwires::ValueTreeNode>()};
+        bw_music::TrackBuilder other;
+        other.addEvent(bw_music::GenericTextEvent(duration, u8"after gap"));
+        sequence.getTrcks0().activateAndGetOther().set(other.finishAndGetTrack());
+
+        std::ostringstream output(std::ios_base::out | std::ios_base::binary);
+        smf::writeToSmf(env.m_projectContext, env.m_log, feature, output);
+        ASSERT_TRUE(output);
+        EXPECT_FALSE(env.m_log.hasSubstring("A MIDI no-op may stop a note"));
+        bytes = output.str();
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        SmfEventRecorder recorder;
+        smf::SmfByteParser parser(source, recorder, env.m_log);
+        ASSERT_TRUE(parser.parse());
+        int padding = 0;
+        for (const auto& event : recorder.m_events) {
+            if (event.m_kind == RecordedMidiEvent::Kind::NoteOff) {
+                ++padding;
+                EXPECT_EQ(event.m_channel, 0);
+                EXPECT_EQ(event.m_ticks, static_cast<std::uint64_t>(padding) * maxDelta);
+            }
+        }
+        EXPECT_EQ(padding, 2);
+        ASSERT_EQ(recorder.m_endTicks.size(), 1);
+        EXPECT_EQ(recorder.m_endTicks.front(), 2 * maxDelta + 2);
+    }
+    {
+        babelwires::BufferDataSource source(std::vector<babelwires::Byte>(bytes.begin(), bytes.end()));
+        auto result = smf::parseSmfSequence(source, env.m_projectContext, env.m_log);
+        ASSERT_TRUE(result) << result.error().toString();
+        smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+        const auto tracks = sequence.getTrcks0();
+        const auto channel = tracks.tryGetTrack(0);
+        const auto other = tracks.tryGetOther();
+        ASSERT_TRUE(channel);
+        ASSERT_TRUE(other);
+        // Channel 0 was added because there was nowhere to put events. However, it is empty.
+        EXPECT_EQ(channel->get().getNumEvents(), 0);
+        ASSERT_EQ(other->get().getNumEvents(), 1);
+        EXPECT_EQ(other->get().begin()->as<bw_music::GenericTextEvent>().getText(), u8"after gap");
+        EXPECT_EQ(other->get().begin()->getTimeSinceLastEvent(), duration);
+        EXPECT_EQ(other->get().getDuration(), duration);
     }
 }

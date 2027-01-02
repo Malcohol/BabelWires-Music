@@ -28,6 +28,7 @@
 #include <MusicLib/Types/Track/TrackEvents/pressureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/selectInstrumentEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/textEvents.hpp>
 #include <MusicLib/Types/Track/TrackEvents/timeSignatureEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/trackBuilder.hpp>
@@ -307,22 +308,29 @@ babelwires::Result smf::SmfConsumer::buildOutputTracks() {
     if (m_format == 0) {
         // Format 0: a single multi-channel track, split per channel.
         auto tracks = getSmfSequence().getTrcks0();
-        if (m_normalizedTracks.empty()) {
+        if (m_tracksForMidiTrack.empty()) {
             return {};
         }
-        for (auto& [channelNumber, track] : m_normalizedTracks.begin()->second) {
+        auto& sourceTrack = m_tracksForMidiTrack.begin()->second;
+        for (auto& [channelNumber, track] : sourceTrack.m_channels) {
             tracks.activateAndGetTrack(channelNumber).set(std::move(track));
+        }
+        if (sourceTrack.m_other) {
+            tracks.activateAndGetOther().set(std::move(*sourceTrack.m_other));
         }
         return {};
     } else {
         // Format 1.
         auto tracks = getSmfSequence().getTrcks1();
-        DO_OR_ERROR(tracks.setSize(std::max(1u, static_cast<unsigned int>(m_normalizedTracks.size()))));
+        DO_OR_ERROR(tracks.setSize(std::max(1u, static_cast<unsigned int>(m_tracksForMidiTrack.size()))));
         int i = 0;
-        for (auto& entry : m_normalizedTracks) {
+        for (auto& entry : m_tracksForMidiTrack) {
             auto track = tracks.getEntry(i++);
-            for (auto& [channelNumber, channelTrack] : entry.second) {
+            for (auto& [channelNumber, channelTrack] : entry.second.m_channels) {
                 track.activateAndGetTrack(channelNumber).set(std::move(channelTrack));
+            }
+            if (entry.second.m_other) {
+                track.activateAndGetOther().set(std::move(*entry.second.m_other));
             }
         }
         return {};
@@ -423,6 +431,23 @@ bool smf::SmfConsumer::TrackConsumer::addEvent(unsigned int channelNumber, bw_mu
     return true;
 }
 
+void smf::SmfConsumer::TrackConsumer::addTextEvent(std::optional<std::uint8_t> channelPrefix,
+                                                   bw_music::Duration absoluteTime, bw_music::TrackEvent&& event) {
+    if (channelPrefix) {
+        addEvent(*channelPrefix, absoluteTime, std::move(event));
+        return;
+    }
+
+    assert(absoluteTime >= m_timeOfLastEvent);
+    if (!m_otherContentsState) {
+        m_otherContentsState = std::make_unique<ChannelContentsState>();
+    }
+    event.setTimeSinceLastEvent(absoluteTime - m_otherContentsState->m_timeOfLastEvent);
+    m_otherContentsState->m_track.addEvent(std::move(event));
+    m_otherContentsState->m_timeOfLastEvent = absoluteTime;
+    m_timeOfLastEvent = absoluteTime;
+}
+
 void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::Duration duration) {
     for (int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
         if (m_channelContentsState[channelNumber] != nullptr) {
@@ -431,6 +456,9 @@ void smf::SmfConsumer::TrackConsumer::setDurationsForAllChannels(bw_music::Durat
             ChannelState& channel = m_owner.m_channelState[channelNumber];
             channel.m_instrumentTrackDuration = std::max(channel.m_instrumentTrackDuration, duration);
         }
+    }
+    if (m_otherContentsState) {
+        m_otherContentsState->m_trackDuration = std::max(m_otherContentsState->m_trackDuration, duration);
     }
 }
 
@@ -628,14 +656,16 @@ smf::SmfConsumer::TrackConsumer::onProgramChange(TimeInfo timeInfo, std::uint8_t
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onTempoEvent(TimeInfo timeInfo, std::uint32_t tempoValue24) {
+smf::SmfConsumer::TrackConsumer::onTempoEvent(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                               std::uint32_t tempoValue24) {
     DO_OR_ERROR(
         m_owner.readTempoEvent(m_trackIndex, m_owner.ticksToDuration(timeInfo.m_ticksSinceTrackStart), tempoValue24));
     return EventHandlingResult::ResetTime;
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::uint8_t numerator,
+smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                                 std::uint8_t numerator,
                                                  std::uint8_t denominatorPower,
                                                  std::uint8_t midiClocksPerMetronomeClick,
                                                  std::uint8_t num32ndNotesPerMidiQuarterNote) {
@@ -675,7 +705,8 @@ smf::SmfConsumer::TrackConsumer::onTimeSignature(TimeInfo timeInfo, std::uint8_t
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onKeySignature(TimeInfo timeInfo, std::uint8_t numSharpsOrFlats,
+smf::SmfConsumer::TrackConsumer::onKeySignature(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                                std::uint8_t numSharpsOrFlats,
                                                 KeySignatureMode mode) {
     const int accidentals = (numSharpsOrFlats < 0x80) ? numSharpsOrFlats : static_cast<int>(numSharpsOrFlats) - 256;
     if ((accidentals < -7) || (accidentals > 7)) {
@@ -699,7 +730,26 @@ smf::SmfConsumer::TrackConsumer::onKeySignature(TimeInfo timeInfo, std::uint8_t 
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onCopyright(TimeInfo timeInfo, std::span<const std::uint8_t> copyright) {
+smf::SmfConsumer::TrackConsumer::onTextEvent(TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix,
+                                            std::span<const std::uint8_t> text) {
+    const std::string bytes(text.begin(), text.end());
+    addTextEvent(channelPrefix, absoluteTime(timeInfo),
+                 bw_music::GenericTextEvent(0, babelwires::Text::tryFromPrintableAscii(bytes)));
+    return EventHandlingResult::ResetTime;
+}
+
+babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
+smf::SmfConsumer::TrackConsumer::onLyric(TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix,
+                                        std::span<const std::uint8_t> lyric) {
+    const std::string bytes(lyric.begin(), lyric.end());
+    addTextEvent(channelPrefix, absoluteTime(timeInfo),
+                 bw_music::LyricEvent(0, babelwires::Text::tryFromPrintableAscii(bytes)));
+    return EventHandlingResult::ResetTime;
+}
+
+babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
+smf::SmfConsumer::TrackConsumer::onCopyright(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                             std::span<const std::uint8_t> copyright) {
     if (m_hasMainMetadata) {
         std::string text(copyright.begin(), copyright.end());
         m_owner.getMidiMetadata().activateAndGetCopyR().set(babelwires::Text::tryFromPrintableAscii(text));
@@ -708,7 +758,8 @@ smf::SmfConsumer::TrackConsumer::onCopyright(TimeInfo timeInfo, std::span<const 
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onSequenceOrTrackName(TimeInfo timeInfo, std::span<const std::uint8_t> name) {
+smf::SmfConsumer::TrackConsumer::onSequenceOrTrackName(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                                       std::span<const std::uint8_t> name) {
     if (m_hasMainMetadata) {
         std::string text(name.begin(), name.end());
         m_owner.getMidiMetadata().activateAndGetName().set(babelwires::Text::tryFromPrintableAscii(text));
@@ -717,13 +768,14 @@ smf::SmfConsumer::TrackConsumer::onSequenceOrTrackName(TimeInfo timeInfo, std::s
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onSysExEvent(TimeInfo timeInfo, std::span<const std::uint8_t> data) {
+smf::SmfConsumer::TrackConsumer::onSysExEvent(TimeInfo timeInfo, std::optional<std::uint8_t>,
+                                               std::span<const std::uint8_t> data) {
     m_owner.interpretSysExForGMSpec(data, absoluteTime(timeInfo));
     return EventHandlingResult::AccumulateTime;
 }
 
 babelwires::ResultT<smf::SmfTrackEventConsumer::EventHandlingResult>
-smf::SmfConsumer::TrackConsumer::onEndOfTrack(TimeInfo timeInfo) {
+smf::SmfConsumer::TrackConsumer::onEndOfTrack(TimeInfo timeInfo, std::optional<std::uint8_t>) {
     setDurationsForAllChannels(absoluteTime(timeInfo));
     finalizeTrack();
     return EventHandlingResult::AccumulateTime;
@@ -736,7 +788,7 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
     m_finalized = true;
     setDurationsForAllChannels(m_timeOfLastEvent);
 
-    ChannelTracks tracks;
+    TracksForMidiTrack tracks;
     for (unsigned int channelNumber = 0; channelNumber < MAX_CHANNELS; ++channelNumber) {
         if (m_channelContentsState[channelNumber] != nullptr) {
             ChannelContentsState& info = *m_channelContentsState[channelNumber];
@@ -749,11 +801,16 @@ void smf::SmfConsumer::TrackConsumer::finalizeTrack() {
             } else {
                 track = info.m_track.finishAndGetTrack();
             }
-            tracks.emplace_back(channelNumber, std::move(track));
+            tracks.m_channels.emplace_back(channelNumber, std::move(track));
         }
     }
 
-    m_owner.m_normalizedTracks.emplace(m_trackIndex, std::move(tracks));
+    if (m_otherContentsState) {
+        tracks.m_other = m_otherContentsState->m_track.finishAndGetTrack(
+            m_otherContentsState->m_trackDuration);
+    }
+
+    m_owner.m_tracksForMidiTrack.emplace(m_trackIndex, std::move(tracks));
 }
 
 smf::SmfConsumer::TrackConsumer::~TrackConsumer() {

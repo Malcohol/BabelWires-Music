@@ -7,6 +7,8 @@
  **/
 #include <Smf/recordOfMidiTracks.hpp>
 
+#include <BabelWiresLib/TypeSystem/typeSystem.hpp>
+
 namespace {
     static const babelwires::IdentifiersSource s_trackNames = {
         {"ch0", "Ch. 0", "18cb72e5-6891-428c-beae-aa17db453852"},
@@ -64,4 +66,18 @@ smf::RecordOfMidiTracks::RecordOfMidiTracks(const babelwires::TypeSystem& typeSy
 babelwires::ShortId smf::RecordOfMidiTracks::getTrackIdFromChannel(unsigned int index) {
     assert(index <= 15);
     return REGISTERED_ID_VECTOR(s_trackNames)[index];
+}
+
+smf::RecordOfMidiTracks::RecordOfMidiTracks(
+    babelwires::TypeExp&& typeExp, const babelwires::TypeSystem& typeSystem,
+    const std::vector<babelwires::RecordType::FieldDefinition>& additionalFields)
+    : babelwires::RecordType(std::move(typeExp), typeSystem, *typeSystem.getRegisteredType<RecordOfMidiTracks>(),
+                             additionalFields) {}
+
+smf::RecordOfMidiTracksAndOther::RecordOfMidiTracksAndOther(const babelwires::TypeSystem& typeSystem)
+    : RecordOfMidiTracks(getThisIdentifier(), typeSystem,
+                         {{getOtherId(), TypeOfTracks::getThisIdentifier(), Optionality::optionalDefaultInactive}}) {}
+
+babelwires::ShortId smf::RecordOfMidiTracksAndOther::getOtherId() {
+    return BW_SHORT_ID("other", "Other", "c29b26a8-43dc-4a47-8aa8-bf7ce32762d9");
 }

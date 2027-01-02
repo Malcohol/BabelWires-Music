@@ -12,6 +12,7 @@
 #include <MusicLib/Types/Track/TrackEvents/volumeEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/sustainEvent.hpp>
 #include <MusicLib/Types/Track/TrackEvents/tempoEvent.hpp>
+#include <MusicLib/Types/Track/TrackEvents/textEvents.hpp>
 #include <MusicLib/Utilities/filteredTrackIterator.hpp>
 #include <MusicLib/libRegistration.hpp>
 #include <MusicLib/Types/Track/TrackEvents/expressionEvent.hpp>
@@ -86,7 +87,8 @@ TEST(SmfTestSuiteTest, cMajorScale) {
     EXPECT_EQ(metadata.tryGetCopyR()->get(), u8"https://jazz-soft.net");
 
     auto tracks = smfSequence.getTrcks0();
-    EXPECT_EQ(tracks->getNumChildren(), 1);
+    EXPECT_EQ(tracks->getNumChildren(), 2);
+    EXPECT_TRUE(tracks.tryGetOther());
 
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0);
@@ -122,7 +124,8 @@ TEST(SmfTestSuiteTest, multichannelChords0) {
     EXPECT_EQ(metadata.tryGetName()->get(), u8"Multi-channel chords Test 0");
 
     auto tracks = smfSequence.getTrcks0();
-    EXPECT_EQ(tracks->getNumChildren(), 3);
+    EXPECT_EQ(tracks->getNumChildren(), 4);
+    EXPECT_TRUE(tracks.tryGetOther());
 
     testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, tracks.getTrack(0).get());
     testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{64, 65, 67, 69, 71, 72, 74, 76}, tracks.getTrack(1).get());
@@ -197,7 +200,8 @@ TEST(SmfTestSuiteTest, multichannelChords2) {
     ASSERT_TRUE(channel0);
     ASSERT_TRUE(channel1);
     ASSERT_TRUE(channel2);
-    EXPECT_EQ(track0->getNumChildren(), 2);
+    EXPECT_EQ(track0->getNumChildren(), 3);
+    EXPECT_TRUE(track0.tryGetOther());
     EXPECT_EQ(track1->getNumChildren(), 1);
 
     testUtils::testSimpleNotes(std::vector<bw_music::Pitch>{60, 62, 64, 65, 67, 69, 71, 72}, channel0->get());
@@ -258,7 +262,8 @@ TEST(SmfTestSuiteTest, trackLength) {
     ASSERT_EQ(smfSequence.getInstanceType().getIndexOfTag(smfSequence.getSelectedTag()), 0);
 
     auto tracks = smfSequence.getTrcks0();
-    EXPECT_EQ(tracks->getNumChildren(), 1);
+    EXPECT_EQ(tracks->getNumChildren(), 2);
+    EXPECT_TRUE(tracks.tryGetOther());
 
     auto track0 = tracks.tryGetTrack(0);
     ASSERT_TRUE(track0);
@@ -765,8 +770,9 @@ TEST(SmfParserTest, format1MergesChannelStateAndPreservesSourceTracks) {
 
     const auto tracks = sequence.getTrcks1();
     ASSERT_EQ(tracks.getSize(), 3);
-    // The first and third tracks should have empty tracks because all their events got moved into the instrument tracks.
-    EXPECT_EQ(tracks.getEntry(0)->getNumChildren(), 1);
+    // The channel tracks are empty because their events moved into the instrument tracks.
+    EXPECT_EQ(tracks.getEntry(0)->getNumChildren(), 2);
+    EXPECT_TRUE(tracks.getEntry(0).tryGetOther());
     EXPECT_EQ(tracks.getEntry(0)->getChild(0)->getValue()->as<bw_music::Track>().getNumEvents(), 0);
     EXPECT_EQ(tracks.getEntry(2)->getNumChildren(), 2);
     EXPECT_EQ(tracks.getEntry(2)->getChild(0)->getValue()->as<bw_music::Track>().getNumEvents(), 0);
@@ -814,4 +820,32 @@ TEST(SmfParserTest, format1MergesChannelStateAndPreservesSourceTracks) {
     ASSERT_NE(sustainIt->tryAs<bw_music::SustainEvent>(), nullptr);
     EXPECT_FALSE(sustainIt->tryAs<bw_music::SustainEvent>()->isSustainOn());
     EXPECT_EQ(sustainIt->getTimeSinceLastEvent(), babelwires::Rational(1, 4));
+}
+
+TEST(SmfTestSuiteTest, unscopedTextPreservesSourceTrackDuration) {
+    testUtils::TestEnvironment env;
+    bw_music::registerLib(env.m_projectContext);
+    ASSERT_TRUE(smf::registerLib(env.m_projectContext, env.m_log));
+
+    auto fileResult = babelwires::FileDataSource::open("test-silence-text-metaevent.mid");
+    ASSERT_TRUE(fileResult);
+    auto file = std::move(*fileResult);
+    auto result = smf::parseSmfSequence(file, env.m_projectContext, env.m_log);
+    ASSERT_TRUE(file.close());
+    ASSERT_TRUE(result);
+
+    smf::SmfSequence::ConstInstance sequence{(*result)->getChild(0)->as<babelwires::ValueTreeNode>()};
+    const auto other = sequence.getTrcks0().tryGetOther();
+    ASSERT_TRUE(other);
+    const auto& track = other->get();
+    ASSERT_EQ(track.getNumEvents(), 2);
+    EXPECT_EQ(track.getDuration(), babelwires::Rational(5, 2));
+    auto event = track.begin();
+    ASSERT_NE(event->tryAs<bw_music::GenericTextEvent>(), nullptr);
+    EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(),
+              u8"This test should send the Test metaevent after 5 seconds. Some players may terminate it immediately.?");
+    ++event;
+    ASSERT_NE(event->tryAs<bw_music::GenericTextEvent>(), nullptr);
+    EXPECT_EQ(event->getTimeSinceLastEvent(), babelwires::Rational(5, 2));
+    EXPECT_EQ(event->as<bw_music::GenericTextEvent>().getText(), u8"Thank you!");
 }

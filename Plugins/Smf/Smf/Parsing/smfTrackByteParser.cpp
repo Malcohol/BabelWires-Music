@@ -129,6 +129,7 @@ babelwires::Result smf::SmfTrackByteParser::parseNextEvent() {
 
 babelwires::Result smf::SmfTrackByteParser::parseChannelMessage(babelwires::Byte statusHi, babelwires::Byte statusLo,
                                                                 std::uint64_t delta) {
+    m_channelPrefix.reset();
     switch (statusHi) {
         case 0b1000: // Note off.
         {
@@ -206,29 +207,34 @@ babelwires::Result smf::SmfTrackByteParser::parseSystemMessage(babelwires::Byte 
             return babelwires::Error() << "SysEx event in track " << m_trackIndex << " has invalid length";
         }
         DO_OR_ERROR(readMessageBytes(length));
+        m_sysExInProgress = m_messageBuffer.back() != 0xf7;
         return fireCallback(delta, &SmfTrackEventConsumer::onSysExEvent,
+                            m_channelPrefix,
                             std::span<const std::uint8_t>(m_messageBuffer.data(), m_messageBuffer.size()));
     } else if (statusLo == 0x07) {
-        // SysEx continuation (0xF7).
         ASSIGN_OR_ERROR(const std::uint32_t length, readVariableLengthQuantity());
         DO_OR_ERROR(readMessageBytes(length));
-        return fireCallback(delta, &SmfTrackEventConsumer::onSysExContinuationEvent,
+        const auto callback = m_sysExInProgress ? &SmfTrackEventConsumer::onSysExContinuationEvent
+                                                : &SmfTrackEventConsumer::onEscapeEvent;
+        if (m_sysExInProgress && !m_messageBuffer.empty() && m_messageBuffer.back() == 0xf7) {
+            m_sysExInProgress = false;
+        }
+        return fireCallback(delta, callback, m_channelPrefix,
                             std::span<const std::uint8_t>(m_messageBuffer.data(), m_messageBuffer.size()));
-    } else if (statusLo == 0x01) {
-        // MTC Quarter Frame (0xF1).
-        ASSIGN_OR_ERROR(const std::uint8_t value, readU7());
-        return fireCallback(delta, &SmfTrackEventConsumer::onMtcQuarterFrame, value);
-    } else if (statusLo == 0x02) {
-        // Song Position Pointer (0xF2).
-        ASSIGN_OR_ERROR(const std::uint16_t value14, readU14());
-        return fireCallback(delta, &SmfTrackEventConsumer::onSongPositionPointer, value14);
-    } else if (statusLo == 0x03) {
-        // Song Select (0xF3).
-        ASSIGN_OR_ERROR(const std::uint8_t song, readU7());
-        return fireCallback(delta, &SmfTrackEventConsumer::onSongSelect, song);
-    } else if (statusLo == 0x06) {
-        // Tune Request (0xF6).
-        return fireCallback(delta, &SmfTrackEventConsumer::onTuneRequest);
+    } else if ((statusLo >= 0x01 && statusLo <= 0x03) || statusLo == 0x06) {
+        if (statusLo != 0x06) {
+            DO_OR_ERROR(readU7());
+        }
+        if (statusLo == 0x02) {
+            DO_OR_ERROR(readU7());
+        }
+        // The SMF specification explicitly says these are not legal (although they may be
+        // carried inside F7 escape messages).
+        m_log.logWarning() << "Skipping non-standard MIDI system common event 0x" << std::hex
+                           << static_cast<int>(0xF0 | statusLo) << " in track " << std::dec << m_trackIndex;
+        m_ticksSinceLastHandledEvent += delta;
+        m_ticksSinceTrackStart += delta;
+        return {};
     } else if (statusLo == 0x0f) {
         // Meta-event (0xFF).
         return parseMetaEvent(delta);
@@ -250,7 +256,7 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
                                            << " has incorrect length " << length;
             }
             ASSIGN_OR_ERROR(const std::uint16_t seqNum, readU16());
-            return fireCallback(delta, &SmfTrackEventConsumer::onSequenceNumber, seqNum);
+            return fireCallback(delta, &SmfTrackEventConsumer::onSequenceNumber, m_channelPrefix, seqNum);
         }
         case 0x01: // Text event
         case 0x02: // Copyright
@@ -266,23 +272,23 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
             const std::span<const std::uint8_t> text(m_messageBuffer.data(), m_messageBuffer.size());
             switch (type) {
                 case 0x01:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onTextEvent, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onTextEvent, m_channelPrefix, text);
                 case 0x02:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onCopyright, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onCopyright, m_channelPrefix, text);
                 case 0x03:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onSequenceOrTrackName, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onSequenceOrTrackName, m_channelPrefix, text);
                 case 0x04:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onInstrumentName, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onInstrumentName, m_channelPrefix, text);
                 case 0x05:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onLyric, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onLyric, m_channelPrefix, text);
                 case 0x06:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onMarker, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onMarker, m_channelPrefix, text);
                 case 0x07:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onCuePoint, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onCuePoint, m_channelPrefix, text);
                 case 0x08:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onProgramName, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onProgramName, m_channelPrefix, text);
                 case 0x09:
-                    return fireCallback(delta, &SmfTrackEventConsumer::onDeviceName, text);
+                    return fireCallback(delta, &SmfTrackEventConsumer::onDeviceName, m_channelPrefix, text);
                 default:
                     assert(false && "Unexpected text meta-event type");
                     return {};
@@ -295,6 +301,11 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
                                            << " has incorrect length " << length;
             }
             ASSIGN_OR_ERROR(const std::uint8_t channel, readU7());
+            if (channel > 15) {
+                return babelwires::Error() << "Channel prefix meta-event in track " << m_trackIndex
+                                           << " has invalid channel " << static_cast<int>(channel);
+            }
+            m_channelPrefix = channel;
             return fireCallback(delta, &SmfTrackEventConsumer::onChannelPrefix, channel);
         }
         case 0x21: // MIDI port
@@ -304,7 +315,7 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
                                            << " has incorrect length " << length;
             }
             ASSIGN_OR_ERROR(const std::uint8_t port, readU7());
-            return fireCallback(delta, &SmfTrackEventConsumer::onMidiPort, port);
+            return fireCallback(delta, &SmfTrackEventConsumer::onMidiPort, m_channelPrefix, port);
         }
         case 0x2F: // End of track.
         {
@@ -316,7 +327,7 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
                                            << " has incorrect length " << length;
             }
             // Fire the callback, then mark as done.
-            DO_OR_ERROR(fireCallback(delta, &SmfTrackEventConsumer::onEndOfTrack));
+            DO_OR_ERROR(fireCallback(delta, &SmfTrackEventConsumer::onEndOfTrack, m_channelPrefix));
             m_state = State::Done;
             return {};
         }
@@ -327,7 +338,7 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
                                            << length;
             }
             ASSIGN_OR_ERROR(const std::uint32_t tempoValue, readU24());
-            return fireCallback(delta, &SmfTrackEventConsumer::onTempoEvent, tempoValue);
+            return fireCallback(delta, &SmfTrackEventConsumer::onTempoEvent, m_channelPrefix, tempoValue);
         }
         case 0x54: // SMPTE offset
         {
@@ -351,7 +362,7 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
             }
             const SmfTrackEventConsumer::SmpteOffset smpteOffset{frameRate, static_cast<std::uint8_t>(hr & 0x1f),
                                                               mn, se, fr, ff};
-            return fireCallback(delta, &SmfTrackEventConsumer::onSmpteOffset, smpteOffset);
+            return fireCallback(delta, &SmfTrackEventConsumer::onSmpteOffset, m_channelPrefix, smpteOffset);
         }
         case 0x58: // Time signature
         {
@@ -363,7 +374,7 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
             ASSIGN_OR_ERROR(const babelwires::Byte dd, getNext());
             ASSIGN_OR_ERROR(const babelwires::Byte cc, getNext());
             ASSIGN_OR_ERROR(const babelwires::Byte bb, getNext());
-            return fireCallback(delta, &SmfTrackEventConsumer::onTimeSignature, nn, dd, cc, bb);
+            return fireCallback(delta, &SmfTrackEventConsumer::onTimeSignature, m_channelPrefix, nn, dd, cc, bb);
         }
         case 0x59: // Key signature
         {
@@ -379,12 +390,13 @@ babelwires::Result smf::SmfTrackByteParser::parseMetaEvent(std::uint64_t delta) 
             }
             const auto mode = (mi == 0) ? SmfTrackEventConsumer::KeySignatureMode::Major
                                         : SmfTrackEventConsumer::KeySignatureMode::Minor;
-            return fireCallback(delta, &SmfTrackEventConsumer::onKeySignature, sf, mode);
+            return fireCallback(delta, &SmfTrackEventConsumer::onKeySignature, m_channelPrefix, sf, mode);
         }
         case 0x7F: // Sequencer specific event
         {
             DO_OR_ERROR(readMessageBytes(length));
             return fireCallback(delta, &SmfTrackEventConsumer::onSequencerSpecificEvent,
+                                m_channelPrefix,
                                 std::span<const std::uint8_t>(m_messageBuffer.data(), m_messageBuffer.size()));
         }
         default: // Unknown meta-event type

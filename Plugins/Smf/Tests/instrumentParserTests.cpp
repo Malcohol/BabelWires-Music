@@ -80,11 +80,11 @@ TEST(SmfInstrumentParserTest, unmarkedProgramsRetainUnknownBanksAndResetWithoutR
     ASSERT_TRUE(track->onProgramChange(at(16), 0, 127)); // Unknown selection with bank MSB 5.
     ASSERT_TRUE(track->onControlChange(at(24), 0, 32, 7));
     ASSERT_TRUE(track->onProgramChange(at(32), 0, 127)); // Unknown selection with bank 5/7.
-    ASSERT_TRUE(track->onSysExEvent(at(40), gmReset));
+    ASSERT_TRUE(track->onSysExEvent(at(40), std::uint8_t{2}, gmReset));
     ASSERT_TRUE(track->onNoteOn(at(42), 9, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(44), 9, 36, 0));
     ASSERT_TRUE(track->onProgramChange(at(48), 0, 0)); // Select Acoustic Grand Piano after the GM reset.
-    ASSERT_TRUE(track->onEndOfTrack(at(64)));
+    ASSERT_TRUE(track->onEndOfTrack(at(64), std::nullopt));
     track.reset();
     ASSERT_TRUE(consumer.finalize());
     auto result = consumer.getResult();
@@ -167,7 +167,7 @@ TEST(SmfInstrumentParserTest, pendingBanksCommitOnlyOnProgramChanges) {
     ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
     auto track = consumer.onTrack(0);
 
-    ASSERT_TRUE(track->onSysExEvent(at(0), gm2Reset));
+    ASSERT_TRUE(track->onSysExEvent(at(0), std::nullopt, gm2Reset));
     ASSERT_TRUE(track->onProgramChange(at(0), 0, 0)); // Select Acoustic Grand Piano.
     ASSERT_TRUE(track->onNoteOn(at(1), 9, 36, 100));
     ASSERT_TRUE(track->onProgramChange(at(2), 2, 0)); // Select piano on a program-only channel.
@@ -193,9 +193,9 @@ TEST(SmfInstrumentParserTest, pendingBanksCommitOnlyOnProgramChanges) {
     ASSERT_TRUE(track->onControlChange(at(28), 0, 32, 0));
     ASSERT_TRUE(track->onProgramChange(at(32), 0, 127)); // Commit bank 121/0 and select Gunshot.
     ASSERT_TRUE(track->onControlChange(at(36), 0, 0, 120));
-    ASSERT_TRUE(track->onSysExEvent(at(48), gm2Reset));
+    ASSERT_TRUE(track->onSysExEvent(at(48), std::nullopt, gm2Reset));
     ASSERT_TRUE(track->onProgramChange(at(56), 0, 0)); // Select piano in the reset bank.
-    ASSERT_TRUE(track->onEndOfTrack(at(64)));
+    ASSERT_TRUE(track->onEndOfTrack(at(64), std::nullopt));
     track.reset();
     ASSERT_TRUE(consumer.finalize());
     auto result = consumer.getResult();
@@ -266,7 +266,7 @@ TEST(SmfInstrumentParserTest, gm2ChannelElevenSwitchesBetweenMelodyAndPercussion
     ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
     auto track = consumer.onTrack(0);
 
-    ASSERT_TRUE(track->onSysExEvent(at(0), gm2Reset));
+    ASSERT_TRUE(track->onSysExEvent(at(0), std::nullopt, gm2Reset));
     ASSERT_TRUE(track->onNoteOn(at(1), 10, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(2), 10, 36, 0));
     ASSERT_TRUE(track->onProgramChange(at(3), 10, 127)); // Select Gunshot in the default melodic bank.
@@ -282,7 +282,7 @@ TEST(SmfInstrumentParserTest, gm2ChannelElevenSwitchesBetweenMelodyAndPercussion
     ASSERT_TRUE(track->onProgramChange(at(13), 10, 0)); // Commit bank 121 and switch back to piano.
     ASSERT_TRUE(track->onNoteOn(at(14), 10, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(15), 10, 36, 0));
-    ASSERT_TRUE(track->onEndOfTrack(at(16)));
+    ASSERT_TRUE(track->onEndOfTrack(at(16), std::nullopt));
     track.reset();
     ASSERT_TRUE(consumer.finalize());
     auto result = consumer.getResult();
@@ -318,20 +318,20 @@ TEST(SmfInstrumentParserTest, gm2ResetRestoresChannelElevenFromPercussion) {
     ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
     auto track = consumer.onTrack(0);
 
-    ASSERT_TRUE(track->onSysExEvent(at(0), gm2Reset));
+    ASSERT_TRUE(track->onSysExEvent(at(0), std::nullopt, gm2Reset));
     ASSERT_TRUE(track->onProgramChange(at(1), 10, 127)); // Select Gunshot in the default melodic bank.
     ASSERT_TRUE(track->onControlChange(at(2), 10, 0, 120));
     ASSERT_TRUE(track->onProgramChange(at(3), 10, 0)); // Commit bank 120 and switch to percussion.
     ASSERT_TRUE(track->onNoteOn(at(4), 10, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(5), 10, 36, 0));
     ASSERT_TRUE(track->onControlChange(at(6), 10, 32, 1));
-    ASSERT_TRUE(track->onSysExEvent(at(8), gm2Reset));
+    ASSERT_TRUE(track->onSysExEvent(at(8), std::nullopt, gm2Reset));
     ASSERT_TRUE(track->onNoteOn(at(9), 10, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(10), 10, 36, 0));
     ASSERT_TRUE(track->onProgramChange(at(11), 10, 0)); // Select piano using the reset bank 121/0.
     ASSERT_TRUE(track->onNoteOn(at(12), 10, 36, 100));
     ASSERT_TRUE(track->onNoteOff(at(13), 10, 36, 0));
-    ASSERT_TRUE(track->onEndOfTrack(at(16)));
+    ASSERT_TRUE(track->onEndOfTrack(at(16), std::nullopt));
     track.reset();
     ASSERT_TRUE(consumer.finalize());
     auto result = consumer.getResult();
@@ -376,12 +376,12 @@ TEST(SmfInstrumentParserTest, resetsInitializeStandardDefaultsAndKeepChannelNine
         smf::SmfConsumer consumer(env.m_projectContext, env.m_log);
         ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
         auto track = consumer.onTrack(0);
-        ASSERT_TRUE(track->onSysExEvent(at(0), test.m_reset));
+        ASSERT_TRUE(track->onSysExEvent(at(0), std::nullopt, test.m_reset));
         ASSERT_TRUE(track->onProgramChange(at(1), 0, 127)); // Select Gunshot.
         ASSERT_TRUE(track->onProgramChange(at(2), 9, 0));   // Keep the default percussion kit.
         ASSERT_TRUE(track->onNoteOn(at(3), 9, 36, 100));
         ASSERT_TRUE(track->onNoteOff(at(4), 9, 36, 0));
-        ASSERT_TRUE(track->onEndOfTrack(at(5)));
+        ASSERT_TRUE(track->onEndOfTrack(at(5), std::nullopt));
         track.reset();
         ASSERT_TRUE(consumer.finalize());
         auto result = consumer.getResult();
@@ -412,13 +412,13 @@ TEST(SmfInstrumentParserTest, gsRhythmModeUsesActiveProgramRatherThanPendingBank
     ASSERT_TRUE(consumer.onSequenceStart(1, 0, 96));
     auto track = consumer.onTrack(0);
     const std::array<std::uint8_t, 10> rhythmOn{0x41, 0x10, 0x42, 0x12, 0x40, 0x11, 0x15, 2, 0x18, 0xf7};
-    ASSERT_TRUE(track->onSysExEvent(at(0), gsReset));
+    ASSERT_TRUE(track->onSysExEvent(at(0), std::nullopt, gsReset));
     ASSERT_TRUE(track->onProgramChange(at(1), 0, 8)); // Select Celesta; program 8 selects the Room kit in rhythm mode.
     ASSERT_TRUE(track->onControlChange(at(2), 0, 0, 1));
-    ASSERT_TRUE(track->onSysExEvent(at(3), rhythmOn));
+    ASSERT_TRUE(track->onSysExEvent(at(3), std::nullopt, rhythmOn));
     ASSERT_TRUE(track->onNoteOn(at(4), 0, 41, 100));
     ASSERT_TRUE(track->onNoteOff(at(5), 0, 41, 0));
-    ASSERT_TRUE(track->onEndOfTrack(at(6)));
+    ASSERT_TRUE(track->onEndOfTrack(at(6), std::nullopt));
     track.reset();
     ASSERT_TRUE(consumer.finalize());
     auto result = consumer.getResult();
@@ -440,18 +440,18 @@ TEST(SmfInstrumentParserTest, sharedChannelResetAfterSourceTrackEndsAndEqualTime
     auto conductor = consumer.onTrack(0);
     auto first = consumer.onTrack(1);
     auto second = consumer.onTrack(2);
-    ASSERT_TRUE(conductor->onSysExEvent(at(0), gmReset));
+    ASSERT_TRUE(conductor->onSysExEvent(at(0), std::nullopt, gmReset));
     ASSERT_TRUE(first->onProgramChange(at(10), 0, 1)); // Select Bright Acoustic Piano, replaced at the same time.
     ASSERT_TRUE(second->onControlChange(at(10), 0, 0, 1));
     ASSERT_TRUE(second->onProgramChange(at(10), 0, 127)); // Unknown bank 1/0 selection wins the tie.
     ASSERT_TRUE(second->onControlChange(at(12), 0, 0, 0));
     ASSERT_TRUE(second->onProgramChange(at(12), 0, 127)); // Commit bank 0/0 and select Gunshot.
-    ASSERT_TRUE(first->onEndOfTrack(at(20)));
+    ASSERT_TRUE(first->onEndOfTrack(at(20), std::nullopt));
     first.reset();
-    ASSERT_TRUE(second->onEndOfTrack(at(30)));
+    ASSERT_TRUE(second->onEndOfTrack(at(30), std::nullopt));
     second.reset();
-    ASSERT_TRUE(conductor->onSysExEvent(at(96), gmReset));
-    ASSERT_TRUE(conductor->onEndOfTrack(at(192)));
+    ASSERT_TRUE(conductor->onSysExEvent(at(96), std::nullopt, gmReset));
+    ASSERT_TRUE(conductor->onEndOfTrack(at(192), std::nullopt));
     conductor.reset();
     ASSERT_TRUE(consumer.finalize());
     auto result = consumer.getResult();

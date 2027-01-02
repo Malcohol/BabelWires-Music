@@ -58,6 +58,7 @@ babelwires::Result smf::registerLib(babelwires::Context& context, babelwires::Us
     typeSystem.addType<GMSpecType>();
     typeSystem.addType<MidiMetadata>(typeSystem);
     typeSystem.addType<RecordOfMidiTracks>(typeSystem);
+    typeSystem.addType<RecordOfMidiTracksAndOther>(typeSystem);
     typeSystem.addType<SmfSequence>(typeSystem);
 
     // Percussion types

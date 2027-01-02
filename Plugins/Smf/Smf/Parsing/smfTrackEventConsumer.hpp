@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 
 namespace smf {
@@ -102,12 +103,17 @@ namespace smf {
             return EventHandlingResult::AccumulateTime;
         }
 
-        virtual babelwires::ResultT<EventHandlingResult> onTempoEvent(TimeInfo timeInfo, std::uint32_t tempoValue24) {
+        /// Meta-event and SysEx callbacks receive the active zero-based channel prefix, if any.
+        /// It is track-local and remains active until another prefix or a channel message.
+        virtual babelwires::ResultT<EventHandlingResult> onTempoEvent(
+            TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix, std::uint32_t tempoValue24) {
             return EventHandlingResult::AccumulateTime;
         }
 
         /// The fields are raw SMF bytes; their values are not validated here.
-        virtual babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo timeInfo, std::uint8_t numerator,
+        virtual babelwires::ResultT<EventHandlingResult> onTimeSignature(TimeInfo timeInfo,
+                                                                         std::optional<std::uint8_t> channelPrefix,
+                                                                         std::uint8_t numerator,
                                                                          std::uint8_t denominatorPower,
                                                                          std::uint8_t midiClocksPerMetronomeClick,
                                                                          std::uint8_t num32ndNotesPerMidiQuarterNote) {
@@ -118,66 +124,74 @@ namespace smf {
 
         /// numSharpsOrFlats is the raw two's-complement SMF byte; its range is not validated here.
         virtual babelwires::ResultT<EventHandlingResult>
-        onKeySignature(TimeInfo timeInfo, std::uint8_t numSharpsOrFlats, KeySignatureMode mode) {
+        onKeySignature(TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix,
+                       std::uint8_t numSharpsOrFlats, KeySignatureMode mode) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onSequenceOrTrackName(TimeInfo timeInfo,
+                                                                               std::optional<std::uint8_t> channelPrefix,
                                                                                std::span<const std::uint8_t> name) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onInstrumentName(TimeInfo timeInfo,
+                                                                          std::optional<std::uint8_t> channelPrefix,
                                                                           std::span<const std::uint8_t> name) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onTextEvent(TimeInfo timeInfo,
+                                                                     std::optional<std::uint8_t> channelPrefix,
                                                                      std::span<const std::uint8_t> text) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onCopyright(TimeInfo timeInfo,
+                                                                     std::optional<std::uint8_t> channelPrefix,
                                                                      std::span<const std::uint8_t> copyright) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onLyric(TimeInfo timeInfo,
+                                                                 std::optional<std::uint8_t> channelPrefix,
                                                                  std::span<const std::uint8_t> lyric) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onMarker(TimeInfo timeInfo,
+                                                                  std::optional<std::uint8_t> channelPrefix,
                                                                   std::span<const std::uint8_t> marker) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onCuePoint(TimeInfo timeInfo,
+                                                                    std::optional<std::uint8_t> channelPrefix,
                                                                     std::span<const std::uint8_t> cuePoint) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onProgramName(TimeInfo timeInfo,
+                                                                       std::optional<std::uint8_t> channelPrefix,
                                                                        std::span<const std::uint8_t> name) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onDeviceName(TimeInfo timeInfo,
+                                                                      std::optional<std::uint8_t> channelPrefix,
                                                                       std::span<const std::uint8_t> name) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onSequenceNumber(TimeInfo timeInfo,
+                                                                          std::optional<std::uint8_t> channelPrefix,
                                                                           std::uint16_t sequenceNumber16) {
             return EventHandlingResult::AccumulateTime;
         }
 
-        virtual babelwires::ResultT<EventHandlingResult> onChannelPrefix(TimeInfo timeInfo, std::uint8_t channel4) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
-        /// MIDI Port meta-event: routes the track to an output port, superseding the channel prefix.
-        virtual babelwires::ResultT<EventHandlingResult> onMidiPort(TimeInfo timeInfo, std::uint8_t port7) {
+        /// MIDI Port meta-event: routes subsequent events to an output port.
+        virtual babelwires::ResultT<EventHandlingResult> onMidiPort(
+            TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix, std::uint8_t port7) {
             return EventHandlingResult::AccumulateTime;
         }
 
@@ -193,48 +207,51 @@ namespace smf {
         };
 
         virtual babelwires::ResultT<EventHandlingResult> onSmpteOffset(TimeInfo timeInfo,
+                                                                       std::optional<std::uint8_t> channelPrefix,
                                                                        const SmpteOffset& smpteOffset) {
             return EventHandlingResult::AccumulateTime;
         }
 
+        /// A SysEx event. `data` carries the payload, which excludes the initial F0 byte and the length, and
+        /// may or may not include a final F7 byte. If there is no final F7, then it should be considered
+        /// an incomplete multi-packet message, to be followed up by a SysExContinuationEvent.
         virtual babelwires::ResultT<EventHandlingResult> onSysExEvent(TimeInfo timeInfo,
+                                                                      std::optional<std::uint8_t> channelPrefix,
                                                                       std::span<const std::uint8_t> data) {
             return EventHandlingResult::AccumulateTime;
         }
 
+        /// An F7 event judged to be a SysEx continuation event. `data` carries the payload, which excludes the
+        /// initial F7 byte and the length, and may or may not include a final F7 byte. If there is no final F7,
+        /// then more continuation events are expected.
         virtual babelwires::ResultT<EventHandlingResult> onSysExContinuationEvent(TimeInfo timeInfo,
+                                                                                  std::optional<std::uint8_t> channelPrefix,
                                                                                   std::span<const std::uint8_t> data) {
+            return EventHandlingResult::AccumulateTime;
+        }
+
+        /// An opaque packet of bytes in an F7 message that is not the continuation of an incomplete SysEx event.
+        virtual babelwires::ResultT<EventHandlingResult> onEscapeEvent(TimeInfo timeInfo,
+                                                                       std::optional<std::uint8_t> channelPrefix,
+                                                                       std::span<const std::uint8_t> data) {
             return EventHandlingResult::AccumulateTime;
         }
 
         virtual babelwires::ResultT<EventHandlingResult> onSequencerSpecificEvent(TimeInfo timeInfo,
+                                                                                  std::optional<std::uint8_t> channelPrefix,
                                                                                   std::span<const std::uint8_t> data) {
             return EventHandlingResult::AccumulateTime;
         }
 
-        /// MTC Quarter Frame (system common message 0xF1), which may legally appear in an SMF track.
-        virtual babelwires::ResultT<EventHandlingResult> onMtcQuarterFrame(TimeInfo timeInfo, std::uint8_t value7) {
+        virtual babelwires::ResultT<EventHandlingResult> onEndOfTrack(
+            TimeInfo timeInfo, std::optional<std::uint8_t> channelPrefix) {
             return EventHandlingResult::AccumulateTime;
         }
 
-        /// Song Position Pointer (system common message 0xF2), which may legally appear in an SMF track.
-        /// The value is in MIDI beats (16th notes) since the start of the song.
-        virtual babelwires::ResultT<EventHandlingResult> onSongPositionPointer(TimeInfo timeInfo,
-                                                                               std::uint16_t value14) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
-        /// Song Select (system common message 0xF3), which may legally appear in an SMF track.
-        virtual babelwires::ResultT<EventHandlingResult> onSongSelect(TimeInfo timeInfo, std::uint8_t song7) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
-        /// Tune Request (system common message 0xF6), which may legally appear in an SMF track.
-        virtual babelwires::ResultT<EventHandlingResult> onTuneRequest(TimeInfo timeInfo) {
-            return EventHandlingResult::AccumulateTime;
-        }
-
-        virtual babelwires::ResultT<EventHandlingResult> onEndOfTrack(TimeInfo timeInfo) {
+        /// The handling of channel prefix events is built into the abstract parser and the channel prefix is
+        /// provided as an optional to the appropriate callbacks. It follows that most consumers will not need
+        /// to implement this callback.
+        virtual babelwires::ResultT<EventHandlingResult> onChannelPrefix(TimeInfo timeInfo, std::uint8_t channel4) {
             return EventHandlingResult::AccumulateTime;
         }
     };

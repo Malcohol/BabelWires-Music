@@ -23,14 +23,11 @@ Currently, no plugins are included in the code base, but please watch this space
 
 ## Status
 
-The following MIDI event types are not yet supported:
+The following MIDI event types are not yet interpreted for use in BabelWires:
 * InstrumentName
-* TextEvent
-* Lyric
 * ProgramName
 * DeviceName
 * ChannelMode
-* ChannelPrefix
 * MidiPort
 * Marker
 * CuePoint
@@ -39,10 +36,7 @@ The following MIDI event types are not yet supported:
 * SysExEvent
 * SysExContinuationEvent
 * SequencerSpecificEvent
-* MtcQuarterFrame
-* SongPositionPointer
-* SongSelect
-* TuneRequest
+* EscapeEvents
 
 # License
 

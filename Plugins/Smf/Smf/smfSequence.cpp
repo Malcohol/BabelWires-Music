@@ -27,8 +27,8 @@ smf::SmfSequence::SmfSequence(const babelwires::TypeSystem& typeSystem)
             RecordOfMidiTracks::getThisIdentifier(),
             {}},
            {BW_SHORT_ID("Trcks0", "Tracks", "9ec1a1af-82dc-4085-9f97-f5dbbfb9f837"),
-            RecordOfMidiTracks::getThisIdentifier(),
+            RecordOfMidiTracksAndOther::getThisIdentifier(),
             {"SMF0"}},
            {BW_SHORT_ID("Trcks1", "Tracks", "38ae4e20-1468-4dce-890b-981454e6dbe0"),
-            babelwires::ArrayTypeConstructor::makeTypeExp(RecordOfMidiTracks::getThisIdentifier(), 1, 64),
+            babelwires::ArrayTypeConstructor::makeTypeExp(RecordOfMidiTracksAndOther::getThisIdentifier(), 1, 64),
             {"SMF1"}}}) {}
